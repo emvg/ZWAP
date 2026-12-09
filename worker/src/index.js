@@ -253,6 +253,48 @@ export function parsePlayerTournaments(html) {
   return [...found].map(([id, nom]) => ({ id: Number(id), nom: nom || `Tournoi ${id}` }));
 }
 
+// Nom réel d'un tournoi : on cherche "Nom [id]" ou "id [Nom]" dans le texte de la page.
+function textNodes(root) {
+  const out = [];
+  const walk = (n) => {
+    for (const c of n.childNodes) {
+      if (c.nodeType === 3) {
+        const t = c.text.replace(/\s+/g, " ").trim();
+        if (t) out.push(t);
+      } else walk(c);
+    }
+  };
+  walk(root);
+  return out;
+}
+
+export function extractTournamentName(html, id) {
+  const nodes = textNodes(parse(html));
+  const alone = new RegExp(`^\\[?\\s*${id}\\s*\\]?$`);
+  for (let i = 0; i < nodes.length; i++) {
+    const t = nodes[i];
+    let m = t.match(new RegExp(`^(.{2,100}?)\\s*\\[\\s*${id}\\s*\\]`));
+    if (m) return m[1].trim();
+    m = t.match(new RegExp(`\\b${id}\\s*\\[\\s*(.{2,100}?)\\s*\\]`));
+    if (m) return m[1].trim();
+    if (i > 0 && alone.test(t) && nodes[i - 1].length >= 2) return nodes[i - 1];
+  }
+  return null;
+}
+
+async function tournamentName(id) {
+  for (const [path, params] of [
+    [`/Competitions/TournamentDetail/${id}`, undefined],
+    ["/Competitions/TournamentDraw", { idTournoi: id }],
+  ]) {
+    try {
+      const nom = extractTournamentName(await http(path, { params }), id);
+      if (nom) return { id, nom };
+    } catch {}
+  }
+  return { id, nom: null };
+}
+
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), {
     status,
@@ -270,6 +312,7 @@ export default {
     const url = new URL(request.url);
     try {
       let data;
+      let ttl = 300;
       if (url.pathname === "/api/tournament") {
         const id = url.searchParams.get("id") || "";
         const player = (url.searchParams.get("player") || "").trim();
@@ -289,11 +332,16 @@ export default {
         const id = url.searchParams.get("id") || "";
         if (!/^\d{3,9}$/.test(id)) throw new ApiError(400, "Numéro d'affiliation invalide.");
         data = { tournois: parsePlayerTournaments(await http(`/Players/Detail/${id}`)) };
+      } else if (url.pathname === "/api/tournament-name") {
+        const id = url.searchParams.get("id") || "";
+        if (!/^\d{1,9}$/.test(id)) throw new ApiError(400, "Numéro de tournoi invalide.");
+        data = await tournamentName(Number(id));
+        ttl = 86400;
       } else {
         throw new ApiError(404, "Route inconnue.");
       }
 
-      const res = json(data, 200, { "Cache-Control": "public, max-age=300" });
+      const res = json(data, 200, { "Cache-Control": `public, max-age=${ttl}` });
       ctx.waitUntil(cache.put(request, res.clone()));
       return res;
     } catch (e) {
