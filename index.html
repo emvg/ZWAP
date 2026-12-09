@@ -52,9 +52,10 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pts div{background:#0A1426;color:#EAF0FB}}
 details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
 summary{cursor:pointer;font-weight:700;padding:12px 0}
-.cfg{display:grid;grid-template-columns:1fr 100px;gap:8px 12px;align-items:center;padding-bottom:12px}
+.cfg{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding-bottom:12px}
 .cfg input{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .note{font-size:13px;color:var(--mute);margin:0 0 12px}
+.math math{font-size:1.2em;margin:10px 0;overflow-x:auto}
 .soon{text-align:center;padding:48px 16px;background:var(--card);border:1px dashed var(--line);border-radius:18px;color:var(--mute)}
 .soon h2{color:var(--ink);margin:0 0 6px}
 .ncs{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:12px}
@@ -83,8 +84,12 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 <div class="pts"><div><span>Si on gagne</span><b class="w" id="win">+0</b></div><div><span>Si on perd</span><b class="l" id="loss">−0</b></div></div>
 </div>
 
-<details><summary>Formule et valeurs</summary>
-<p class="note">Formule actuelle : K × (résultat − E) + bonus, avec E = 1 / (1 + 10^((adversaire − nous) / 400)). Les points par niveau sont des valeurs provisoires à ajuster.</p>
+<details><summary>Formule</summary>
+<div class="math">
+<math display="block"><mrow><mi>Δ</mi><mo>=</mo><mi>K</mi><mo>·</mo><mo>(</mo><mi>S</mi><mo>−</mo><mi>E</mi><mo>)</mo><mo>+</mo><mi>b</mi></mrow></math>
+<math display="block"><mrow><mi>E</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mn>10</mn><mfrac><mrow><msub><mi>R</mi><mtext>adv</mtext></msub><mo>−</mo><msub><mi>R</mi><mtext>nous</mtext></msub></mrow><mn>400</mn></mfrac></msup></mrow></mfrac></mrow></math>
+</div>
+<p class="note"><i>Δ</i> : points gagnés ou perdus. <i>S</i> : 1 pour une victoire, 0 pour une défaite. <i>K</i> = 40. <i>b</i> : bonus, ajouté seulement en cas de victoire. <i>E</i> : probabilité de gagner. <i>R</i> : niveau moyen de la paire, en points.</p>
 <div class="cfg" id="cfg"></div>
 </details>
 </section>
@@ -136,14 +141,17 @@ function buildCfg(){
   const box=document.getElementById("cfg");
   const add=(label,val,set)=>{
     const l=document.createElement("label");l.textContent=label;
-    const i=document.createElement("input");i.type="number";i.value=val;i.inputMode="decimal";
-    i.onchange=()=>{const v=parseFloat(i.value);if(!isNaN(v)){set(v);render()}};
-    box.append(l,i);
+    const w=document.createElement("div");w.className="st";
+    const m=document.createElement("button"),p=document.createElement("button"),n=document.createElement("span");
+    m.textContent="−";p.textContent="+";n.className="lvl";
+    m.setAttribute("aria-label","Diminuer le bonus");p.setAttribute("aria-label","Augmenter le bonus");
+    let v=val;
+    const up=()=>{n.textContent=v;m.disabled=v<=0;set(v);render()};
+    m.onclick=()=>{v=Math.max(0,v-1);up()};p.onclick=()=>{v+=1;up()};
+    w.append(m,n,p);up();
+    box.append(l,w);
   };
-  add("K (facteur)",cfg.K,v=>cfg.K=v);
-  add("Bonus (en cas de victoire)",cfg.bonus,v=>cfg.bonus=v);
-  add("Échelle (400 = Elo classique)",cfg.scale,v=>cfg.scale=v>0?v:400);
-  LADDER.forEach(l=>add("Points d’un P"+l,cfg.pts[l],v=>cfg.pts[l]=v));
+  add("Bonus en cas de victoire (b)",cfg.bonus,v=>cfg.bonus=v);
 }
 
 const tabs=[["t1","v1"],["t2","v2"]];
