@@ -5,6 +5,13 @@
 <title>ZWAP</title>
 <meta name="claude:search" content="ZWAP est un calculateur de points de classement de padel. On choisit le niveau (P50, P100, P200…) des quatre joueurs et l’app donne la probabilité de gagner et les points gagnés ou perdus. Un bandeau NCS en bas de l’écran est prévu. Style mobile, terrain de padel bleu et balle jaune.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1F4E9C">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZWAP">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
 <style>
 :root{--bg:#EEF3FA;--card:#fff;--ink:#0E1B33;--mute:#5B6B88;--line:#D5DEEC;--court:#1F4E9C;--ball:#D7F23A;--ballink:#1B2400;--win:#0B7A4B;--loss:#B42318;
@@ -163,6 +170,7 @@ tabs.forEach(([t])=>{document.getElementById(t).onclick=()=>{
 }});
 
 buildCfg();render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}})}
 </script>
 </body>
 </html>
