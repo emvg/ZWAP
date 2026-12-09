@@ -19,7 +19,11 @@ class ApiError extends Error {
   }
 }
 
-async function http(path, { params, form } = {}) {
+// ---------------------------------------------------------
+// Requêtes HTTP vers le site de la fédération
+// ---------------------------------------------------------
+
+async function http(path, { params, form, referer } = {}) {
   const url = new URL(path, BASE);
   if (params) for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
 
@@ -28,7 +32,11 @@ async function http(path, { params, form } = {}) {
     form
       ? {
           method: "POST",
-          headers: { ...HDR, "Content-Type": "application/x-www-form-urlencoded" },
+          headers: {
+            ...HDR,
+            ...(referer ? { Referer: BASE + referer } : {}),
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
           body: new URLSearchParams(form),
         }
       : { headers: HDR }
@@ -38,6 +46,10 @@ async function http(path, { params, form } = {}) {
 }
 
 const txt = (el) => el.text.replace(/\s+/g, " ").trim();
+
+// ---------------------------------------------------------
+// Extraction des paires et statistiques
+// ---------------------------------------------------------
 
 export function extractTeams(html) {
   const root = parse(html);
@@ -66,6 +78,10 @@ export function extractTeams(html) {
   }
   return teams;
 }
+
+// ---------------------------------------------------------
+// Extraction des matchs depuis drawData
+// ---------------------------------------------------------
 
 export function extractMatches(html) {
   const m = html.match(/var\s+drawData\s*=\s*(\[.*?\])\s*;\s*var\s+html/s);
@@ -97,6 +113,8 @@ export function extractMatches(html) {
   return out;
 }
 
+// Un joueur correspond si l'identifiant est identique, ou si tous les mots
+// recherchés apparaissent dans son nom (peu importe l'ordre prénom / nom).
 export function matches(p, query) {
   const q = String(query).trim().toLowerCase();
   if (p.id && String(p.id).toLowerCase() === q) return true;
@@ -104,6 +122,10 @@ export function matches(p, query) {
   const words = q.split(/\s+/).filter(Boolean);
   return words.length > 0 && words.every((w) => full.includes(w));
 }
+
+// ---------------------------------------------------------
+// Recherche d'un joueur dans un tournoi
+// ---------------------------------------------------------
 
 async function findTournament(id, player) {
   const html = await http("/Competitions/TournamentDraw", { params: { idTournoi: id } });
@@ -138,6 +160,7 @@ async function findTournament(id, player) {
       form: { idCategory: cat.id, drawTypes: cat.types, funcName: "changeDraw()" },
     });
 
+    // Poules A, B, C... (SA, SB, SC...)
     const poules = parse(ddl)
       .querySelectorAll("select#drawType option")
       .map((o) => ({ value: o.getAttribute("value") || "", nom: txt(o) }))
@@ -167,6 +190,10 @@ async function findTournament(id, player) {
   return result;
 }
 
+// ---------------------------------------------------------
+// Fiche joueur (valeur double)
+// ---------------------------------------------------------
+
 export function parsePlayer(html, id) {
   const text = html
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ")
@@ -185,6 +212,45 @@ export function parsePlayer(html, id) {
     valeur_double: valeur ? Number(valeur) : null,
     doubles: doubles ? [Number(doubles[1]), Number(doubles[2])] : null,
   };
+}
+
+// ---------------------------------------------------------
+// Routes
+// ---------------------------------------------------------
+
+// ---------------------------------------------------------
+// Autocomplétion des joueurs et tournois d'un joueur
+// ---------------------------------------------------------
+
+async function searchPlayers(q) {
+  const raw = await http("/Players/GetPlayersAutocomplete", {
+    form: { text: q },
+    referer: "/Players/Search",
+  });
+  let list;
+  try {
+    list = JSON.parse(raw);
+  } catch {
+    throw new ApiError(502, "Réponse inattendue de la recherche de joueurs.");
+  }
+  return list
+    .filter((p) => Number(p.NumFed) !== 0)
+    .slice(0, 8)
+    .map((p) => ({ id: Number(p.NumFed), nom: `${p.Nom} ${p.Prenom}`.trim() }));
+}
+
+// Cherche dans la fiche du joueur tous les liens qui contiennent idTournoi=...
+export function parsePlayerTournaments(html) {
+  const found = new Map();
+  for (const a of parse(html).querySelectorAll("a")) {
+    const href = a.getAttribute("href") || a.getAttribute("data-url") || "";
+    const m = href.match(/idTournoi=(\d+)/i);
+    if (m && !found.has(m[1])) found.set(m[1], txt(a));
+  }
+  if (!found.size) {
+    for (const m of html.matchAll(/idTournoi=(\d+)/gi)) found.set(m[1], "");
+  }
+  return [...found].map(([id, nom]) => ({ id: Number(id), nom: nom || `Tournoi ${id}` }));
 }
 
 const json = (data, status = 200, extra = {}) =>
@@ -215,6 +281,14 @@ export default {
         const id = url.searchParams.get("id") || "";
         if (!/^\d{3,9}$/.test(id)) throw new ApiError(400, "Numéro d'affiliation invalide.");
         data = parsePlayer(await http(`/Players/Detail/${id}`), Number(id));
+      } else if (url.pathname === "/api/search") {
+        const q = (url.searchParams.get("q") || "").trim();
+        if (q.length < 2) throw new ApiError(400, "Tape au moins 2 lettres.");
+        data = { joueurs: await searchPlayers(q) };
+      } else if (url.pathname === "/api/player-tournaments") {
+        const id = url.searchParams.get("id") || "";
+        if (!/^\d{3,9}$/.test(id)) throw new ApiError(400, "Numéro d'affiliation invalide.");
+        data = { tournois: parsePlayerTournaments(await http(`/Players/Detail/${id}`)) };
       } else {
         throw new ApiError(404, "Route inconnue.");
       }

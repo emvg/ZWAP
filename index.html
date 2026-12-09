@@ -71,7 +71,12 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .ncs .play{width:44px;height:44px;border-radius:50%;border:0;background:var(--ball);color:var(--ballink);font-size:18px;opacity:.55}
 .ncs div{flex:1;min-width:0}.ncs b{display:block}.ncs small{opacity:.7}
 .frm{display:grid;gap:6px}
-.frm input{font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.frm input,.frm select{font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.sug{position:relative}
+.list{position:absolute;left:0;right:0;top:100%;z-index:5;margin-top:4px;max-height:260px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.list button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;padding:12px;cursor:pointer}
+.list button:last-child{border-bottom:0}
+.list p{margin:0;padding:12px;color:var(--mute)}
 .go{margin-top:14px;width:100%;padding:14px;border:0;border-radius:14px;background:var(--ball);color:var(--ballink);font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
 .go:disabled{opacity:.5}
 .opp{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -110,7 +115,10 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 
 <section id="v2" hidden>
 <div class="team"><h2>Trouver ma poule</h2>
-<div class="frm"><label for="tid">Numéro du tournoi</label><input id="tid" inputmode="numeric" placeholder="350804"><label for="tpl">Joueur (nom ou n° d’affiliation)</label><input id="tpl" placeholder="Jacques WARNY"></div>
+<div class="frm"><label for="tpl">Joueur</label>
+<div class="sug"><input id="tpl" placeholder="nom ou n° d’affiliation" autocomplete="off"><div id="tsug" class="list" hidden></div></div>
+<div id="tsel-box" class="frm" hidden><label for="tsel">Tournois de ce joueur</label><select id="tsel"></select></div>
+<label for="tid">Numéro du tournoi</label><input id="tid" inputmode="numeric" placeholder="012345"></div>
 <button id="tgo" class="go">Chercher</button></div>
 <div id="tres" aria-live="polite"></div>
 </section>
@@ -214,8 +222,42 @@ function drawT(){
   });
 }
 
+let chosen=null,sugSeq=0,sugTimer=null;
+function hideSug(){$("tsug").hidden=true}
+function showSug(items,msg){
+  const b=$("tsug");b.replaceChildren();
+  if(msg)b.append(el("p","",msg));
+  items.forEach(p=>{const x=el("button","",p.nom+" ("+p.id+")");x.type="button";x.onclick=()=>pick(p);b.append(x)});
+  b.hidden=false;
+}
+async function pick(p){
+  chosen=p;$("tpl").value=p.nom;hideSug();
+  const box=$("tsel-box"),sel=$("tsel");box.hidden=true;
+  try{
+    const r=await api("/api/player-tournaments?id="+p.id);
+    if(chosen!==p||!r.tournois.length)return;
+    sel.replaceChildren(new Option("Choisis un tournoi",""));
+    r.tournois.forEach(t=>sel.append(new Option(t.nom,t.id)));
+    box.hidden=false;
+  }catch(e){}
+}
+$("tsel").onchange=()=>{const v=$("tsel").value;if(v){$("tid").value=v;search()}};
+$("tid").onkeydown=e=>{if(e.key==="Enter")search()};
+$("tpl").oninput=()=>{
+  chosen=null;$("tsel-box").hidden=true;clearTimeout(sugTimer);
+  const q=$("tpl").value.trim();
+  if(q.length<3){hideSug();return}
+  sugTimer=setTimeout(async()=>{
+    if(/^\d{6,}$/.test(q)){pick({id:q,nom:q});return}
+    if(/^\d+$/.test(q))return;
+    const n=++sugSeq;
+    try{const r=await api("/api/search?q="+encodeURIComponent(q));if(n!==sugSeq)return;showSug(r.joueurs,r.joueurs.length?"":"Aucun joueur trouvé")}catch(e){}
+  },300);
+};
+document.addEventListener("click",e=>{if(!e.target.closest(".sug"))hideSug()});
+
 async function search(){
-  const out=$("tres"),id=$("tid").value.trim(),pl=$("tpl").value.trim();
+  const out=$("tres"),id=$("tid").value.trim(),pl=chosen?String(chosen.id):$("tpl").value.trim();
   const say=m=>{last=null;out.replaceChildren(el("p","",m))};
   if(!API_URL){say("Le serveur n’est pas encore configuré (API_URL).");return}
   if(!/^\d+$/.test(id)||!pl){say("Indique le numéro du tournoi et un joueur.");return}
