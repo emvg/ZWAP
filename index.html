@@ -39,7 +39,7 @@ h1{font-weight:800;font-size:30px;letter-spacing:-.02em;margin:0;display:flex;al
 .lvl{font-weight:800;font-size:28px;min-width:90px;text-align:center}
 .p small{color:var(--mute);font-weight:500}
 .st{display:flex;align-items:center;gap:6px}
-.st button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 24px inherit;cursor:pointer}
+.st button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:24px;font-weight:700;cursor:pointer}
 .st button:active{transform:scale(.95)}
 .st button:disabled{opacity:.3;cursor:default}
 button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--court);outline-offset:2px}
@@ -70,6 +70,13 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ncs{background:var(--card);color:var(--ink);border-top:1px solid var(--line)}}
 .ncs .play{width:44px;height:44px;border-radius:50%;border:0;background:var(--ball);color:var(--ballink);font-size:18px;opacity:.55}
 .ncs div{flex:1;min-width:0}.ncs b{display:block}.ncs small{opacity:.7}
+.frm{display:grid;gap:6px}
+.frm input{font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.go{margin-top:14px;width:100%;padding:14px;border:0;border-radius:14px;background:var(--ball);color:var(--ballink);font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.go:disabled{opacity:.5}
+.opp{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.opp b{font-size:26px}.opp small{color:var(--mute)}.mini{font-size:15px;font-weight:700}
+#tres>p{color:var(--mute)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -102,7 +109,10 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 </section>
 
 <section id="v2" hidden>
-<div class="soon"><h2>Recherche de tournoi</h2><p>Bientôt : cherche un tournoi par numéro ou par nom, puis vois tes chances et tes points contre chaque paire de ta poule.</p></div>
+<div class="team"><h2>Trouver ma poule</h2>
+<div class="frm"><label for="tid">Numéro du tournoi</label><input id="tid" inputmode="numeric" placeholder="350804"><label for="tpl">Joueur (nom ou n° d’affiliation)</label><input id="tpl" placeholder="Jacques WARNY"></div>
+<button id="tgo" class="go">Chercher</button></div>
+<div id="tres" aria-live="polite"></div>
 </section>
 </main>
 
@@ -142,6 +152,7 @@ function render(){
   document.getElementById("barfill").style.width=(r.E*100)+"%";
   document.getElementById("win").textContent=f(r.win);
   document.getElementById("loss").textContent=f(r.loss);
+  if(typeof drawT==="function")drawT();
 }
 
 function buildCfg(){
@@ -168,6 +179,59 @@ tabs.forEach(([t])=>{document.getElementById(t).onclick=()=>{
     document.getElementById(b).hidden=a!==t;
   });
 }});
+
+// ---- Recherche de tournoi (nécessite le Worker, voir worker/) ----
+const API_URL="https://zwap-api.emvg.workers.dev";
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const names=p=>p.joueurs.map(j=>j.nom).join(" / ");
+let last=null;
+
+async function api(path){
+  const r=await fetch(API_URL+path);
+  if(!r.ok){let m="Erreur "+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}
+  return r.json();
+}
+
+function drawT(){
+  const out=$("tres");if(!last)return;out.replaceChildren();
+  const t=last.t,R=last.R,mine=R(t.paire);
+  const head=el("div","team me");
+  head.append(el("h2","",t.categorie.nom+" – "+t.poule),el("div","",names(t.paire)),el("small","",mine==null?"Niveau indisponible":Math.round(mine)+" pts en moyenne"));
+  out.append(head);
+  t.adversaires.forEach(p=>{
+    const r=R(p),card=el("div","team opp"),left=el("div");
+    left.append(el("div","",names(p)),el("small","",r==null?"Niveau indisponible":Math.round(r)+" pts"));
+    card.append(left);
+    if(mine!=null&&r!=null){
+      const c=compute(mine,r,cfg),right=el("div"),s=el("div","mini");
+      right.style.textAlign="right";
+      s.append(el("span","w",f(c.win))," / ",el("span","l",f(c.loss)));
+      right.append(el("b","",Math.round(c.E*100)+"%"),s);
+      card.append(right);
+    }
+    out.append(card);
+  });
+}
+
+async function search(){
+  const out=$("tres"),id=$("tid").value.trim(),pl=$("tpl").value.trim();
+  const say=m=>{last=null;out.replaceChildren(el("p","",m))};
+  if(!API_URL){say("Le serveur n’est pas encore configuré (API_URL).");return}
+  if(!/^\d+$/.test(id)||!pl){say("Indique le numéro du tournoi et un joueur.");return}
+  say("Recherche en cours…");$("tgo").disabled=true;
+  try{
+    const t=await api("/api/tournament?id="+id+"&player="+encodeURIComponent(pl));
+    if(!t.paire){say("Joueur introuvable dans les poules de ce tournoi.");return}
+    const pairs=[t.paire].concat(t.adversaires);
+    const ids=[...new Set(pairs.flatMap(p=>p.joueurs.map(j=>j.id)).filter(Boolean))];
+    const vals={};
+    await Promise.all(ids.map(async i=>{try{vals[i]=(await api("/api/player?id="+i)).valeur_double}catch(e){}}));
+    const R=p=>{const v=p.joueurs.map(j=>vals[j.id]);return v.every(x=>typeof x==="number")?(v[0]+v[1])/2:null};
+    last={t:t,R:R};drawT();
+  }catch(e){say(e.message)}finally{$("tgo").disabled=false}
+}
+$("tgo").onclick=search;
 
 buildCfg();render();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}})}
