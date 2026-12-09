@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ZWAP</title>
+<meta name="claude:search" content="ZWAP est un calculateur de points de classement de padel. On choisit le niveau (P50, P100, P200…) des quatre joueurs et l’app donne la probabilité de gagner et les points gagnés ou perdus. Un bandeau NCS en bas de l’écran est prévu. Style mobile, terrain de padel bleu et balle jaune.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#EEF3FA;--card:#fff;--ink:#0E1B33;--mute:#5B6B88;--line:#D5DEEC;--court:#1F4E9C;--ball:#D7F23A;--ballink:#1B2400;--win:#0B7A4B;--loss:#B42318;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1426;--card:#122140;--ink:#EAF0FB;--mute:#9AABC9;--line:#243759;--court:#6FA0F0;--win:#4ADE9C;--loss:#FF8A80}}
+:root[data-theme="dark"]{--bg:#0A1426;--card:#122140;--ink:#EAF0FB;--mute:#9AABC9;--line:#243759;--court:#6FA0F0;--win:#4ADE9C;--loss:#FF8A80}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Bricolage Grotesque",system-ui,-apple-system,sans-serif;min-height:100%}
+main{max-width:480px;margin:0 auto;padding:16px 16px 110px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-weight:800;font-size:30px;letter-spacing:-.02em;margin:0;display:flex;align-items:center;gap:8px}
+.ball{width:20px;height:20px;border-radius:50%;background:var(--ball);box-shadow:inset 0 0 0 2px #0002;position:relative}
+.ball::after{content:"";position:absolute;inset:3px -4px;border:2px solid #fff;border-radius:50%;opacity:.8;clip-path:inset(0 0 0 70%)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:16px}
+.tabs button{border:0;background:none;color:var(--mute);font:inherit;font-weight:700;padding:10px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--court);color:#fff}
+:root[data-theme="dark"] .tabs button[aria-selected=true]{color:#0A1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs button[aria-selected=true]{color:#0A1426}}
+.team{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.team.me{border-left:6px solid var(--court)}
+.team h2{font-size:15px;margin:0 0 8px;color:var(--mute);font-weight:700}
+.p{display:flex;align-items:center;justify-content:space-between;padding:6px 0}
+.p+.p{border-top:1px dashed var(--line)}
+.lvl{font-weight:800;font-size:28px;min-width:90px;text-align:center}
+.p small{color:var(--mute);font-weight:500}
+.st{display:flex;align-items:center;gap:6px}
+.st button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 24px inherit;cursor:pointer}
+.st button:active{transform:scale(.95)}
+.st button:disabled{opacity:.3;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--court);outline-offset:2px}
+.res{background:var(--court);color:#fff;border-radius:22px;padding:18px;margin:16px 0}
+:root[data-theme="dark"] .res{color:#0A1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .res{color:#0A1426}}
+.prob{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.prob b{font-size:40px;font-weight:800}
+.bar{height:10px;border-radius:9px;background:#fff4;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--ball);transition:width .25s}
+.pts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pts div{background:#fff;color:var(--ink);border-radius:14px;padding:10px 12px}
+:root[data-theme="dark"] .pts div,:root[data-theme="dark"] .pts div b{background:#0A1426}
+.pts span{font-size:14px;color:var(--mute)}
+.pts b{display:block;font-size:30px;font-weight:800}
+.w{color:var(--win)}.l{color:var(--loss)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pts div{background:#0A1426;color:#EAF0FB}}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+.cfg{display:grid;grid-template-columns:1fr 100px;gap:8px 12px;align-items:center;padding-bottom:12px}
+.cfg input{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin:0 0 12px}
+.soon{text-align:center;padding:48px 16px;background:var(--card);border:1px dashed var(--line);border-radius:18px;color:var(--mute)}
+.soon h2{color:var(--ink);margin:0 0 6px}
+.ncs{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:12px}
+:root[data-theme="dark"] .ncs{background:var(--card);color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ncs{background:var(--card);color:var(--ink);border-top:1px solid var(--line)}}
+.ncs .play{width:44px;height:44px;border-radius:50%;border:0;background:var(--ball);color:var(--ballink);font-size:18px;opacity:.55}
+.ncs div{flex:1;min-width:0}.ncs b{display:block}.ncs small{opacity:.7}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1><span class="ball"></span>ZWAP</h1></header>
+<nav class="tabs" role="tablist">
+<button role="tab" id="t1" aria-selected="true">Match</button>
+<button role="tab" id="t2" aria-selected="false">Tournoi</button>
+</nav>
+
+<section id="v1">
+<div class="team me"><h2>Ma paire</h2><div id="me"></div></div>
+<div class="team"><h2>Paire adverse</h2><div id="opp"></div></div>
+
+<div class="res" aria-live="polite">
+<div class="prob"><span>Chances de gagner</span><b id="prob">50%</b></div>
+<div class="bar"><i id="barfill" style="width:50%"></i></div>
+<div class="pts"><div><span>Si on gagne</span><b class="w" id="win">+0</b></div><div><span>Si on perd</span><b class="l" id="loss">−0</b></div></div>
+</div>
+
+<details><summary>Formule et valeurs</summary>
+<p class="note">Formule actuelle : K × (résultat − E) + bonus, avec E = 1 / (1 + 10^((adversaire − nous) / 400)). Les points par niveau sont des valeurs provisoires à ajuster.</p>
+<div class="cfg" id="cfg"></div>
+</details>
+</section>
+
+<section id="v2" hidden>
+<div class="soon"><h2>Recherche de tournoi</h2><p>Bientôt : cherche un tournoi par numéro ou par nom, puis vois tes chances et tes points contre chaque paire de ta poule.</p></div>
+</section>
+</main>
+
+<div class="ncs"><button class="play" disabled aria-label="Lecture indisponible">▶</button><div><b>NCS</b><small>Bientôt : un morceau pour la route</small></div></div>
+
+<script>
+// ---- Paramètres modulables (la formule est isolée dans compute) ----
+const LADDER=[50,100,200,300,400,500,700,1000];
+const cfg={K:40,bonus:0,scale:400,pts:{50:200,100:325,200:650,300:1050,400:1500,500:2000,700:2700,1000:3500}};
+const state={me:[100,100],opp:[100,100]};
+
+// Pour changer de système de points, ne modifier que cette fonction.
+function compute(myR,oppR,c){
+  const E=1/(1+Math.pow(10,(oppR-myR)/c.scale));
+  return{E:E,win:c.K*(1-E)+c.bonus,loss:c.K*(0-E)};
+}
+
+function team(id,arr){
+  const el=document.getElementById(id);el.innerHTML="";
+  arr.forEach((lv,i)=>{
+    const idx=LADDER.indexOf(lv);
+    const row=document.createElement("div");row.className="p";
+    row.innerHTML='<small>Joueur '+(i+1)+'</small><div class="st"><button aria-label="Baisser le niveau"'+(idx===0?' disabled':'')+'>−</button><span class="lvl">P'+lv+'</span><button aria-label="Monter le niveau"'+(idx===LADDER.length-1?' disabled':'')+'>+</button></div>';
+    const b=row.querySelectorAll("button");
+    b[0].onclick=()=>{arr[i]=LADDER[idx-1];render()};
+    b[1].onclick=()=>{arr[i]=LADDER[idx+1];render()};
+    el.appendChild(row);
+  });
+}
+const avg=a=>a.reduce((s,l)=>s+cfg.pts[l],0)/a.length;
+const f=n=>(n>=0?"+":"−")+Math.abs(n).toFixed(1).replace(".",",");
+
+function render(){
+  team("me",state.me);team("opp",state.opp);
+  const r=compute(avg(state.me),avg(state.opp),cfg);
+  document.getElementById("prob").textContent=Math.round(r.E*100)+"%";
+  document.getElementById("barfill").style.width=(r.E*100)+"%";
+  document.getElementById("win").textContent=f(r.win);
+  document.getElementById("loss").textContent=f(r.loss);
+}
+
+function buildCfg(){
+  const box=document.getElementById("cfg");
+  const add=(label,val,set)=>{
+    const l=document.createElement("label");l.textContent=label;
+    const i=document.createElement("input");i.type="number";i.value=val;i.inputMode="decimal";
+    i.onchange=()=>{const v=parseFloat(i.value);if(!isNaN(v)){set(v);render()}};
+    box.append(l,i);
+  };
+  add("K (facteur)",cfg.K,v=>cfg.K=v);
+  add("Bonus (en cas de victoire)",cfg.bonus,v=>cfg.bonus=v);
+  add("Échelle (400 = Elo classique)",cfg.scale,v=>cfg.scale=v>0?v:400);
+  LADDER.forEach(l=>add("Points d’un P"+l,cfg.pts[l],v=>cfg.pts[l]=v));
+}
+
+const tabs=[["t1","v1"],["t2","v2"]];
+tabs.forEach(([t])=>{document.getElementById(t).onclick=()=>{
+  tabs.forEach(([a,b])=>{
+    document.getElementById(a).setAttribute("aria-selected",a===t);
+    document.getElementById(b).hidden=a!==t;
+  });
+}});
+
+buildCfg();render();
+</script>
+</body>
+</html>
