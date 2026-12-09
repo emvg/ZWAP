@@ -127,6 +127,161 @@ export function matches(p, query) {
 // Recherche d'un joueur dans un tournoi
 // ---------------------------------------------------------
 
+// Ordre de recherche des catégories : on commence par celles qui ressemblent
+// au joueur (même sexe, niveau proche). Cela ne sert qu'à trouver plus vite :
+// aucune catégorie n'est écartée.
+const LEVEL_PTS = { 50: 200, 100: 325, 200: 650, 300: 1050, 400: 1500, 500: 2000, 700: 2700, 1000: 3500 };
+
+export function rankCategories(categories, prof) {
+  if (!prof) return categories;
+  const gender = (name) => {
+    const n = name.toLowerCase();
+    if (/mixte|mixed/.test(n)) return "X";
+    if (/dame|femme|women|ladies|filles|girls/.test(n)) return "F";
+    if (/messieur|homme|\bmen\b|gar[cç]on|boys/.test(n)) return "M";
+    return null;
+  };
+  const score = (c) => {
+    let s = 0;
+    const g = gender(c.nom);
+    if (g && g !== "X" && prof.sexe && g !== prof.sexe) s += 10000;
+    const m = c.nom.match(/\bP\s?(\d{2,4})\b/i);
+    if (!m) s += 1500;
+    else if (prof.valeur != null) {
+      const pts = LEVEL_PTS[Number(m[1])];
+      s += pts != null ? Math.abs(pts - prof.valeur) : 1500;
+    }
+    return s;
+  };
+  return categories
+    .map((c, i) => ({ c, i, s: score(c) }))
+    .sort((a, b) => a.s - b.s || a.i - b.i)
+    .map((x) => x.c);
+}
+
+async function playerProfile(player) {
+  if (!/^\d{3,9}$/.test(String(player))) return null;
+  try {
+    const html = await http(`/Players/Detail/${player}`);
+    const icon = (html.match(/data-icon="(mars|venus)"/) || [])[1];
+    return {
+      valeur: parsePlayer(html, Number(player)).valeur_double,
+      sexe: icon === "mars" ? "M" : icon === "venus" ? "F" : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+const SUMMARY = new Set(["Series", "Classement"]);
+const isPool = (code) => /^S[A-Z0-9]+$/.test(code);
+
+const cleanName = (n) => {
+  const v = typeof n === "string" ? n.trim() : "";
+  return v && !["-", "–", "—", "/"].includes(v) ? v : null;
+};
+
+function pairFromEntry(e) {
+  const params = new URL(e.urlPlayerDrawDetail || "", BASE).searchParams;
+  const joueurs = [];
+  for (const [nk, ik] of [["name", "id"], ["nameB", "idB"]]) {
+    const nom = cleanName(e[nk]);
+    const pid = String(e[ik] || "").trim() || null;
+    if (nom || pid) joueurs.push({ nom, id: pid });
+  }
+  return { joueurs, club: params.get("PlayerClubName") || "", statistiques: {} };
+}
+
+function formatScore(a, b) {
+  const sa = String(a || "").trim();
+  const sb = String(b || "").trim();
+  if (!sa && !sb) return null;
+  if (!sa || !sb) return sa || sb;
+  const A = sa.split("-");
+  const B = sb.split("-");
+  if (A.length !== B.length) return `${sa} / ${sb}`;
+  const sets = A.map((g, i) => [g, B[i]]).filter(([x, y]) => !(x === "0" && y === "0"));
+  return sets.length ? sets.map(([x, y]) => `${x}-${y}`).join(" ") : null;
+}
+
+// Tableau à élimination directe : drawData = [tour][match][paire]
+export function parseKnockout(payload) {
+  let rounds;
+  let names;
+  try {
+    rounds = JSON.parse(payload.drawData || "[]");
+    names = JSON.parse(payload.roundNames || "[]");
+  } catch {
+    return [];
+  }
+  const out = [];
+  (Array.isArray(rounds) ? rounds : []).forEach((round, r) => {
+    const tour = String((names && names[r]) || "").trim();
+    if (tour.toUpperCase() === "VAINQUEUR" || !Array.isArray(round)) return;
+    for (const m of round) {
+      if (!Array.isArray(m) || m.length < 2) continue;
+      const [ea, eb] = m;
+      if (!ea || !eb || typeof ea !== "object" || typeof eb !== "object") continue;
+      if (String(ea.drawPosition ?? "").trim() === "0") continue;
+      const a = pairFromEntry(ea);
+      const b = pairFromEntry(eb);
+      if (!a.joueurs.length && !b.joueurs.length) continue;
+      out.push({
+        tour,
+        horaire: String(ea.matchScheduled || eb.matchScheduled || ea.meetingDate || eb.meetingDate || "").trim() || null,
+        score: formatScore(ea.score, eb.score),
+        vainqueur: ea.statusWin === "V" ? 1 : eb.statusWin === "V" ? 2 : null,
+        paire_1: a,
+        paire_2: b,
+      });
+    }
+  });
+  return out;
+}
+
+async function fetchKnockout(id, cat, code) {
+  try {
+    const raw = await http("/Competitions/GetTournamentDrawData", {
+      form: { idTournoi: id, idCategory: cat, drawType: code, selectedRoundIndex: "", selectedRowIndex: "" },
+    });
+    return parseKnockout(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+// Cherche le joueur dans les matchs d'un tableau. Les adversaires directs
+// (avec le tour) passent en premier, puis toutes les autres paires du tableau.
+export function findInMatches(ms, player) {
+  const key = (p) => p.joueurs.map((j) => j.id || j.nom).sort().join("|");
+  let mine = null;
+  for (const m of ms) {
+    for (const p of [m.paire_1, m.paire_2]) {
+      if (!mine && p.joueurs.some((j) => matches(j, player))) mine = p;
+    }
+  }
+  if (!mine) return null;
+
+  const myKey = key(mine);
+  const directs = new Map();
+  const others = new Map();
+  for (const m of ms) {
+    const [a, b] = [m.paire_1, m.paire_2];
+    for (const [x, y] of [[a, b], [b, a]]) {
+      if (key(x) === myKey && y.joueurs.length) {
+        const k = key(y);
+        if (!directs.has(k)) directs.set(k, { ...y, direct: true, tour: m.tour });
+      }
+    }
+    for (const p of [a, b]) {
+      const k = key(p);
+      if (p.joueurs.length && k !== myKey && !directs.has(k) && !others.has(k)) others.set(k, { ...p, direct: false });
+    }
+  }
+  for (const k of directs.keys()) others.delete(k);
+  return { paire: mine, adversaires: [...directs.values(), ...others.values()] };
+}
+
 async function findTournament(id, player) {
   const html = await http("/Competitions/TournamentDraw", { params: { idTournoi: id } });
   const root = parse(html);
@@ -142,6 +297,9 @@ async function findTournament(id, player) {
     paire: null,
     adversaires: [],
     matches: [],
+    type: null,
+    disponible: false,
+    incomplet: false,
   };
 
   const select = root.querySelector("select#drawCategory");
@@ -155,35 +313,77 @@ async function findTournament(id, player) {
     categories.push({ id: catId, nom: txt(o), types });
   }
 
-  for (const cat of categories) {
+  const ordered = rankCategories(categories, await playerProfile(player));
+  let used = 2; // page du tournoi + fiche joueur (limite Cloudflare : 50 requêtes par appel)
+
+  for (const cat of ordered) {
+    if (used + 2 > 45) {
+      result.incomplet = true;
+      break;
+    }
+    used += 1;
     const ddl = await http("/Competitions/GetDrawTypesDdl", {
       form: { idCategory: cat.id, drawTypes: cat.types, funcName: "changeDraw()" },
     });
 
     // Poules A, B, C... (SA, SB, SC...)
-    const poules = parse(ddl)
+    const draws = parse(ddl)
       .querySelectorAll("select#drawType option")
-      .map((o) => ({ value: o.getAttribute("value") || "", nom: txt(o) }))
-      .filter((o) => /^S[A-Z]$/.test(o.value));
+      .map((o) => ({ value: (o.getAttribute("value") || "").trim(), nom: txt(o) }))
+      .filter((o) => o.value && !SUMMARY.has(o.value));
 
-    const loaded = await Promise.all(
-      poules.map(async (p) => {
-        const content = await http("/Competitions/TournamentSerieContent", {
-          form: { idTournoi: id, idCategory: cat.id, drawType: p.value },
-        });
-        return { ...p, content, teams: extractTeams(content) };
-      })
-    );
+    if (used + draws.length > 48) {
+      result.incomplet = true;
+      continue;
+    }
+    used += draws.length;
 
-    for (const p of loaded) {
+    const [pools, knock] = await Promise.all([
+      Promise.all(
+        draws.filter((d) => isPool(d.value)).map(async (d) => {
+          try {
+            const content = await http("/Competitions/TournamentSerieContent", {
+              form: { idTournoi: id, idCategory: cat.id, drawType: d.value },
+            });
+            return { ...d, content, teams: extractTeams(content) };
+          } catch {
+            return { ...d, content: "", teams: [] };
+          }
+        })
+      ),
+      Promise.all(
+        draws.filter((d) => !isPool(d.value)).map(async (d) => ({
+          ...d,
+          ms: await fetchKnockout(id, cat.id, d.value),
+        }))
+      ),
+    ]);
+
+    for (const p of pools) {
+      if (p.teams.length) result.disponible = true;
       const idx = p.teams.findIndex((t) => t.joueurs.some((j) => matches(j, player)));
       if (idx < 0) continue;
 
       result.categorie = { id: Number(cat.id), nom: cat.nom };
+      result.type = "poule";
       result.poule = p.nom;
       result.paire = p.teams[idx];
       result.adversaires = p.teams.filter((_, i) => i !== idx);
       result.matches = extractMatches(p.content);
+      return result;
+    }
+
+    for (const d of knock) {
+      if (d.ms.length) result.disponible = true;
+      const found = findInMatches(d.ms, player);
+      if (!found) continue;
+
+      result.categorie = { id: Number(cat.id), nom: cat.nom };
+      result.type = "tableau";
+      result.poule = d.nom;
+      result.paire = found.paire;
+      result.adversaires = found.adversaires;
+      result.matches = d.ms;
       return result;
     }
   }
@@ -268,31 +468,32 @@ function textNodes(root) {
   return out;
 }
 
-export function extractTournamentName(html, id) {
-  const nodes = textNodes(parse(html));
-  const alone = new RegExp(`^\\[?\\s*${id}\\s*\\]?$`);
-  for (let i = 0; i < nodes.length; i++) {
-    const t = nodes[i];
-    let m = t.match(new RegExp(`^(.{2,100}?)\\s*\\[\\s*${id}\\s*\\]`));
-    if (m) return m[1].trim();
-    m = t.match(new RegExp(`\\b${id}\\s*\\[\\s*(.{2,100}?)\\s*\\]`));
-    if (m) return m[1].trim();
-    if (i > 0 && alone.test(t) && nodes[i - 1].length >= 2) return nodes[i - 1];
-  }
-  return null;
+// En-tête de la page du tournoi : "<ID> [<Club>] - Du JJ/MM/AAAA au JJ/MM/AAAA - <Nom>"
+export function parseTournamentHeader(html, id) {
+  const re = new RegExp(`\\b${id}\\s*\\[`);
+  const title = textNodes(parse(html)).find((t) => re.test(t));
+  if (!title) return null;
+
+  const dates = title.match(/Du\s+(\d{2}\/\d{2}\/\d{4})\s+au\s+(\d{2}\/\d{2}\/\d{4})/i);
+  const club = title.match(/\[([^\]]+)\]/);
+  const parts = title.split(" - ").map((p) => p.trim()).filter(Boolean);
+
+  return {
+    id,
+    nom: parts.length >= 3 ? parts[parts.length - 1] : title,
+    club: club ? club[1].trim() : null,
+    debut: dates ? dates[1] : null,
+    fin: dates ? dates[2] : null,
+  };
 }
 
-async function tournamentName(id) {
-  for (const [path, params] of [
-    [`/Competitions/TournamentDetail/${id}`, undefined],
-    ["/Competitions/TournamentDraw", { idTournoi: id }],
-  ]) {
-    try {
-      const nom = extractTournamentName(await http(path, { params }), id);
-      if (nom) return { id, nom };
-    } catch {}
-  }
-  return { id, nom: null };
+async function tournamentInfo(id) {
+  try {
+    const html = await http("/Competitions/TournamentDraw", { params: { idTournoi: id } });
+    const info = parseTournamentHeader(html, id);
+    if (info) return info;
+  } catch {}
+  return { id, nom: null, club: null, debut: null, fin: null };
 }
 
 const json = (data, status = 200, extra = {}) =>
@@ -332,10 +533,10 @@ export default {
         const id = url.searchParams.get("id") || "";
         if (!/^\d{3,9}$/.test(id)) throw new ApiError(400, "Numéro d'affiliation invalide.");
         data = { tournois: parsePlayerTournaments(await http(`/Players/Detail/${id}`)) };
-      } else if (url.pathname === "/api/tournament-name") {
+      } else if (url.pathname === "/api/tournament-info") {
         const id = url.searchParams.get("id") || "";
         if (!/^\d{1,9}$/.test(id)) throw new ApiError(400, "Numéro de tournoi invalide.");
-        data = await tournamentName(Number(id));
+        data = await tournamentInfo(Number(id));
         ttl = 86400;
       } else {
         throw new ApiError(404, "Route inconnue.");

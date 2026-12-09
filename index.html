@@ -83,6 +83,17 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .opp b{font-size:26px}.opp small{color:var(--mute)}.mini{font-size:15px;font-weight:700}
 .tl{margin-bottom:4px}
 .tl a{color:var(--court);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.chips{display:flex;gap:6px}
+.chips button{flex:1;padding:9px 6px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mute);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff}
+:root[data-theme="dark"] .chips button[aria-pressed=true]{color:#0A1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chips button[aria-pressed=true]{color:#0A1426}}
+.load{text-align:center;padding:18px 0;color:var(--mute)}
+.load p{margin:6px 0 0}
+.hop{height:60px;display:flex;align-items:flex-end;justify-content:center}
+.bounce{width:26px;height:26px;border-radius:50%;background:var(--ball);box-shadow:inset 0 0 0 2px #0002;animation:hop .5s ease-out infinite alternate}
+@keyframes hop{to{transform:translateY(-34px)}}
+@media (prefers-reduced-motion:reduce){.bounce{animation:none}}
 #tres>p{color:var(--mute)}
 [hidden]{display:none!important}
 </style>
@@ -116,10 +127,12 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 </section>
 
 <section id="v2" hidden>
-<div class="team"><h2>Trouver ma poule</h2>
+<div class="team"><h2>Trouver un tournoi</h2>
 <div class="frm"><label for="tpl">Joueur</label>
 <div class="sug"><input id="tpl" placeholder="nom ou n° d’affiliation" autocomplete="off"><div id="tsug" class="list" hidden></div></div>
-<div id="tsel-box" class="frm" hidden><label for="tsel">Tournois de ce joueur</label><select id="tsel"></select></div></div></div>
+<div id="tsel-box" class="frm" hidden><label for="tsel">Tournois de ce joueur</label>
+<div class="chips" id="tchips" role="group" aria-label="Filtrer les tournois"><button type="button" data-f="cours" aria-pressed="true">En cours</button><button type="button" data-f="venir" aria-pressed="false">À venir</button><button type="button" data-f="passe" aria-pressed="false">Passés</button></div>
+<select id="tsel"></select></div></div></div>
 <div id="tres" aria-live="polite"></div>
 </section>
 </main>
@@ -208,9 +221,11 @@ function drawT(){
   a.href=turl(last.id);a.target="_blank";a.rel="noopener";tl.append(a);
   head.append(tl,el("h2","",t.categorie.nom+" – "+t.poule),el("div","",names(t.paire)),el("small","",mine==null?"Niveau indisponible":Math.round(mine)+" pts en moyenne"));
   out.append(head);
+  let sep=false;const anyDirect=t.adversaires.some(p=>p.direct);
   t.adversaires.forEach(p=>{
+    if(anyDirect&&!p.direct&&!sep){sep=true;out.append(el("p","","Autres paires du tableau"))}
     const r=R(p),card=el("div","team opp"),left=el("div");
-    left.append(el("div","",names(p)),el("small","",r==null?"Niveau indisponible":Math.round(r)+" pts"));
+    left.append(el("div","",names(p)),el("small","",(r==null?"Niveau indisponible":Math.round(r)+" pts")+(p.direct&&p.tour?" – "+p.tour:"")));
     card.append(left);
     if(mine!=null&&r!=null){
       const c=compute(mine,r,cfg),right=el("div"),s=el("div","mini");
@@ -224,10 +239,39 @@ function drawT(){
 }
 
 let chosen=null,sugSeq=0,sugTimer=null,runSeq=0;
-const tnames={};
-const tlabel=id=>(tnames[id]||"Tournoi")+" ["+id+"]";
+const tinfo={};
+const tlabel=id=>((tinfo[id]&&tinfo[id].nom)||"Tournoi")+" ["+id+"]";
 const turl=id=>"https://player-padel.tppwb.be/Competitions/TournamentDetail/"+id;
 const say=m=>{last=null;$("tres").replaceChildren(el("p","",m))};
+function loading(m){
+  last=null;const w=el("div","load"),c=el("div","hop");
+  c.append(el("i","bounce"));w.append(c,el("p","",m));
+  $("tres").replaceChildren(w);
+}
+// Filtre des tournois. tstat[id] = "cours" | "venir" | "passe" : inconnu pour l’instant (dates pas encore lues),
+// donc un tournoi sans statut reste visible dans tous les filtres.
+let tlist=[],tfilter="cours";
+const tstat={};
+const dnum=d=>{const m=(d||"").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?+(m[3]+m[2]+m[1]):null};
+function statusOf(i){
+  const a=dnum(i.debut),b=dnum(i.fin),n=new Date(),t=n.getFullYear()*10000+(n.getMonth()+1)*100+n.getDate();
+  if(a==null||b==null)return null;
+  return t<a?"venir":t>b?"passe":"cours";
+}
+const inFilter=(t,f)=>!tstat[t.id]||tstat[t.id]===f;
+function fillSel(){
+  const sel=$("tsel"),f=tfilter,shown=tlist.filter(t=>inFilter(t,f));
+  const key=t=>dnum((tinfo[t.id]||{}).debut)||0;
+  shown.sort((a,b)=>f==="passe"?key(b)-key(a):key(a)-key(b));
+  sel.replaceChildren(new Option(shown.length?"Choisis un tournoi":"Aucun tournoi dans cette catégorie",""));
+  shown.forEach(t=>{const d=(tinfo[t.id]||{}).debut;sel.append(new Option(tlabel(t.id)+(d?" – "+d.slice(0,5):""),t.id))});
+}
+function setFilter(f){
+  tfilter=f;
+  document.querySelectorAll("#tchips button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));
+  fillSel();
+}
+document.querySelectorAll("#tchips button").forEach(b=>b.onclick=()=>{runSeq++;last=null;$("tres").replaceChildren();setFilter(b.dataset.f)});
 function resetT(){runSeq++;last=null;$("tres").replaceChildren();$("tsel-box").hidden=true;$("tsel").replaceChildren()}
 function hideSug(){$("tsug").hidden=true}
 function showSug(items,msg){
@@ -237,20 +281,18 @@ function showSug(items,msg){
   b.hidden=false;
 }
 async function pick(p){
-  chosen=p;$("tpl").value=p.nom;hideSug();resetT();
+  chosen=p;$("tpl").value=p.nom;hideSug();resetT();loading("Je cherche les tournois…");
   try{
     const r=await api("/api/player-tournaments?id="+p.id);
     if(chosen!==p)return;
     if(!r.tournois.length){say("Aucun tournoi trouvé pour ce joueur.");return}
-    const sel=$("tsel");
-    sel.replaceChildren(new Option("Choisis un tournoi",""));
-    r.tournois.forEach((t,i)=>{
-      const o=new Option(tlabel(t.id),t.id);sel.append(o);
-      if(i<20)api("/api/tournament-name?id="+t.id).then(x=>{
-        if(!x.nom)return;tnames[t.id]=x.nom;o.textContent=tlabel(t.id);
-        if(last&&String(last.id)===String(t.id))drawT();
-      }).catch(()=>{});
-    });
+    tlist=r.tournois;
+    await Promise.all(tlist.slice(0,30).map(t=>api("/api/tournament-info?id="+t.id).then(x=>{
+      tinfo[t.id]=x;const s=statusOf(x);if(s)tstat[t.id]=s;
+    }).catch(()=>{})));
+    if(chosen!==p)return;
+    setFilter(["cours","venir","passe"].find(f=>tlist.some(t=>inFilter(t,f)))||"cours");
+    $("tres").replaceChildren();
     $("tsel-box").hidden=false;
   }catch(e){if(chosen===p)say(e.message)}
 }
@@ -272,11 +314,11 @@ async function search(id){
   const who=chosen,n=++runSeq,ok=()=>n===runSeq&&chosen===who;
   if(!API_URL){say("Le serveur n’est pas encore configuré (API_URL).");return}
   if(!who){say("Choisis d’abord un joueur.");return}
-  say("Recherche en cours…");
+  loading("Recherche en cours…");
   try{
     const t=await api("/api/tournament?id="+id+"&player="+encodeURIComponent(who.id));
     if(!ok())return;
-    if(!t.paire){say("Joueur introuvable dans les poules de ce tournoi.");return}
+    if(!t.paire){say(t.disponible===false?"Le tableau de ce tournoi n’est pas encore publié.":t.incomplet?"Toutes les catégories n’ont pas pu être parcourues (tournoi trop grand).":"Joueur introuvable dans ce tournoi.");return}
     const pairs=[t.paire].concat(t.adversaires);
     const ids=[...new Set(pairs.flatMap(p=>p.joueurs.map(j=>j.id)).filter(Boolean))];
     const vals={};
