@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ZWAP">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
 <style>
 :root{--bg:#EEF3FA;--card:#fff;--ink:#0E1B33;--mute:#5B6B88;--line:#D5DEEC;--court:#1F4E9C;--ball:#D7F23A;--ballink:#1B2400;--win:#0B7A4B;--loss:#B42318;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -81,7 +82,60 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .go:disabled{opacity:.5}
 .opp{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .opp b{font-size:26px}.opp small{color:var(--mute)}.mini{font-size:15px;font-weight:700}
-.tl{margin-bottom:4px}
+.tl{margin-bottom:8px;font-size:16px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chp{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;color:var(--mute)}
+.bar2{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 8px}
+.bar2 i{display:block;height:100%;background:var(--win)}
+.ghost{opacity:.65;border-style:dashed}
+.team h2.pp{display:flex;align-items:center;justify-content:space-between}
+.pill{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;color:var(--mute)}
+.rk{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:12px}
+.rk.me{background:color-mix(in srgb,var(--court) 14%,transparent)}
+.rk .n{width:24px;height:24px;border-radius:50%;background:var(--line);font-size:12px;font-weight:800;display:grid;place-items:center}
+.rk.me .n{background:var(--court);color:#fff}
+:root[data-theme="dark"] .rk.me .n{color:#0A1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rk.me .n{color:#0A1426}}
+.rk .vd{font-weight:800;font-size:13px;color:var(--mute)}
+.pls{min-width:0}
+.pn2{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.5}
+.pn2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv{background:var(--ball);color:var(--ballink);border-radius:7px;padding:0 6px;font-size:12px;font-weight:800}
+.mc{display:flex;align-items:stretch;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:8px;background:var(--bg)}
+.mc .stp{width:5px;background:var(--ball);flex:none}
+.mc .stp.win{background:var(--win)}.mc .stp.loss{background:var(--loss)}
+.mc .mb{flex:1;padding:8px 10px;min-width:0}
+.mc .mb small{display:block;color:var(--mute);margin-top:2px}
+.res2{align-self:center;padding:0 12px;font-weight:800;font-size:14px}
+.res2.win{color:var(--win)}.res2.loss{color:var(--loss)}
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sbg{position:absolute;inset:0;background:rgba(5,12,28,.55)}
+.sbox{position:relative;width:100%;max-width:480px;max-height:82vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.sbox h3{margin:0 0 4px;font-size:18px}
+.sbox>small{display:block;color:var(--mute);margin-bottom:10px}
+.sx{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.fp{background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:8px}
+.fpt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
+.fps{color:var(--mute);font-size:13px;margin-top:2px;min-height:1em}
+.fps div{margin-top:1px}
+.ic{margin-left:10px;white-space:nowrap}
+.ic i{margin-right:3px}
+.fpr{display:flex;align-items:center;gap:8px}
+.fpr a{color:var(--mute);text-decoration:none;font-size:16px;padding:0 2px}
+.kvs{margin-top:12px}
+.kv{display:flex;justify-content:space-between;padding:8px 2px;border-top:1px solid var(--line);font-size:15px}
+.kv span{color:var(--mute)}
+.mc.tap,.row.tap2{cursor:pointer}
+.mc.tap:active{transform:scale(.99)}
+.chev{align-self:center;padding:0 12px;font-size:22px;color:var(--mute)}
+.chp.lk{margin-left:auto;text-decoration:none;color:var(--mute)}
+.chp.cat{background:var(--court);border-color:var(--court);color:#fff}
+:root[data-theme="dark"] .chp.cat{color:#0A1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chp.cat{color:#0A1426}}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pl2{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--bg);border-radius:12px;padding:8px 10px;min-width:0}
+.pl2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px}
+.pl2 b{background:var(--ball);color:var(--ballink);border-radius:8px;padding:2px 7px;font-size:13px}
 .tl a{color:var(--court);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .chips{display:flex;gap:6px}
 .chips button{flex:1;padding:9px 6px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mute);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -100,6 +154,7 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .row.me{font-weight:800;color:var(--court)}
 .row.next{font-weight:700}
 .tree{overflow-x:auto;padding-bottom:8px}
+.mc+.tree{margin-top:20px}
 .tin{position:relative}
 .tin svg{position:absolute;left:0;top:0}
 .ln{fill:none;stroke:var(--line);stroke-width:2}
@@ -159,6 +214,7 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 </section>
 </main>
 
+<div id="sheet" class="sheet" hidden><div class="sbg" id="sbg"></div><div class="sbox" id="sheetbox" role="dialog" aria-modal="true" aria-label="Fiche adverse"></div></div>
 <div class="ncs"><button class="play" disabled aria-label="Lecture indisponible">▶</button><div><b>NCS</b><small>Bientôt : un morceau pour la route</small></div></div>
 
 <script>
@@ -239,12 +295,17 @@ async function api(path){
 function drawT(){
   const out=$("tres");if(!last)return;out.replaceChildren();
   const t=last.t,R=last.R,mine=R(t.paire);
-  const head=el("div","team me"),tl=el("div","tl"),a=el("a","",tlabel(last.id));
-  a.href=turl(last.id);a.target="_blank";a.rel="noopener";tl.append(a);
-  head.append(tl,clubOf(last.id),el("h2","",t.categorie.nom+" – "+t.poule));
-  if(last.mode!=="passe")head.append(el("div","",names(t.paire)),el("small","",mine==null?"Niveau indisponible":Math.round(mine)+" pts en moyenne"));
-  out.append(head);
-  if(last.mode!=="venir"&&(t.poule_info||t.tableau_info)){drawProgress(out,t,R);return}
+  const head=el("div","team me");
+  const i=tinfo[last.id]||{},dr=drange(i.debut,i.fin),chips=el("div","chips2");
+  const chip=(x,c)=>chips.append(el("span","chp"+(c?" "+c:""),x));
+  chip(t.categorie.nom,"cat");chip(t.poule);if(dr)chip("\ud83d\udcc5 "+dr);if(i.club_nom)chip(i.club_nom);
+  const lk=el("a","chp lk","\u2197");lk.href=turl(last.id);lk.target="_blank";lk.rel="noopener";lk.title="Ouvrir la page du tournoi";lk.setAttribute("aria-label","Ouvrir la page du tournoi");chips.append(lk);
+  const duo=el("div","duo");
+  t.paire.joueurs.forEach(j=>{const v=typeof j.valeur==="number"?j.valeur:(last.vals||{})[j.id],c=el("div","pl2");c.append(el("span","",shortName(j.nom)));if(v!=null)c.append(el("b","",String(v)));duo.append(c)});
+  last.chips=chips;
+  if(!(last.mode!=="passe"&&t.poule_info)){head.append(chips,duo);out.append(head)}
+  if(t.poule_info||t.tableau_info){drawProgress(out,t,R);return}
+  out.append(el("p","",t.poule+" \u2013 adversaires"));
   let sep=false;const anyDirect=t.adversaires.some(p=>p.direct);
   t.adversaires.forEach(p=>{
     if(anyDirect&&!p.direct&&!sep){sep=true;out.append(el("p","","Autres paires du tableau"))}
@@ -264,8 +325,16 @@ function drawT(){
 
 let chosen=null,sugSeq=0,sugTimer=null,runSeq=0;
 const tinfo={};
-const tlabel=id=>((tinfo[id]&&tinfo[id].nom)||"Tournoi")+" ("+id+")";
-const clubOf=id=>{const i=tinfo[id];return i&&i.club_nom?el("small","",i.club_nom+(i.club_id?" ("+i.club_id+")":"")):""};
+const drange=(a,b)=>{
+  const A=(a||"").split("/"),B=(b||"").split("/");
+  if(A.length!==3)return"";
+  if(B.length!==3||a===b)return a;
+  if(A[2]===B[2]&&A[1]===B[1])return A[0]+"–"+B[0]+"/"+B[1]+"/"+B[2];
+  if(A[2]===B[2])return A[0]+"/"+A[1]+"–"+B[0]+"/"+B[1]+"/"+B[2];
+  return a+"–"+b;
+};
+const tlabel=id=>{const i=tinfo[id]||{},d=drange(i.debut,i.fin);return (i.nom||"Tournoi")+" ("+id+")"};
+const clubOf=id=>{const i=tinfo[id]||{},d=drange(i.debut,i.fin),c=i.club_nom?i.club_nom+(i.club_id?" ("+i.club_id+")":""):"";const x=[c,d].filter(Boolean).join(" · ");return x?el("small","",x):""};
 const turl=id=>"https://player-padel.tppwb.be/Competitions/TournamentDetail/"+id;
 const say=m=>{last=null;$("tres").replaceChildren(el("p","",m))};
 function loading(m){
@@ -291,12 +360,17 @@ function fillSel(){
   sel.replaceChildren(new Option(shown.length?"Choisis un tournoi":"Aucun tournoi dans cette catégorie",""));
   shown.forEach(t=>sel.append(new Option(tlabel(t.id),t.id)));
 }
+function autoPick(){
+  if(tfilter==="passe")return;
+  const o=$("tsel").options[1];
+  if(o&&o.value){$("tsel").value=o.value;search(o.value)}
+}
 function setFilter(f){
   tfilter=f;
   document.querySelectorAll("#tchips button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));
   fillSel();
 }
-document.querySelectorAll("#tchips button").forEach(b=>b.onclick=()=>{runSeq++;last=null;$("tres").replaceChildren();setFilter(b.dataset.f)});
+document.querySelectorAll("#tchips button").forEach(b=>b.onclick=()=>{runSeq++;last=null;$("tres").replaceChildren();setFilter(b.dataset.f);autoPick()});
 function resetT(){runSeq++;last=null;$("tres").replaceChildren();$("tsel-box").hidden=true;$("tsel").replaceChildren()}
 function hideSug(){$("tsug").hidden=true}
 function showSug(items,msg){
@@ -319,6 +393,7 @@ async function pick(p){
     setFilter(["cours","venir","passe"].find(f=>tlist.some(t=>inFilter(t,f)))||"cours");
     $("tres").replaceChildren();
     $("tsel-box").hidden=false;
+    autoPick();
   }catch(e){if(chosen===p)say(e.message)}
 }
 $("tsel").onchange=()=>{const v=$("tsel").value;if(v)search(v)};
@@ -419,6 +494,56 @@ function tree(rounds,myIds,lv){
   box.append(inner);return box;
 }
 
+const pcache={};
+function plines(p,lv){
+  const w=el("div","pls");
+  (p&&p.joueurs.length?p.joueurs:[{nom:"\u2014"}]).forEach(j=>{
+    const l=el("div","pn2");l.append(el("span","",shortName(j.nom)));
+    const v=lv(j);if(v!=null)l.append(el("b","lv",String(v)));w.append(l);
+  });
+  return w;
+}
+function closeFiche(){$("sheet").hidden=true}
+$("sbg").onclick=closeFiche;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeFiche()});
+function openFiche(opp,x){
+  const box=$("sheetbox");box.replaceChildren();
+  const cl=el("button","sx","\u00d7");cl.type="button";cl.setAttribute("aria-label","Fermer");cl.onclick=closeFiche;
+  box.append(cl,el("h3","","Fiche adverse"));
+  opp.joueurs.forEach(j=>{
+    const c=el("div","fp"),top=el("div","fpt");
+    top.append(el("span","",j.nom));
+    const rt=el("div","fpr"),v=x.lv(j);
+    if(v!=null)rt.append(el("b","lv",String(v)));
+    if(j.id){const lk=el("a","","\u2197");lk.href="https://player-padel.tppwb.be/Players/Detail/"+j.id;lk.target="_blank";lk.rel="noopener";lk.title="Ouvrir la fiche du joueur";lk.setAttribute("aria-label","Ouvrir la fiche du joueur");rt.append(lk)}
+    top.append(rt);
+    const sub=el("div","fps");sub.textContent=j.id?"Chargement\u2026":"";c.append(top,sub);box.append(c);
+    if(!j.id)return;
+    (pcache[j.id]=pcache[j.id]||api("/api/player?id="+j.id))
+      .then(r=>{
+        const L=[];
+        if(r.club&&r.club.nom)L.push(r.club.nom);
+        const aff=r.premiere_affiliation||r.actif_depuis;
+        if(aff)L.push("Affilié depuis le "+aff);
+        if(r.doubles){
+          const sv=el("div","");sv.append("Saison "+(r.saison||"en cours")+" ");
+          const ic=(cls,lab,n)=>{const i=el("i","fa-regular "+cls);i.title=lab;i.setAttribute("aria-label",lab);const w=el("span","ic");w.append(i,String(n));return w};
+          sv.append(ic("fa-thumbs-up","Victoires",r.doubles[0]),ic("fa-thumbs-down","Défaites",r.doubles[1]));
+          L.push(sv);
+        }
+        sub.replaceChildren(...L.map(x=>typeof x==="string"?el("div","",x):x));
+      })
+      .catch(()=>{delete pcache[j.id];sub.textContent=""});
+  });
+  const g=el("div","kvs"),kv=(a,b)=>{const r=el("div","kv");r.append(el("span","",a),el("b","",b));g.append(r)};
+  const ro=x.R(opp),mine=x.mine;
+  if(mine!=null&&ro!=null)kv("Chances de gagner",Math.round(compute(mine,ro,cfg).E*100)+"%");
+  const st=(x.teams.find(e=>pk(e)===pk(opp))||{}).statistiques||{};
+  if(+st.J>0){kv("Poule : victoires \u2013 d\u00e9faites",(st.V||0)+" \u2013 "+(st.D||0));kv("Sets",(st.SG||0)+" \u2013 "+(st.SP||0));kv("Jeux",(st.JG||0)+" \u2013 "+(st.JP||0))}
+  box.append(g);
+  $("sheet").hidden=false;
+}
+
 function drawProgress(out,t,R){
   const mine=R(t.paire),mode=last.mode,myIds=new Set(t.paire.joueurs.map(j=>String(j.id)));
   const isMe=p=>!!p&&p.joueurs.some(j=>myIds.has(String(j.id)));
@@ -443,9 +568,7 @@ function drawProgress(out,t,R){
       const q=pools.find(x=>x.equipes.some(isMe));
       if(q){const i=q.equipes.findIndex(isMe);res="\u00c9limin\u00e9 en poules \u2013 "+(i+1)+(i?"e":"er")+" de "+q.nom}
     }
-    const pc=card("Paire");
-    t.paire.joueurs.forEach(j=>row(pc,j.nom+(lv(j)!=null?" \u2013 "+lv(j)+" pts":"")));
-    row(pc,"Cat\u00e9gorie : "+t.categorie.nom);
+    const pc=card("R\u00e9sultat");
     pc.append(el("div","big",res));
     if(ti&&ti.rounds.length){const c=el("div","team");c.append(tree(ti.rounds,myIds,lv));out.append(c)}
     else pools.forEach(q=>{
@@ -456,41 +579,68 @@ function drawProgress(out,t,R){
     return;
   }
 
-  if(ti&&ti.rounds.length){
-    const B=bracketModel(ti.rounds,R,pk(ti.paire)),key=pk(ti.paire);
-    const done=B.path.filter(x=>x.played),todo=B.path.filter(x=>!x.played&&x.reach>.001),next=todo[0],lp=done[done.length-1];
-    const c=card(ti.nom||"Tableau");
-    const st=lp&&!lp.won?"\u00c9limin\u00e9 \u2013 "+lp.tour:lp&&!todo.length?"Vainqueur \ud83c\udfc6":next?"En lice \u2013 "+next.tour:"";
-    if(st)c.append(el("div","big",st));
-    if(mode==="cours"&&B.champ>.001)row(c,"Chance de gagner le tournoi : "+pct(B.champ));
-    done.forEach(x=>{const mt=x.mt,first=isMe(mt.paire_1);row(c,x.tour+" \u2013 "+(x.won?"\u2713":"\u2717")+" contre "+pn(first?mt.paire_2:mt.paire_1)+(mt.score?" \u2013 "+(first?mt.score:flip(mt.score)):""))});
-    if(mode==="cours")todo.forEach((x,i)=>{
-      const o=x.opps[0],known=o&&x.opps.length===1&&o.p>.999;
-      let txt=x.tour+" \u2013 ";
-      if(!o)txt+="adversaire \u00e0 d\u00e9terminer";
-      else if(known)txt+="contre "+names(o.pair);
-      else txt+="adversaire probable : "+x.opps.map(q=>names(q.pair)+" ("+pct(q.p/x.tot)+")").join(" ou ");
-      if(x.winChance!=null)txt+=" \u2013 "+pct(x.winChance)+" de gagner";
-      if(known&&mine!=null&&R(o.pair)!=null){const y=compute(mine,R(o.pair),cfg);txt+=" \u00b7 "+f(y.win)+" / "+f(y.loss)}
-      if(i>0)txt+=" \u2013 y arriver : "+pct(x.reach);
-      if(i===0&&x.mt&&x.mt.horaire)txt+=" \u2013 "+x.mt.horaire;
-      row(c,txt,i===0?"next":"");
-    });
-    c.append(el("div","sub","Tableau"),tree(ti.rounds,myIds,lv));
-  }
+  const sn=p=>p&&p.joueurs.length?p.joueurs.map(j=>shortName(j.nom)).join(" / "):"—";
 
   if(pi){
     const c=card(pi.nom||"Poule");
-    pi.equipes.forEach((e,i)=>{const s=e.statistiques||{};row(c,(i+1)+". "+names(e)+" \u2013 "+(s.V||0)+"V "+(s.D||0)+"D",isMe(e)?"me":"")});
-    c.append(el("div","sub","Mes matchs"));
-    pi.matchs.filter(m=>isMe(m.paire_1)||isMe(m.paire_2)).forEach(m=>{
-      const first=isMe(m.paire_1),opp=first?m.paire_2:m.paire_1,ro=R(opp);
-      let txt;
-      if(m.score){const w=m.vainqueur||sw(m.score);txt=(w===(first?1:2)?"\u2713 ":"\u2717 ")+(first?m.score:flip(m.score))}
-      else if(mine!=null&&ro!=null){const y=compute(mine,ro,cfg);txt=pct(y.E)+" \u00b7 "+f(y.win)+" / "+f(y.loss)+(m.horaire?" \u2013 "+m.horaire:"")}
-      else txt="\u00e0 venir";
-      row(c,m.tour+" \u2013 contre "+pn(opp)+" \u2013 "+txt);
+    const mm=pi.matchs.filter(m=>isMe(m.paire_1)||isMe(m.paire_2)),played=mm.filter(m=>m.score).length;
+    if(last.chips){c.insertBefore(last.chips,c.firstChild);const h2=c.querySelector("h2");if(h2)h2.remove()}
+    const lines=p=>plines(p,lv);
+    pi.equipes.forEach((e,i)=>{
+      const st=e.statistiques||{},r=el("div","rk"+(isMe(e)?" me":""));
+      r.append(el("span","n",String(i+1)),lines(e),el("span","vd",(st.V||0)+" – "+(st.D||0)));
+      c.append(r);
     });
+    const mc2=mm.length?card("Mes matchs"):null;
+    if(mc2){mc2.firstChild.className="pp";mc2.firstChild.append(el("span","pill",played+"/"+mm.length+" joués"))}
+    mm.forEach(m=>{
+      const first=isMe(m.paire_1),opp=first?m.paire_2:m.paire_1;
+      const w=m.score?((m.vainqueur||sw(m.score))===(first?1:2)):null;
+      const card2=el("div","mc"),bar=el("i","stp"+(w==null?"":w?" win":" loss")),body=el("div","mb");
+      body.append(lines(opp));
+      if(m.horaire&&!m.score)body.append(el("small","",m.horaire));
+      card2.append(bar,body);
+      if(!m.score){
+        const go=()=>openFiche(opp,{mine,R,lv,teams:pi.equipes,horaire:m.horaire});
+        card2.classList.add("tap");card2.tabIndex=0;card2.setAttribute("role","button");
+        card2.onclick=go;card2.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};
+        card2.append(el("span","chev","\u203a"));
+      }
+      if(m.score){const r=el("div","res2"+(w?" win":" loss"),first?m.score:flip(m.score));card2.append(r)}
+      mc2.append(card2);
+    });
+  }
+
+  if(ti&&ti.rounds.length){
+    const B=bracketModel(ti.rounds,R,pk(ti.paire));
+    const done=B.path.filter(x=>x.played),todo=B.path.filter(x=>!x.played&&x.reach>.001),next=todo[0],lp=done[done.length-1];
+    const c=card("Tableau");
+    const st=lp&&!lp.won?"Éliminé – "+lp.tour:lp&&!todo.length?"Vainqueur 🏆":next?"En lice – "+next.tour:"";
+    if(st)c.append(el("div","big",st));
+    if(mode!=="passe"&&next){
+      c.append(el("div","sub","Prochain match"));
+      const o=next.opps[0],known=o&&next.opps.length===1&&o.p>.999;
+      const mcard=el("div","mc"),body=el("div","mb");
+      mcard.append(el("i","stp"),body);
+      if(!o)body.append(el("div","pn2","Adversaire \u00e0 d\u00e9terminer"));
+      else if(known)body.append(plines(o.pair,lv));
+      else{
+        body.append(el("small","","Adversaire probable"));
+        next.opps.forEach(q=>{body.append(plines(q.pair,lv));body.append(el("small","",pct(q.p/next.tot)))});
+      }
+      if(next.mt&&next.mt.horaire)body.append(el("small","",next.mt.horaire));
+      if(known){
+        const go=()=>openFiche(o.pair,{mine,R,lv,teams:[],horaire:null});
+        mcard.classList.add("tap");mcard.tabIndex=0;mcard.setAttribute("role","button");
+        mcard.onclick=go;mcard.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};
+        mcard.append(el("span","chev","\u203a"));
+      }
+      c.append(mcard);
+    }
+    c.append(tree(ti.rounds,myIds,lv));
+  }else{
+    const g=card("Tableau final");g.classList.add("ghost");
+    g.append(el("small","","Ta paire n’est pas (encore) dans le tableau final. Il apparaîtra ici dès qu’elle y sera placée."));
   }
 }
 

@@ -1,7 +1,7 @@
 import { parse } from "node-html-parser";
 
 const BASE = "https://player-padel.tppwb.be";
-const CACHE_VERSION = "4"; // à incrémenter quand le format des réponses change
+const CACHE_VERSION = "6"; // à incrémenter quand le format des réponses change
 const HDR = {
   "User-Agent": "Mozilla/5.0",
   "X-Requested-With": "XMLHttpRequest",
@@ -497,11 +497,20 @@ export function parsePlayer(html, id) {
   const valeur = pick(/Valeur double\s+(\d+)/);
   const doubles = text.match(/Doubles\s+(\d+)\s+(\d+)/);
 
+  const clubMatch = html.match(/<a[^>]*href="[^"]*\/Clubs\/Detail\/(\d+)"[^>]*>([\s\S]*?)<\/a>/i);
+  const saison = pick(/Saison\s+(\d{4})/);
+
   return {
     id,
     nom: nameMatch ? nameMatch[1].trim() : null,
     valeur_double: valeur ? Number(valeur) : null,
     doubles: doubles ? [Number(doubles[1]), Number(doubles[2])] : null,
+    saison: saison ? Number(saison) : null,
+    premiere_affiliation: pick(/Premi[èe]re affiliation\s+(\d{2}\/\d{2}\/\d{4})/) || null,
+    actif_depuis: pick(/Actif depuis le\s+(\d{2}\/\d{2}\/\d{4})/) || null,
+    club: clubMatch
+      ? { id: Number(clubMatch[1]), nom: clubMatch[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() }
+      : null,
   };
 }
 
@@ -596,6 +605,7 @@ export function parseTournamentHeader(html, id) {
       .trim();
   }
   const clubNom = tidy(cm ? cm[2] : club || "");
+  const titre = nom ? nom.replace(/\s+/g, " ") : null; // texte exact après les dates
   nom = tidy(nom);
   if (!nom && dates) nom = clubNom; // pas de titre après les dates : on prend le nom du club
   if (!nom) {
@@ -606,6 +616,7 @@ export function parseTournamentHeader(html, id) {
   return {
     id,
     nom,
+    titre,
     titre_complet: title,
     club,
     club_id: cm ? cm[1] : null,
@@ -635,7 +646,10 @@ export function detailTitle(html, id) {
     new RegExp(`Code tournoi\\s*:?\\s*${id}\\s+(.+?)\\s+(?:Contact|Juge-arbitre|Cat[ée]gories|Infos|Voir)\\b`, "i")
   );
   const t = m ? m[1].trim() : "";
-  return t && t.length <= 120 ? t : null;
+  // la page répète parfois le titre deux fois de suite
+  const h = (t.length - 1) / 2;
+  const un = Number.isInteger(h) && t.slice(0, h) === t.slice(h + 1) ? t.slice(0, h) : t;
+  return un && un.length <= 120 ? un : null;
 }
 
 async function getPage(url) {
@@ -669,6 +683,10 @@ async function tournamentInfo(id, debug = false) {
   // 1) titre affiché sur padel.tppwb.be  2) titre de la page détail du tournoi  3) en-tête / club
   let officiel = titles.get(String(id));
   let source = officiel ? "site" : "en-tete";
+  if (!officiel && info.titre) {
+    officiel = info.titre; // nom saisi par l'organisateur, repris tel quel dans l'en-tête
+    source = "titre-en-tete";
+  }
   let detailHtml = "";
   if (!officiel || debug) {
     try {
