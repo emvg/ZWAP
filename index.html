@@ -177,6 +177,16 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 #qlv{flex-wrap:nowrap!important;gap:5px}
 #qgeo[hidden]{display:none!important}
 #qlv button{flex:1 1 0;min-width:0;padding:9px 0;font-size:12px}
+.pbar{display:flex;align-items:center;gap:2px}
+.pbar h2{margin:0;flex:1;min-width:0;font-size:16px;line-height:1.25}
+.ib{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--court);cursor:pointer}
+.ib:hover,.ib:active{background:rgba(30,79,156,.1)}
+.ib[hidden]{display:none}
+#pfavs{margin-top:14px}
+#pfavs small{display:block;margin-bottom:6px;color:var(--mute);font-weight:600}
+#pfavs button{display:block;width:100%;text-align:left;margin-top:6px;padding:12px 14px;border:1px solid var(--line,#d8e0ee);border-radius:12px;background:var(--card,#fff);color:inherit;font:inherit;font-weight:600;cursor:pointer}
+#mebtn[aria-pressed="true"] svg path{fill:currentColor}
+#tsel-box{margin-top:10px}
 </style>
 </head>
 <body>
@@ -209,13 +219,13 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 </section>
 
 <section id="v2">
-<div class="team"><h2>Trouver un joueur</h2>
-<div class="frm">
-<div class="sug"><input id="tpl" aria-label="Joueur" placeholder="nom ou n° d’affiliation" autocomplete="off"><div id="tsug" class="list" hidden></div></div>
-<button id="mebtn" class="tg" type="button" hidden></button>
-<div id="tsel-box" class="frm" hidden><label for="tsel">Tournois de ce joueur</label>
-<div class="chips" id="tchips" role="group" aria-label="Filtrer les tournois"><button type="button" data-f="cours" aria-pressed="true">En cours</button><button type="button" data-f="venir" aria-pressed="false">À venir</button><button type="button" data-f="passe" aria-pressed="false">Passés</button></div>
-<select id="tsel"></select></div></div></div>
+<div class="team">
+<div id="psearch"><h2>Trouver un joueur</h2>
+<div class="frm"><div class="sug"><input id="tpl" aria-label="Joueur" placeholder="nom ou n° d’affiliation" autocomplete="off"><div id="tsug" class="list" hidden></div></div></div>
+<div id="pfavs" hidden></div></div>
+<div id="pbar" class="pbar" hidden><h2 id="ptitle"></h2><button id="mebtn" class="ib" type="button" aria-label="Enregistrer ce profil" title="Enregistrer ce profil" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg></button><button id="pchg" class="ib" type="button" aria-label="Chercher un autre joueur" title="Chercher un autre joueur"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>
+<div id="tsel-box" class="frm" hidden><div class="chips" id="tchips" role="group" aria-label="Filtrer les tournois"><button type="button" data-f="cours" aria-pressed="true">En cours</button><button type="button" data-f="venir" aria-pressed="false">À venir</button><button type="button" data-f="passe" aria-pressed="false">Passés</button></div>
+<select id="tsel" aria-label="Tournoi"></select></div></div>
 <div id="tres" aria-live="polite"></div>
 </section>
 <section id="v3" hidden>
@@ -397,7 +407,11 @@ function showSug(items,msg){
   b.hidden=false;
 }
 async function pick(p){
-  chosen=p;updMe();$("tpl").value=p.nom;hideSug();resetT();loading("Je cherche les tournois…");
+  chosen=p;$("tpl").value=p.nom;hideSug();resetT();loading("Je cherche les tournois…");
+  if(/^\d+$/.test(p.nom||"")){
+    api("/api/player?id="+p.id).then(x=>{if(x&&x.nom&&chosen===p){p.nom=x.nom;$("tpl").value=x.nom;setLast(p);renameFav(p);updMe()}}).catch(()=>{});
+  }else setLast(p);
+  updMe();
   try{
     const r=await api("/api/player-tournaments?id="+p.id);
     if(chosen!==p)return;
@@ -664,10 +678,17 @@ function drawProgress(out,t,R){
       }
       c.append(mcard);
     }
-    c.append(tree(ti.rounds,myIds,lv));
+    const tr=tree(ti.rounds,myIds,lv);
+    if(mode==="passe")c.append(tr);
+    else{
+      tr.hidden=true;
+      const tg=el("button","tg","Voir l\u2019arbre complet");tg.type="button";tg.setAttribute("aria-expanded","false");
+      tg.onclick=()=>{const o=tg.getAttribute("aria-expanded")==="true";tr.hidden=o;tg.setAttribute("aria-expanded",String(!o));tg.textContent=o?"Voir l\u2019arbre complet":"Masquer l\u2019arbre"};
+      c.append(tg,tr);
+    }
   }else if(mode==="passe"){
     if(!pi&&passeRes){const c=el("div","team");c.append(el("div","big",passeRes));out.append(c)}
-  }else{
+  }else if(mode==="cours"){
     const g=card("Tableau final");g.classList.add("ghost");
     g.append(el("small","","Ta paire n’est pas (encore) dans le tableau final. Il apparaîtra ici dès qu’elle y sera placée."));
   }
@@ -700,18 +721,48 @@ async function search(id){
 }
 
 // ---- Profil : "mon" joueur, enregistré dans le téléphone (aucun compte) ----
-const ME_KEY="zwap_me";
-const getMe=()=>{try{return JSON.parse(localStorage.getItem(ME_KEY)||"null")}catch(e){return null}};
-const setMe=p=>{try{p?localStorage.setItem(ME_KEY,JSON.stringify({id:p.id,nom:p.nom})):localStorage.removeItem(ME_KEY)}catch(e){}};
-function updMe(){
-  const b=$("mebtn"),me=getMe();
-  if(!chosen){b.hidden=true;return}
-  const isMe=!!me&&String(me.id)===String(chosen.id);
-  b.hidden=false;
-  b.textContent=isMe?"\u2605 Mon profil \u2013 retirer":"\u2606 En faire mon profil";
-  b.onclick=()=>{setMe(isMe?null:chosen);updMe()};
+const FAV_KEY="zwap_favs",LAST_KEY="zwap_last",OLD_KEY="zwap_me";
+const jg=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const js=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const getFavs=()=>jg(FAV_KEY,[]);
+const setFavs=a=>js(FAV_KEY,a);
+const isFav=id=>getFavs().some(f=>String(f.id)===String(id));
+const getLast=()=>jg(LAST_KEY,null);
+const setLast=p=>{if(p&&!/^\d+$/.test(p.nom||""))js(LAST_KEY,{id:p.id,nom:p.nom})};
+const renameFav=p=>{const a=getFavs();a.forEach(f=>{if(String(f.id)===String(p.id))f.nom=p.nom});setFavs(a)};
+{ // ancien profil unique -> liste de profils
+  const old=jg(OLD_KEY,null);
+  if(old&&!getFavs().length)setFavs([{id:old.id,nom:old.nom}]);
+  if(old&&!getLast())js(LAST_KEY,{id:old.id,nom:old.nom});
 }
-{const me0=getMe();if(me0&&API_URL)pick(me0)}
+function drawFavs(){
+  const box=$("pfavs"),fs=getFavs();
+  box.replaceChildren();box.hidden=!fs.length;
+  if(!fs.length)return;
+  box.append(el("small","","Profils enregistr\u00e9s"));
+  fs.forEach(f=>{const b=el("button","",f.nom);b.type="button";b.onclick=()=>pick({id:f.id,nom:f.nom});box.append(b)});
+}
+function updMe(){
+  const shown=!!chosen&&!/^\d+$/.test(chosen.nom||"");
+  $("psearch").hidden=shown;$("pbar").hidden=!shown;
+  if(!shown){drawFavs();return}
+  const nm=String(chosen.nom).replace(/\s*\(\d+\)\s*$/,"");
+  $("ptitle").textContent="Tournois de "+nm;$("ptitle").title=nm;
+  const fav=isFav(chosen.id),b=$("mebtn");
+  b.setAttribute("aria-pressed",String(fav));
+  b.title=b.ariaLabel=fav?"Retirer des profils enregistr\u00e9s":"Enregistrer ce profil";
+  b.onclick=()=>{
+    const a=getFavs().filter(f=>String(f.id)!==String(chosen.id));
+    if(!fav)a.push({id:chosen.id,nom:chosen.nom});
+    setFavs(a);updMe();
+  };
+}
+$("pchg").onclick=()=>{
+  chosen=null;resetT();$("tpl").value="";hideSug();
+  $("psearch").hidden=false;$("pbar").hidden=true;drawFavs();
+  $("tpl").focus();
+};
+{const l=getLast();if(l&&API_URL)pick(l);else drawFavs()}
 
 // ---- Recherche de tournois ----
 let allT=null,qf="venir",qload=0,qdone=0;
