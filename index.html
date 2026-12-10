@@ -27,7 +27,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 h1{font-weight:800;font-size:30px;letter-spacing:-.02em;margin:0;display:flex;align-items:center;gap:8px}
 .ball{width:20px;height:20px;border-radius:50%;background:var(--ball);box-shadow:inset 0 0 0 2px #0002;position:relative}
 .ball::after{content:"";position:absolute;inset:3px -4px;border:2px solid #fff;border-radius:50%;opacity:.8;clip-path:inset(0 0 0 70%)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:16px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:16px}
 .tabs button{border:0;background:none;color:var(--mute);font:inherit;font-weight:700;padding:10px;border-radius:999px;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--court);color:#fff}
 :root[data-theme="dark"] .tabs button[aria-selected=true]{color:#0A1426}
@@ -128,6 +128,7 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .mc.tap,.row.tap2{cursor:pointer}
 .mc.tap:active{transform:scale(.99)}
 .chev{align-self:center;padding:0 12px;font-size:22px;color:var(--mute)}
+.tg{display:block;width:100%;margin-top:6px;padding:8px;border:0;background:none;color:var(--court);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:center}
 .chp.lk{margin-left:auto;text-decoration:none;color:var(--mute)}
 .chp.cat{background:var(--court);border-color:var(--court);color:#fff}
 :root[data-theme="dark"] .chp.cat{color:#0A1426}
@@ -173,17 +174,21 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .pr.me .pn{color:var(--court)}
 #tres>p{color:var(--mute)}
 [hidden]{display:none!important}
+#qlv{flex-wrap:nowrap!important;gap:5px}
+#qgeo[hidden]{display:none!important}
+#qlv button{flex:1 1 0;min-width:0;padding:9px 0;font-size:12px}
 </style>
 </head>
 <body>
 <main>
 <header><h1><span class="ball"></span>ZWAP</h1></header>
 <nav class="tabs" role="tablist">
-<button role="tab" id="t1" aria-selected="true">Match</button>
-<button role="tab" id="t2" aria-selected="false">Tournoi</button>
+<button role="tab" id="t2" aria-selected="true">Joueur</button>
+<button role="tab" id="t3" aria-selected="false">Tournois</button>
+<button role="tab" id="t1" aria-selected="false">Calcul</button>
 </nav>
 
-<section id="v1">
+<section id="v1" hidden>
 <div class="team me"><h2>Ma paire</h2><div id="me"></div></div>
 <div class="team"><h2>Paire adverse</h2><div id="opp"></div></div>
 
@@ -203,14 +208,26 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 </details>
 </section>
 
-<section id="v2" hidden>
-<div class="team"><h2>Trouver un tournoi</h2>
-<div class="frm"><label for="tpl">Joueur</label>
-<div class="sug"><input id="tpl" placeholder="nom ou n° d’affiliation" autocomplete="off"><div id="tsug" class="list" hidden></div></div>
+<section id="v2">
+<div class="team"><h2>Trouver un joueur</h2>
+<div class="frm">
+<div class="sug"><input id="tpl" aria-label="Joueur" placeholder="nom ou n° d’affiliation" autocomplete="off"><div id="tsug" class="list" hidden></div></div>
+<button id="mebtn" class="tg" type="button" hidden></button>
 <div id="tsel-box" class="frm" hidden><label for="tsel">Tournois de ce joueur</label>
 <div class="chips" id="tchips" role="group" aria-label="Filtrer les tournois"><button type="button" data-f="cours" aria-pressed="true">En cours</button><button type="button" data-f="venir" aria-pressed="false">À venir</button><button type="button" data-f="passe" aria-pressed="false">Passés</button></div>
 <select id="tsel"></select></div></div></div>
 <div id="tres" aria-live="polite"></div>
+</section>
+<section id="v3" hidden>
+<div class="team"><h2>Trouver un tournoi</h2>
+<div class="frm"><input id="qn" placeholder="Nom ou n° du tournoi" aria-label="Nom ou numéro du tournoi" autocomplete="off"></div>
+<div class="chips" id="qchips" role="group" aria-label="Période" style="margin-top:10px"><button type="button" data-q="venir" aria-pressed="true">À venir</button><button type="button" data-q="7" aria-pressed="false">7 jours</button><button type="button" data-q="30" aria-pressed="false">30 jours</button></div>
+<div class="frm" style="margin-top:10px"><label>Niveau</label></div>
+<div class="chips" id="qlv" role="group" aria-label="Niveau" style="flex-wrap:wrap"></div>
+<div class="frm" style="margin-top:10px;display:flex;gap:6px;align-items:center"><input id="qcp" inputmode="numeric" maxlength="4" placeholder="Code postal" aria-label="Code postal" autocomplete="postal-code" style="flex:1;min-width:0"><select id="qkm" aria-label="Rayon" style="width:auto"><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option><option value="100">100 km</option></select></div>
+<small id="qgeo" hidden style="display:block;margin-top:6px;color:var(--mute)"></small>
+</div>
+<div id="qres" aria-live="polite"></div>
 </section>
 </main>
 
@@ -271,12 +288,13 @@ function buildCfg(){
   add("Bonus en cas de victoire (b)",cfg.bonus,v=>cfg.bonus=v);
 }
 
-const tabs=[["t1","v1"],["t2","v2"]];
+const tabs=[["t2","v2"],["t3","v3"],["t1","v1"]];
 tabs.forEach(([t])=>{document.getElementById(t).onclick=()=>{
   tabs.forEach(([a,b])=>{
     document.getElementById(a).setAttribute("aria-selected",a===t);
     document.getElementById(b).hidden=a!==t;
   });
+  if(t==="t3")loadT();
 }});
 
 // ---- Recherche de tournoi (nécessite le Worker, voir worker/) ----
@@ -361,7 +379,6 @@ function fillSel(){
   shown.forEach(t=>sel.append(new Option(tlabel(t.id),t.id)));
 }
 function autoPick(){
-  if(tfilter==="passe")return;
   const o=$("tsel").options[1];
   if(o&&o.value){$("tsel").value=o.value;search(o.value)}
 }
@@ -380,7 +397,7 @@ function showSug(items,msg){
   b.hidden=false;
 }
 async function pick(p){
-  chosen=p;$("tpl").value=p.nom;hideSug();resetT();loading("Je cherche les tournois…");
+  chosen=p;updMe();$("tpl").value=p.nom;hideSug();resetT();loading("Je cherche les tournois…");
   try{
     const r=await api("/api/player-tournaments?id="+p.id);
     if(chosen!==p)return;
@@ -398,7 +415,7 @@ async function pick(p){
 }
 $("tsel").onchange=()=>{const v=$("tsel").value;if(v)search(v)};
 $("tpl").oninput=()=>{
-  chosen=null;resetT();clearTimeout(sugTimer);
+  chosen=null;updMe();resetT();clearTimeout(sugTimer);
   const q=$("tpl").value.trim();
   if(q.length<3){hideSug();return}
   sugTimer=setTimeout(async()=>{
@@ -552,6 +569,7 @@ function drawProgress(out,t,R){
   const ti=t.tableau_info,pi=t.poule_info;
   const lv=j=>typeof j.valeur==="number"?j.valeur:(last.vals||{})[j.id];
 
+  let passeRes=null;
   if(mode==="passe"){
     const tourName=s=>{
       const u=(s||"").toUpperCase().trim(),m=u.match(/^1\/(\d+)\s*FINALE$/);
@@ -566,31 +584,40 @@ function drawProgress(out,t,R){
       res=!lp?"Qualifi\u00e9 pour le tableau":!lp.won?(/^FINALE$/i.test(lp.tour.trim())?"Finaliste":"\u00c9limin\u00e9 en "+tourName(lp.tour)):todo.length?"Encore en lice \u2013 "+tourName(todo[0].tour):"Vainqueur \ud83c\udfc6";
     }else{
       const q=pools.find(x=>x.equipes.some(isMe));
-      if(q){const i=q.equipes.findIndex(isMe);res="\u00c9limin\u00e9 en poules \u2013 "+(i+1)+(i?"e":"er")+" de "+q.nom}
+      if(q){const i=q.equipes.findIndex(isMe);res="\u00c9limin\u00e9 en poules \u2013 "+(i+1)+(i?"e":"er")+" sur "+q.equipes.length}
     }
-    const pc=card("R\u00e9sultat");
-    pc.append(el("div","big",res));
-    if(ti&&ti.rounds.length){const c=el("div","team");c.append(tree(ti.rounds,myIds,lv));out.append(c)}
-    else pools.forEach(q=>{
-      const c=card(q.nom);
-      q.equipes.forEach((e,i)=>{const st=e.statistiques||{};
-        row(c,(i+1)+". "+e.joueurs.map(j=>shortName(j.nom)+(lv(j)!=null?" ("+lv(j)+")":"")).join(" / ")+" \u2013 "+(st.V||0)+"V "+(st.D||0)+"D",isMe(e)?"me":"")});
-    });
-    return;
+    if(ti&&ti.rounds.length){
+      const c=el("div","team");c.append(el("div","big",res),tree(ti.rounds,myIds,lv));out.append(c);return;
+    }
+    passeRes=res;
   }
 
   const sn=p=>p&&p.joueurs.length?p.joueurs.map(j=>shortName(j.nom)).join(" / "):"—";
 
   if(pi){
     const c=card(pi.nom||"Poule");
+    if(passeRes)c.append(el("div","big",passeRes));
     const mm=pi.matchs.filter(m=>isMe(m.paire_1)||isMe(m.paire_2)),played=mm.filter(m=>m.score).length;
-    if(last.chips){c.insertBefore(last.chips,c.firstChild);const h2=c.querySelector("h2");if(h2)h2.remove()}
+    if(last.chips&&mode!=="passe"){c.insertBefore(last.chips,c.firstChild);const h2=c.querySelector("h2");if(h2)h2.remove()}
     const lines=p=>plines(p,lv);
+    const collapse=mode!=="passe"&&pi.equipes.length>1,others=[];
     pi.equipes.forEach((e,i)=>{
       const st=e.statistiques||{},r=el("div","rk"+(isMe(e)?" me":""));
       r.append(el("span","n",String(i+1)),lines(e),el("span","vd",(st.V||0)+" – "+(st.D||0)));
+      if(collapse&&!isMe(e)){r.hidden=true;others.push(r)}
       c.append(r);
     });
+    if(collapse&&others.length){
+      const tg=el("button","tg","Voir toute la poule ("+pi.equipes.length+" paires)");tg.type="button";
+      tg.setAttribute("aria-expanded","false");
+      tg.onclick=()=>{
+        const open=tg.getAttribute("aria-expanded")==="true";
+        others.forEach(r=>r.hidden=open);
+        tg.setAttribute("aria-expanded",String(!open));
+        tg.textContent=open?"Voir toute la poule ("+pi.equipes.length+" paires)":"Masquer les autres paires";
+      };
+      c.append(tg);
+    }
     const mc2=mm.length?card("Mes matchs"):null;
     if(mc2){mc2.firstChild.className="pp";mc2.firstChild.append(el("span","pill",played+"/"+mm.length+" joués"))}
     mm.forEach(m=>{
@@ -638,6 +665,8 @@ function drawProgress(out,t,R){
       c.append(mcard);
     }
     c.append(tree(ti.rounds,myIds,lv));
+  }else if(mode==="passe"){
+    if(!pi&&passeRes){const c=el("div","team");c.append(el("div","big",passeRes));out.append(c)}
   }else{
     const g=card("Tableau final");g.classList.add("ghost");
     g.append(el("small","","Ta paire n’est pas (encore) dans le tableau final. Il apparaîtra ici dès qu’elle y sera placée."));
@@ -652,6 +681,8 @@ async function search(id){
   try{
     const t=await api("/api/tournament?id="+id+"&player="+encodeURIComponent(who.id));
     if(!ok())return;
+    // tours sans nom sur le site : on les déduit du nombre de matchs (1 = finale, 2 = demi, 4 = quart…)
+    if(t.tableau_info)t.tableau_info.rounds.forEach(rd=>{if(!String(rd.tour||"").trim()){const n=rd.matchs.length;rd.tour=n===1?"FINALE":"1/"+(2*n)+" FINALE"}});
     if(!t.paire){say(t.disponible===false?"Le tableau de ce tournoi n’est pas encore publié.":t.incomplet?"Toutes les catégories n’ont pas pu être parcourues (tournoi trop grand).":"Joueur introuvable dans ce tournoi.");return}
     const mp=m=>[m.paire_1,m.paire_2];
     const pairs=[t.paire].concat(t.adversaires,t.poule_info?t.poule_info.matchs.flatMap(mp):[],t.tableau_info?t.tableau_info.rounds.flatMap(r=>r.matchs.filter(Boolean).flatMap(mp)):[]);
@@ -667,6 +698,182 @@ async function search(id){
     last={t:t,R:R,id:id,vals:vals,mode:tstat[id]||(anyScore(t)?"cours":"venir")};drawT();
   }catch(e){if(ok())say(e.message)}
 }
+
+// ---- Profil : "mon" joueur, enregistré dans le téléphone (aucun compte) ----
+const ME_KEY="zwap_me";
+const getMe=()=>{try{return JSON.parse(localStorage.getItem(ME_KEY)||"null")}catch(e){return null}};
+const setMe=p=>{try{p?localStorage.setItem(ME_KEY,JSON.stringify({id:p.id,nom:p.nom})):localStorage.removeItem(ME_KEY)}catch(e){}};
+function updMe(){
+  const b=$("mebtn"),me=getMe();
+  if(!chosen){b.hidden=true;return}
+  const isMe=!!me&&String(me.id)===String(chosen.id);
+  b.hidden=false;
+  b.textContent=isMe?"\u2605 Mon profil \u2013 retirer":"\u2606 En faire mon profil";
+  b.onclick=()=>{setMe(isMe?null:chosen);updMe()};
+}
+{const me0=getMe();if(me0&&API_URL)pick(me0)}
+
+// ---- Recherche de tournois ----
+let allT=null,qf="venir",qload=0,qdone=0;
+const lvs=new Set(),lvOf=c=>{const m=String(c).match(/\d+/g)||[];return Number(m.find(x=>[50,100,200,300,400,500,700,1000].includes(Number(x)))||0)};
+[50,100,200,300,400,500,700,1000].forEach(n=>{
+  const b=el("button","",String(n));b.type="button";b.setAttribute("aria-pressed","false");
+  b.onclick=()=>{if(lvs.has(n))lvs.delete(n);else lvs.add(n);b.setAttribute("aria-pressed",lvs.has(n));drawQ()};
+  $("qlv").append(b);
+});
+const dts=d=>{const m=(d||"").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?new Date(+m[3],+m[2]-1,+m[1]):null};
+async function loadT(){
+  const out=$("qres");
+  if(allT){drawQ();return}
+  if(!API_URL){out.replaceChildren(el("p","","Le serveur n\u2019est pas encore configur\u00e9."));return}
+  out.replaceChildren(el("p","","Chargement\u2026"));
+  try{allT=(await api("/api/tournaments")).tournois}
+  catch(e){out.replaceChildren(el("p","",e.message));return}
+  drawQ();
+  const todo=allT.filter(t=>!t.nom).map(t=>t.id);
+  qload=todo.length;qdone=0;drawQ();
+  const put=r=>(r||[]).forEach(x=>{const t=allT.find(y=>y.id===x.id);if(t&&x.nom){t.nom=x.nom;t.debut=x.debut;t.fin=x.fin;const mm=String(x.club||"").match(/\((\d+)\)\s*$/);t.cid=x.club_id||(mm&&mm[1])||null;t.club=x.club?String(x.club).replace(/\s*\(\d+\)\s*$/,""):x.club;t.categories=x.categories}});
+  for(let i=0;i<todo.length;i+=4){
+    const grp=todo.slice(i,i+4);let r=null;
+    try{r=(await api("/api/tournaments-brief?v=3&ids="+grp.join(","))).tournois}catch(e){}
+    put(r);
+    for(const id of grp){
+      const t=allT.find(y=>y.id===id);
+      if(t&&!t.nom){try{put((await api("/api/tournaments-brief?v=3&ids="+id)).tournois)}catch(e){}}
+    }
+    qdone=Math.min(todo.length,i+4);drawQ();
+    if(pos&&qdone%20===0)ensureClubs();
+  }
+  qload=0;drawQ();ensureClubs();
+}
+function drawQ(){
+  const out=$("qres"),q=$("qn").value.trim().toLowerCase(),now=new Date();now.setHours(0,0,0,0);
+  const lim=qf==="venir"?null:new Date(now.getTime()+Number(qf)*864e5);
+  const list=(allT||[]).filter(t=>{
+    if(/^\d{3,9}$/.test(q)&&String(t.id).includes(q))return true;
+    const a=dts(t.debut),b=dts(t.fin)||a;
+    if(b&&b<now)return false;
+    if(lim&&a&&a>lim)return false;
+    if(lvs.size&&t.categories&&t.categories.length&&!t.categories.some(c=>lvs.has(lvOf(c))))return false;
+    if(pos){const k=km(t);t.km=k;if(k==null||k>Number($("qkm").value))return false}else t.km=null;
+    return !q||String(t.nom||"").toLowerCase().includes(q);
+  }).sort((x,y)=>{
+    if(pos){const kx=x.km==null?1e9:x.km,ky=y.km==null?1e9:y.km;if(kx!==ky)return kx-ky}
+    return (dts(x.debut)||0)-(dts(y.debut)||0);
+  });
+  out.replaceChildren();
+  if(qload)out.append(el("p","","Chargement des d\u00e9tails\u2026 "+qdone+"/"+qload));
+  if(!list.length){out.append(el("p","",pos&&clubBusy?"Localisation des clubs\u2026":"Aucun tournoi trouv\u00e9."));return}
+  list.slice(0,60).forEach(t=>{
+    const c=el("div","team opp"),l=el("div"),d=drange(t.debut,t.fin);
+    const ti=el("a","",(t.nom||"Tournoi")+" ("+t.id+")");ti.href=turl(t.id);ti.target="_blank";ti.rel="noopener";
+    ti.style.cssText="display:block;color:inherit;text-decoration:none;font-weight:600";
+    l.append(ti);
+    if(d||t.km!=null)l.append(el("small","",(d||"")+(t.km!=null?(d?" \u00b7 ":"")+(t.km<1?"< 1 km":"\u2248 "+Math.round(t.km)+" km"):"")));
+    const gp={};
+    (t.categories||[]).forEach(c=>{const m=String(c).trim().match(/^([A-Za-z]+)\s*(.*)$/);const k=m?m[1].toUpperCase():"";const v=m?m[2]:c;(gp[k]=gp[k]||[]).push(v)});
+    let gridEl=null;const ks=Object.keys(gp);
+    if(ks.length){
+      const lv=[...new Set(ks.flatMap(k=>gp[k]))].sort((x,y)=>(parseInt(x)||0)-(parseInt(y)||0));
+      const g=el("div","");g.style.cssText="margin-top:6px;display:flex;flex-direction:column;gap:6px";
+      const row=(arr,cls)=>{const r=el("div","");r.style.cssText="display:flex;flex-wrap:nowrap;gap:3px";arr.forEach(v=>{const x=el("span",cls,v);x.style.cssText="font-size:12px;padding:2px 7px;flex:0 1 auto;min-width:0;white-space:nowrap";r.append(x)});return r};
+      g.append(row(ks.map(k=>k||"\u2014"),"chp cat"),row(lv,"chp"));
+      gridEl=g;
+    }
+    const top=el("div","");top.style.cssText="display:flex;align-items:flex-start;gap:10px";l.style.flex="1";top.append(l);
+    c.style.display="block";c.append(top);if(gridEl)c.append(gridEl);out.append(c);
+  });
+  if(list.length>60)out.append(el("p","",(list.length-60)+" autres tournois : affine ta recherche."));
+}
+let qtm=null;
+
+let pos=null,gps=false,clubBusy=false;
+const jget=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const cpLL=jget("zwap_cp2"),clubCp=jget("zwap_clubs2");
+let osmLast=0;
+async function geoCp(cp){
+  if(cpLL[cp])return cpLL[cp];
+  const keep=v=>{cpLL[cp]=v;jset("zwap_cp2",cpLL);return v};
+  try{
+    const r=await fetch("https://api.zippopotam.us/be/"+cp);
+    if(r.ok){const pl=((await r.json()).places||[])[0];if(pl)return keep([+pl.latitude,+pl.longitude])}
+  }catch(e){}
+  try{
+    const w=osmLast+1100-Date.now();if(w>0)await new Promise(f=>setTimeout(f,w));
+    osmLast=Date.now();
+    const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&country=be&postalcode="+cp,{headers:{"Accept-Language":"fr"}});
+    if(r.ok){const j=(await r.json())[0];if(j)return keep([+j.lat,+j.lon])}
+  }catch(e){}
+  return null;
+}
+function dist(a,b){
+  const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);
+  const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function km(t){
+  const cp=t.cid&&clubCp[t.cid],ll=cp&&cpLL[cp];
+  return pos&&ll?dist(pos,ll):null;
+}
+let clubAgain=false;
+async function ensureClubs(){
+  if(!pos||!allT||!API_URL)return;
+  if(clubBusy){clubAgain=true;return}
+  clubBusy=true;clubAgain=false;
+  const base=$("qgeo").textContent;
+  try{
+    const need=new Map();
+    allT.forEach(t=>{if(t.cid&&!clubCp[t.cid])need.set(t.cid,t.club||"")});
+    const noCid=allT.filter(t=>t.nom&&!t.cid).length;
+    const ids=[...need.keys()];let ok=0,bad=0;const fail=[];
+    for(let i=0;i<ids.length;i+=2){
+      const grp=ids.slice(i,i+2);
+      geoMsg("Localisation des clubs\u2026 "+Math.min(i+2,ids.length)+"/"+ids.length);
+      try{
+        const q=grp.map(id=>id+"~"+String(need.get(id)).replace(/[,~&#?%]/g," ")).join(",");
+        const r=(await api("/api/clubs?ids="+encodeURIComponent(q))).clubs;
+        r.forEach(c=>{if(c.cp){clubCp[c.id]=c.cp;ok++}else{bad++;fail.push(c.id)}});jset("zwap_clubs2",clubCp);
+      }catch(e){bad+=grp.length;fail.push(...grp)}
+    }
+    const cps=[...new Set(Object.values(clubCp))].filter(c=>!cpLL[c]);
+    let nogeo=0;const lost=[];
+    for(const c of cps){if(!(await geoCp(c))){nogeo++;lost.push(c)}}
+    const known=allT.filter(t=>km(t)!=null).length;
+    geoMsg(base+" \u00b7 "+known+" tournoi(s) localis\u00e9(s)"+(bad||nogeo||noCid?" ("+(bad+nogeo+noCid)+" sans adresse"+(noCid?", "+noCid+" sans club":"")+(fail.length?", clubs: "+fail.slice(0,6).join(" "):"")+(lost.length?", codes postaux introuvables: "+lost.slice(0,6).join(" "):"")+")":""));
+  }finally{clubBusy=false}
+  drawQ();
+  if(clubAgain)ensureClubs();
+}
+function geoMsg(m){const g=$("qgeo");g.textContent=m||"";g.hidden=!m}
+$("qcp").oninput=async()=>{
+  const v=$("qcp").value.replace(/\D/g,"");$("qcp").value=v;gps=false;
+  if(v.length===4){
+    const ll=await geoCp(v);
+    if(ll&&$("qcp").value===v){pos=ll;geoMsg("Autour de "+v+" · distance à vol d’oiseau");drawQ();ensureClubs()}
+    else if(!ll)geoMsg("Code postal introuvable.");
+  }else if(!v){pos=null;geoMsg("");drawQ()}
+};
+$("qkm").onchange=()=>drawQ();
+try{localStorage.removeItem("zwap_cpuser")}catch(e){}
+$("qn").oninput=()=>{
+  drawQ();
+  clearTimeout(qtm);
+  const q=$("qn").value.trim();
+  if(!/^\d{5,9}$/.test(q)||!allT||!API_URL)return;
+  qtm=setTimeout(async()=>{
+    if(allT.some(t=>String(t.id)===q))return;
+    try{
+      const x=(await api("/api/tournaments-brief?v=3&ids="+q)).tournois[0];
+      if(x&&x.nom&&!allT.some(t=>t.id===x.id)){allT.push(x);drawQ()}
+    }catch(e){}
+  },400);
+};
+document.querySelectorAll("#qchips button").forEach(b=>b.onclick=()=>{
+  qf=b.dataset.q;
+  document.querySelectorAll("#qchips button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  drawQ();
+});
 
 buildCfg();render();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}})}

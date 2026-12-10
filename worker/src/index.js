@@ -1,7 +1,7 @@
 import { parse } from "node-html-parser";
 
 const BASE = "https://player-padel.tppwb.be";
-const CACHE_VERSION = "6"; // à incrémenter quand le format des réponses change
+const CACHE_VERSION = "14"; // à incrémenter quand le format des réponses change
 const HDR = {
   "User-Agent": "Mozilla/5.0",
   "X-Requested-With": "XMLHttpRequest",
@@ -640,6 +640,17 @@ export function collectTitles(map, html, selector) {
   return map;
 }
 
+// Titre exact : <div class="title"><h1>…</h1><span>Du … au …</span></div> (page détail du tournoi)
+export function detailHeading(html) {
+  const root = parse(html);
+  const h1 = root.querySelector("div.title h1");
+  const span = root.querySelector("div.title span");
+  const titre = h1 ? txt(h1) : "";
+  const periode = span ? txt(span) : "";
+  const d = periode.match(/(\d{2}\/\d{2}\/\d{4}).*?(\d{2}\/\d{2}\/\d{4})/);
+  return { titre: titre || null, debut: d ? d[1] : null, fin: d ? d[2] : null };
+}
+
 export function detailTitle(html, id) {
   const text = textNodes(parse(html)).join(" ").replace(/\s+/g, " ");
   const m = text.match(
@@ -664,6 +675,54 @@ async function getPage(url) {
   }
 }
 
+export function detailCategories(html) {
+  const LV = new Set([50, 100, 200, 300, 400, 500, 700, 1000]);
+  const out = [];
+  for (const t of textNodes(parse(html))) {
+    const m = t.trim().match(/^([A-Z]{2})\s?(\d{2,4})(?:\s|$)/);
+    if (m && LV.has(Number(m[2]))) {
+      const c = `${m[1]} ${m[2]}`;
+      if (!out.includes(c)) out.push(c);
+    }
+  }
+  return out;
+}
+
+export function parseClubAddress(html) {
+  // lecture rapide (la page club contient de longues listes de membres : on évite de tout analyser)
+  const fast = String(html).match(/Adresse\s*<\/[^>]+>([\s\S]{0,600}?)T[ée]l[ée]phone/i);
+  if (fast) {
+    const raw = fast[1]
+      .replace(/<[^>]*>/g, ",")
+      .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+      .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/\s+/g, " ")
+      .replace(/(\s*,\s*)+/g, ", ")
+      .replace(/^,\s*|,\s*$/g, "")
+      .trim();
+    const m = raw.match(/\b(\d{4})\s+([^,]+)/);
+    if (m) return { adresse: raw.replace(/\s+,/g, ","), cp: m[1], ville: m[2].trim() };
+  }
+  const t = textNodes(parse(html)).map((x) => x.trim()).filter(Boolean);
+  const i = t.findIndex((x) => /^adresse$/i.test(x));
+  if (i < 0) return null;
+  const seg = [];
+  for (let j = i + 1; j < t.length && j < i + 6; j++) {
+    if (/^(t[ée]l[ée]phone|correspondant)/i.test(t[j])) break;
+    seg.push(t[j]);
+  }
+  const m = seg.map((x) => x.match(/^(\d{4})\s+(.+)$/)).find(Boolean);
+  return { adresse: seg.join(", "), cp: m ? m[1] : null, ville: m ? m[2] : null };
+}
+
+function isClubLabel(t, info) {
+  const x = String(t).toLowerCase();
+  if (info && info.club_id && x.includes(`(${info.club_id})`)) return true;
+  return !!(info && info.club_nom && x === String(info.club_nom).toLowerCase());
+}
+
 async function tournamentInfo(id, debug = false) {
   const [home, list] = await Promise.all([
     getPage("https://padel.tppwb.be/"),
@@ -674,43 +733,100 @@ async function tournamentInfo(id, debug = false) {
   collectTitles(titles, list, "a");
 
   let info = { id, nom: null, club: null, club_id: null, club_nom: null, debut: null, fin: null };
-  let detail = null;
   try {
     const html = await http("/Competitions/TournamentDraw", { params: { idTournoi: id } });
     info = parseTournamentHeader(html, id) || info;
   } catch {}
 
-  // 1) titre affiché sur padel.tppwb.be  2) titre de la page détail du tournoi  3) en-tête / club
-  let officiel = titles.get(String(id));
-  let source = officiel ? "site" : "en-tete";
-  if (!officiel && info.titre) {
-    officiel = info.titre; // nom saisi par l'organisateur, repris tel quel dans l'en-tête
-    source = "titre-en-tete";
-  }
   let detailHtml = "";
-  if (!officiel || debug) {
-    try {
-      detailHtml = await http(`/Competitions/TournamentDetail/${id}`);
-    } catch {}
-  }
-  if (!officiel && detailHtml) {
-    const d = detailTitle(detailHtml, id);
-    if (d) {
-      officiel = d;
-      source = "detail";
+  try {
+    detailHtml = await http(`/Competitions/TournamentDetail/${id}`);
+  } catch {}
+  const heading = detailHtml ? detailHeading(detailHtml) : { titre: null, debut: null, fin: null };
+
+  // 1) <h1> de la page détail  2) titre affiché sur padel.tppwb.be  3) titre de l'en-tête  4) texte de la page détail
+  let nom = null;
+  let source = "en-tete";
+  const tries = [
+    ["h1", heading.titre && !isClubLabel(heading.titre, info) ? heading.titre : null],
+    ["site", titles.get(String(id))],
+    ["titre-en-tete", info.titre],
+    ["detail", detailHtml ? detailTitle(detailHtml, id) : null],
+  ];
+  for (const [src, val] of tries) {
+    if (val) {
+      nom = val;
+      source = src;
+      break;
     }
   }
 
-  const out = { ...info, nom: officiel || info.nom, source };
-  if (debug && detailHtml) {
-    const root = parse(detailHtml);
-    detail = {
-      title: txt(root.querySelector("title") || { text: "" }),
-      titre_detecte: detailTitle(detailHtml, id),
-    };
-  }
-  if (debug) out.debug = { titres_connus: titles.size, detail };
+  const out = {
+    ...info,
+    nom: nom || info.nom,
+    debut: heading.debut || info.debut,
+    fin: heading.fin || info.fin,
+    source,
+  };
+  if (debug) out.debug = { titres_connus: titles.size, h1: heading.titre, detail: detailHtml ? detailTitle(detailHtml, id) : null };
   return out;
+}
+
+const GENERIC_LINK = /^(voir|inscription|d[ée]tail|s['’]inscrire|plus d['’]infos?|voir le tableau)$/i;
+
+export function parseTournamentList(html, byId) {
+  const root = parse(html);
+  const BLOCKS = new Set(["article", "li", "tr", "div", "section"]);
+  for (const a of root.querySelectorAll("a")) {
+    const raw = `${a.getAttribute("href") || ""} ${a.getAttribute("data-url") || ""}`;
+    const m = raw.match(/TournamentDetail\/(\d+)/i) || raw.match(/[?&]idTournoi=(\d+)/i);
+    if (!m) continue;
+    const id = Number(m[1]);
+
+    let box = a.parentNode;
+    while (box && !BLOCKS.has((box.tagName || "").toLowerCase())) box = box.parentNode;
+    const block = txt(box || a);
+    const link = txt(a);
+    const d = block.match(/(?:Du\s+)?(\d{2}\/\d{2}\/\d{4})\s*(?:au|-|–)\s*(\d{2}\/\d{2}\/\d{4})/i);
+
+    const it = byId.get(id) || { id, nom: null, debut: null, fin: null };
+    if (!it.nom && link && !GENERIC_LINK.test(link) && !/^\d+$/.test(link)) it.nom = link;
+    if (!it.debut && d) {
+      it.debut = d[1];
+      it.fin = d[2];
+    }
+    byId.set(id, it);
+  }
+  return root;
+}
+
+async function listTournaments() {
+  const byId = new Map();
+  const seen = new Set();
+  const queue = ["/Competitions/Tournaments"];
+  while (queue.length && seen.size < 6) {
+    const path = queue.shift();
+    if (seen.has(path)) continue;
+    seen.add(path);
+    let html;
+    try {
+      html = await http(path);
+    } catch {
+      continue;
+    }
+    const root = parseTournamentList(html, byId);
+    for (const a of root.querySelectorAll("a")) {
+      const href = (a.getAttribute("href") || "").trim();
+      if (!href || href.startsWith("#") || /^javascript:/i.test(href)) continue;
+      const u = new URL(href, BASE + path);
+      if (u.pathname.replace(/\/$/, "").toLowerCase() !== "/competitions/tournaments") continue;
+      if ([...u.searchParams.keys()].some((k) => /^(page|p|pg|pagenumber|pageindex)$/i.test(k))) {
+        const next = u.pathname + u.search;
+        if (!seen.has(next) && !queue.includes(next)) queue.push(next);
+      }
+    }
+  }
+  return [...byId.values()];
 }
 
 const json = (data, status = 200, extra = {}) =>
@@ -751,6 +867,100 @@ export default {
         const id = url.searchParams.get("id") || "";
         if (!/^\d{3,9}$/.test(id)) throw new ApiError(400, "Numéro d'affiliation invalide.");
         data = { tournois: parsePlayerTournaments(await http(`/Players/Detail/${id}`)) };
+      } else if (url.pathname === "/api/tournaments") {
+        data = { tournois: await listTournaments() };
+        ttl = 1800;
+      } else if (url.pathname === "/api/tournaments-brief") {
+        const ids = (url.searchParams.get("ids") || "")
+          .split(",")
+          .filter((x) => /^\d{1,9}$/.test(x))
+          .slice(0, 40);
+        if (!ids.length) throw new ApiError(400, "Aucun numéro de tournoi.");
+        const tournois = await Promise.all(
+          ids.map(async (id) => {
+            let out = { id: Number(id), nom: null, debut: null, fin: null, club: null, categories: [] };
+            try {
+              const page = await http("/Competitions/TournamentDraw", { params: { idTournoi: id } });
+              const h = parseTournamentHeader(page, id);
+              out = {
+                ...out,
+                nom: h && h.titre,
+                debut: h && h.debut,
+                fin: h && h.fin,
+                club: h && h.club_nom,
+                club_id: h && h.club_id,
+                categories: [...parse(page).querySelectorAll("select#drawCategory option")]
+                  .filter((o) => (o.getAttribute("value") || "").includes("|"))
+                  .map((o) => txt(o)),
+              };
+            } catch {}
+            if (!out.nom) {
+              // pas de tableau publié : on lit la page de détail
+              try {
+                const dp = await http(`/Competitions/TournamentDetail/${id}`);
+                const hd = detailHeading(dp);
+                if (url.searchParams.get("debug") === "1") {
+                  out.texte = textNodes(parse(dp)).map((x) => x.trim()).filter(Boolean).join(" | ").slice(0, 2500);
+                }
+                out = {
+                  ...out,
+                  nom: detailTitle(dp, id) || hd.titre,
+                  debut: out.debut || hd.debut,
+                  fin: out.fin || hd.fin,
+                  club: out.club || hd.titre,
+                  categories: out.categories.length ? out.categories : detailCategories(dp),
+                };
+              } catch {}
+            }
+            return out;
+          })
+        );
+        data = { tournois };
+        ttl = 3600;
+      } else if (url.pathname === "/api/clubs") {
+        const items = (url.searchParams.get("ids") || "")
+          .split(",")
+          .map((x) => x.trim())
+          .filter((x) => /^\d{1,6}(~.*)?$/.test(x))
+          .slice(0, 10);
+        if (!items.length) throw new ApiError(400, "Aucun club.");
+        const clubs = await Promise.all(
+          items.map(async (it) => {
+            const [id, nom] = it.split("~");
+            const paths = [`/Clubs/Detail/${id}`];
+            if (nom) paths.unshift(`/Clubs/Detail/${id}-${encodeURIComponent(nom)}`);
+            for (const path of paths) {
+              try {
+                const a = parseClubAddress(await http(path));
+                if (a && a.cp) return { id: Number(id), ...a };
+              } catch {}
+            }
+            return { id: Number(id), adresse: null, cp: null, ville: null };
+          })
+        );
+        data = { clubs };
+        ttl = 86400;
+      } else if (url.pathname === "/api/club-debug") {
+        const id = url.searchParams.get("id") || "";
+        if (!/^\d{1,9}$/.test(id)) throw new ApiError(400, "Numéro de tournoi invalide.");
+        const dp = await http(`/Competitions/TournamentDetail/${id}`);
+        const root = parse(dp);
+        const liens = root
+          .querySelectorAll("a")
+          .map((a) => ({ texte: txt(a), href: a.getAttribute("href") || "" }))
+          .filter((l) => /club/i.test(l.texte + l.href));
+        let page = null;
+        const cible = liens.find((l) => /\/Clubs?\//i.test(l.href) && l.href);
+        if (cible) {
+          try {
+            const path = cible.href.replace(/^https?:\/\/[^/]+/i, "");
+            page = textNodes(parse(await http(path))).map((x) => x.trim()).filter(Boolean).join(" | ").slice(0, 2500);
+          } catch (e) {
+            page = "Erreur : " + (e.message || e);
+          }
+        }
+        data = { liens, page };
+        ttl = 300;
       } else if (url.pathname === "/api/tournament-info") {
         const id = url.searchParams.get("id") || "";
         if (!/^\d{1,9}$/.test(id)) throw new ApiError(400, "Numéro de tournoi invalide.");
