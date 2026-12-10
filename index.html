@@ -94,6 +94,28 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .bounce{width:26px;height:26px;border-radius:50%;background:var(--ball);box-shadow:inset 0 0 0 2px #0002;animation:hop .5s ease-out infinite alternate}
 @keyframes hop{to{transform:translateY(-34px)}}
 @media (prefers-reduced-motion:reduce){.bounce{animation:none}}
+.big{font-size:22px;font-weight:800;margin-bottom:6px}
+.sub{color:var(--mute);font-weight:700;font-size:14px;margin:14px 0 6px}
+.row{padding:6px 0;border-top:1px dashed var(--line);font-size:15px}
+.row.me{font-weight:800;color:var(--court)}
+.row.next{font-weight:700}
+.tree{overflow-x:auto;padding-bottom:8px}
+.tin{position:relative}
+.tin svg{position:absolute;left:0;top:0}
+.ln{fill:none;stroke:var(--line);stroke-width:2}
+.ln.me{stroke:var(--court)}
+.rh{position:absolute;top:0;width:210px;font-size:13px;font-weight:700;color:var(--mute)}
+.mt{position:absolute;width:210px;height:84px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.pr{display:grid;grid-template-columns:1fr auto auto;column-gap:8px;align-items:center;padding:3px 8px;font-size:12.5px;line-height:1.35}
+.pr+.pr{border-top:1px solid var(--line)}
+.pn,.pv,.sc{white-space:nowrap}
+.pn{overflow:hidden;text-overflow:ellipsis}
+.pv{color:var(--mute);text-align:right}
+.sc{font-weight:800;text-align:right;min-width:14px}
+.pr.win{font-weight:800;box-shadow:inset 4px 0 0 var(--win)}
+.pr.out{opacity:.55}
+.pr.me{background:color-mix(in srgb,var(--court) 16%,transparent)}
+.pr.me .pn{color:var(--court)}
 #tres>p{color:var(--mute)}
 [hidden]{display:none!important}
 </style>
@@ -219,8 +241,10 @@ function drawT(){
   const t=last.t,R=last.R,mine=R(t.paire);
   const head=el("div","team me"),tl=el("div","tl"),a=el("a","",tlabel(last.id));
   a.href=turl(last.id);a.target="_blank";a.rel="noopener";tl.append(a);
-  head.append(tl,el("h2","",t.categorie.nom+" – "+t.poule),el("div","",names(t.paire)),el("small","",mine==null?"Niveau indisponible":Math.round(mine)+" pts en moyenne"));
+  head.append(tl,clubOf(last.id),el("h2","",t.categorie.nom+" – "+t.poule));
+  if(last.mode!=="passe")head.append(el("div","",names(t.paire)),el("small","",mine==null?"Niveau indisponible":Math.round(mine)+" pts en moyenne"));
   out.append(head);
+  if(last.mode!=="venir"&&(t.poule_info||t.tableau_info)){drawProgress(out,t,R);return}
   let sep=false;const anyDirect=t.adversaires.some(p=>p.direct);
   t.adversaires.forEach(p=>{
     if(anyDirect&&!p.direct&&!sep){sep=true;out.append(el("p","","Autres paires du tableau"))}
@@ -240,7 +264,8 @@ function drawT(){
 
 let chosen=null,sugSeq=0,sugTimer=null,runSeq=0;
 const tinfo={};
-const tlabel=id=>((tinfo[id]&&tinfo[id].nom)||"Tournoi")+" ["+id+"]";
+const tlabel=id=>((tinfo[id]&&tinfo[id].nom)||"Tournoi")+" ("+id+")";
+const clubOf=id=>{const i=tinfo[id];return i&&i.club_nom?el("small","",i.club_nom+(i.club_id?" ("+i.club_id+")":"")):""};
 const turl=id=>"https://player-padel.tppwb.be/Competitions/TournamentDetail/"+id;
 const say=m=>{last=null;$("tres").replaceChildren(el("p","",m))};
 function loading(m){
@@ -264,7 +289,7 @@ function fillSel(){
   const key=t=>dnum((tinfo[t.id]||{}).debut)||0;
   shown.sort((a,b)=>f==="passe"?key(b)-key(a):key(a)-key(b));
   sel.replaceChildren(new Option(shown.length?"Choisis un tournoi":"Aucun tournoi dans cette catégorie",""));
-  shown.forEach(t=>{const d=(tinfo[t.id]||{}).debut;sel.append(new Option(tlabel(t.id)+(d?" – "+d.slice(0,5):""),t.id))});
+  shown.forEach(t=>sel.append(new Option(tlabel(t.id),t.id)));
 }
 function setFilter(f){
   tfilter=f;
@@ -310,6 +335,165 @@ $("tpl").oninput=()=>{
 };
 document.addEventListener("click",e=>{if(!e.target.closest(".sug"))hideSug()});
 
+const pk=p=>p.joueurs.map(j=>j.id||j.nom).sort().join("|");
+const pn=p=>p&&p.joueurs.length?names(p):"\u2014";
+const pct=x=>Math.round(x*100)+"%";
+const flip=s=>s.split(" ").map(x=>x.split("-").reverse().join("-")).join(" ");
+const sw=s=>{let a=0,b=0;s.split(" ").forEach(x=>{const q=x.split("-").map(Number);if(q[0]>q[1])a++;else if(q[1]>q[0])b++});return a>b?1:b>a?2:0};
+const anyScore=t=>[].concat(t.poule_info?t.poule_info.matchs:[],t.tableau_info?t.tableau_info.rounds.flatMap(r=>r.matchs.filter(Boolean)):[]).some(m=>m.score);
+
+// Probabilit\u00e9s sur l\u2019arbre : pour chaque case, la loi de la paire qui l\u2019occupera (connue = 100 %,
+// sinon vainqueur du match pr\u00e9c\u00e9dent, pond\u00e9r\u00e9 par les chances de chacun).
+function bracketModel(rounds,R,myKey){
+  const E=(a,b)=>{const x=R(a),y=R(b);return x==null||y==null?.5:compute(x,y,cfg).E};
+  const memo={};
+  const put=(d,k,pair,p)=>{const o=d.get(k);if(o)o.p+=p;else d.set(k,{p:p,pair:pair})};
+  const side=(r,m,s)=>{
+    const k=r+"."+m+"."+s;if(memo[k])return memo[k];
+    const mt=rounds[r].matchs[m],pr=mt&&(s?mt.paire_2:mt.paire_1),d=new Map();
+    if(pr&&pr.joueurs.length)d.set(pk(pr),{p:1,pair:pr});
+    else if(r>0)win(r-1,2*m+s).forEach((v,k2)=>d.set(k2,{p:v.p,pair:v.pair}));
+    return memo[k]=d;
+  };
+  const win=(r,m)=>{
+    const k=r+"."+m+"w";if(memo[k])return memo[k];
+    const mt=rounds[r].matchs[m],d=new Map();
+    if(mt&&mt.vainqueur){const w=mt.vainqueur===1?mt.paire_1:mt.paire_2;if(w&&w.joueurs.length)d.set(pk(w),{p:1,pair:w});return memo[k]=d}
+    side(r,m,0).forEach((a,ka)=>side(r,m,1).forEach((b,kb)=>{const e=E(a.pair,b.pair),w=a.p*b.p;put(d,ka,a.pair,w*e);put(d,kb,b.pair,w*(1-e))}));
+    return memo[k]=d;
+  };
+  const path=[];
+  rounds.forEach((rd,r)=>rd.matchs.forEach((mt,m)=>[0,1].forEach(s=>{
+    const me=side(r,m,s).get(myKey);if(!me||me.p<.001)return;
+    const opp=[...side(r,m,1-s).values()].sort((a,b)=>b.p-a.p),tot=opp.reduce((a,o)=>a+o.p,0);
+    const wc=tot?opp.reduce((a,o)=>a+o.p*E(me.pair,o.pair),0)/tot:null;
+    path.push({tour:rd.tour,mt:mt,reach:me.p,opps:opp.slice(0,2),tot:tot,winChance:wc,played:!!(mt&&mt.vainqueur),won:!!(mt&&mt.vainqueur===s+1)});
+  })));
+  const fin=win(rounds.length-1,0).get(myKey);
+  return{path:path,champ:fin?fin.p:0};
+}
+
+function shortName(n){
+  if(!n)return"?";
+  const t=n.trim().split(/\s+/),up=t.filter(w=>w===w.toUpperCase()&&/\p{L}/u.test(w)),low=t.filter(w=>!up.includes(w));
+  if(up.length&&low.length)return low[0][0].toUpperCase()+". "+up.join(" ");
+  if(!up.length&&t.length>1)return t[0][0].toUpperCase()+". "+t.slice(1).join(" ").toUpperCase();
+  return n;
+}
+
+// Arbre align\u00e9 : chaque match est centr\u00e9 entre les deux matchs qui l\u2019alimentent.
+function tree(rounds,myIds,lv){
+  rounds=rounds.filter(r=>r.matchs.length);
+  const box=el("div","tree");if(!rounds.length)return box;
+  const W=210,G=30,CH=84,SL=94,TOP=26,NS="http://www.w3.org/2000/svg";
+  const n0=rounds[0].matchs.length,cy=(r,m)=>TOP+(m+.5)*(n0/rounds[r].matchs.length)*SL;
+  const isMe=p=>!!p&&p.joueurs.some(j=>myIds.has(String(j.id)));
+  const inner=el("div","tin"),w=rounds.length*(W+G)-G,h=TOP+n0*SL;
+  inner.style.width=w+"px";inner.style.height=h+"px";
+  const svg=document.createElementNS(NS,"svg");svg.setAttribute("width",w);svg.setAttribute("height",h);
+  inner.append(svg);
+  const block=(p,i,mt)=>{
+    const b=el("div","pr"+(mt.vainqueur===i+1?" win":mt.vainqueur?" out":"")+(isMe(p)?" me":""));
+    const pn=el("div","pn"),pv=el("div","pv"),sc=el("div","sc"),js=p&&p.joueurs.length?p.joueurs:[];
+    if(!js.length)pn.append(el("div","","\u2014"));
+    js.forEach(j=>{pn.append(el("div","",shortName(j.nom)));const v=lv(j);pv.append(el("div","",v==null?"":String(v)))});
+    const sets=mt.score?mt.score.split(" "):[];
+    if(sets.length&&sets.every(x=>/^\d+-\d+$/.test(x)))sc.textContent=sets.map(x=>x.split("-")[i]).join(" ");
+    b.append(pn,pv,sc);return b;
+  };
+  rounds.forEach((rd,r)=>{
+    const x=r*(W+G),hd=el("div","rh",rd.tour);hd.style.left=x+"px";inner.append(hd);
+    rd.matchs.forEach((mt,m)=>{
+      if(!mt)return;
+      const c=el("div","mt");c.style.left=x+"px";c.style.top=(cy(r,m)-CH/2)+"px";
+      c.append(block(mt.paire_1,0,mt),block(mt.paire_2,1,mt));inner.append(c);
+      if(r<rounds.length-1){
+        const x1=x+W,y1=cy(r,m),nx=Math.floor(m/2),y2=cy(r+1,nx),x2=(r+1)*(W+G);
+        const ln=document.createElementNS(NS,"path");
+        ln.setAttribute("d","M"+x1+" "+y1+"H"+(x1+G/2)+"V"+y2+"H"+x2);
+        ln.setAttribute("class","ln"+(mt.vainqueur&&isMe(mt.vainqueur===1?mt.paire_1:mt.paire_2)?" me":""));
+        svg.append(ln);
+      }
+    });
+  });
+  box.append(inner);return box;
+}
+
+function drawProgress(out,t,R){
+  const mine=R(t.paire),mode=last.mode,myIds=new Set(t.paire.joueurs.map(j=>String(j.id)));
+  const isMe=p=>!!p&&p.joueurs.some(j=>myIds.has(String(j.id)));
+  const card=h=>{const c=el("div","team");c.append(el("h2","",h));out.append(c);return c};
+  const row=(c,x,cls)=>c.append(el("div","row"+(cls?" "+cls:""),x));
+  const ti=t.tableau_info,pi=t.poule_info;
+  const lv=j=>typeof j.valeur==="number"?j.valeur:(last.vals||{})[j.id];
+
+  if(mode==="passe"){
+    const tourName=s=>{
+      const u=(s||"").toUpperCase().trim(),m=u.match(/^1\/(\d+)\s*FINALE$/);
+      if(u==="FINALE")return"Finale";
+      if(m){const n=+m[1];return n===2?"Demi-finale":n===4?"Quart de finale":n===8?"Huiti\u00e8me de finale":n===16?"Seizi\u00e8me de finale":"1/"+n+" de finale"}
+      return s||"";
+    };
+    const pools=t.poules&&t.poules.length?t.poules:(pi?[{nom:pi.nom,equipes:pi.equipes}]:[]);
+    let res="R\u00e9sultat indisponible";
+    if(ti&&ti.rounds.length){
+      const B=bracketModel(ti.rounds,R,pk(ti.paire)),done=B.path.filter(x=>x.played),todo=B.path.filter(x=>!x.played&&x.reach>.001),lp=done[done.length-1];
+      res=!lp?"Qualifi\u00e9 pour le tableau":!lp.won?(/^FINALE$/i.test(lp.tour.trim())?"Finaliste":"\u00c9limin\u00e9 en "+tourName(lp.tour)):todo.length?"Encore en lice \u2013 "+tourName(todo[0].tour):"Vainqueur \ud83c\udfc6";
+    }else{
+      const q=pools.find(x=>x.equipes.some(isMe));
+      if(q){const i=q.equipes.findIndex(isMe);res="\u00c9limin\u00e9 en poules \u2013 "+(i+1)+(i?"e":"er")+" de "+q.nom}
+    }
+    const pc=card("Paire");
+    t.paire.joueurs.forEach(j=>row(pc,j.nom+(lv(j)!=null?" \u2013 "+lv(j)+" pts":"")));
+    row(pc,"Cat\u00e9gorie : "+t.categorie.nom);
+    pc.append(el("div","big",res));
+    if(ti&&ti.rounds.length){const c=el("div","team");c.append(tree(ti.rounds,myIds,lv));out.append(c)}
+    else pools.forEach(q=>{
+      const c=card(q.nom);
+      q.equipes.forEach((e,i)=>{const st=e.statistiques||{};
+        row(c,(i+1)+". "+e.joueurs.map(j=>shortName(j.nom)+(lv(j)!=null?" ("+lv(j)+")":"")).join(" / ")+" \u2013 "+(st.V||0)+"V "+(st.D||0)+"D",isMe(e)?"me":"")});
+    });
+    return;
+  }
+
+  if(ti&&ti.rounds.length){
+    const B=bracketModel(ti.rounds,R,pk(ti.paire)),key=pk(ti.paire);
+    const done=B.path.filter(x=>x.played),todo=B.path.filter(x=>!x.played&&x.reach>.001),next=todo[0],lp=done[done.length-1];
+    const c=card(ti.nom||"Tableau");
+    const st=lp&&!lp.won?"\u00c9limin\u00e9 \u2013 "+lp.tour:lp&&!todo.length?"Vainqueur \ud83c\udfc6":next?"En lice \u2013 "+next.tour:"";
+    if(st)c.append(el("div","big",st));
+    if(mode==="cours"&&B.champ>.001)row(c,"Chance de gagner le tournoi : "+pct(B.champ));
+    done.forEach(x=>{const mt=x.mt,first=isMe(mt.paire_1);row(c,x.tour+" \u2013 "+(x.won?"\u2713":"\u2717")+" contre "+pn(first?mt.paire_2:mt.paire_1)+(mt.score?" \u2013 "+(first?mt.score:flip(mt.score)):""))});
+    if(mode==="cours")todo.forEach((x,i)=>{
+      const o=x.opps[0],known=o&&x.opps.length===1&&o.p>.999;
+      let txt=x.tour+" \u2013 ";
+      if(!o)txt+="adversaire \u00e0 d\u00e9terminer";
+      else if(known)txt+="contre "+names(o.pair);
+      else txt+="adversaire probable : "+x.opps.map(q=>names(q.pair)+" ("+pct(q.p/x.tot)+")").join(" ou ");
+      if(x.winChance!=null)txt+=" \u2013 "+pct(x.winChance)+" de gagner";
+      if(known&&mine!=null&&R(o.pair)!=null){const y=compute(mine,R(o.pair),cfg);txt+=" \u00b7 "+f(y.win)+" / "+f(y.loss)}
+      if(i>0)txt+=" \u2013 y arriver : "+pct(x.reach);
+      if(i===0&&x.mt&&x.mt.horaire)txt+=" \u2013 "+x.mt.horaire;
+      row(c,txt,i===0?"next":"");
+    });
+    c.append(el("div","sub","Tableau"),tree(ti.rounds,myIds,lv));
+  }
+
+  if(pi){
+    const c=card(pi.nom||"Poule");
+    pi.equipes.forEach((e,i)=>{const s=e.statistiques||{};row(c,(i+1)+". "+names(e)+" \u2013 "+(s.V||0)+"V "+(s.D||0)+"D",isMe(e)?"me":"")});
+    c.append(el("div","sub","Mes matchs"));
+    pi.matchs.filter(m=>isMe(m.paire_1)||isMe(m.paire_2)).forEach(m=>{
+      const first=isMe(m.paire_1),opp=first?m.paire_2:m.paire_1,ro=R(opp);
+      let txt;
+      if(m.score){const w=m.vainqueur||sw(m.score);txt=(w===(first?1:2)?"\u2713 ":"\u2717 ")+(first?m.score:flip(m.score))}
+      else if(mine!=null&&ro!=null){const y=compute(mine,ro,cfg);txt=pct(y.E)+" \u00b7 "+f(y.win)+" / "+f(y.loss)+(m.horaire?" \u2013 "+m.horaire:"")}
+      else txt="\u00e0 venir";
+      row(c,m.tour+" \u2013 contre "+pn(opp)+" \u2013 "+txt);
+    });
+  }
+}
+
 async function search(id){
   const who=chosen,n=++runSeq,ok=()=>n===runSeq&&chosen===who;
   if(!API_URL){say("Le serveur n’est pas encore configuré (API_URL).");return}
@@ -319,13 +503,18 @@ async function search(id){
     const t=await api("/api/tournament?id="+id+"&player="+encodeURIComponent(who.id));
     if(!ok())return;
     if(!t.paire){say(t.disponible===false?"Le tableau de ce tournoi n’est pas encore publié.":t.incomplet?"Toutes les catégories n’ont pas pu être parcourues (tournoi trop grand).":"Joueur introuvable dans ce tournoi.");return}
-    const pairs=[t.paire].concat(t.adversaires);
-    const ids=[...new Set(pairs.flatMap(p=>p.joueurs.map(j=>j.id)).filter(Boolean))];
+    const mp=m=>[m.paire_1,m.paire_2];
+    const pairs=[t.paire].concat(t.adversaires,t.poule_info?t.poule_info.matchs.flatMap(mp):[],t.tableau_info?t.tableau_info.rounds.flatMap(r=>r.matchs.filter(Boolean).flatMap(mp)):[]);
+    const teams=[].concat(t.poule_info?t.poule_info.equipes:[],(t.poules||[]).flatMap(q=>q.equipes));
+    const known={};
+    pairs.forEach(p=>p.joueurs.forEach(j=>{if(j.id&&typeof j.valeur==="number")known[j.id]=j.valeur}));
+    teams.forEach(e=>e.joueurs.forEach(j=>{if(typeof j.valeur!=="number"&&known[j.id]!=null)j.valeur=known[j.id]}));
+    const ids=[...new Set(pairs.concat(teams).flatMap(p=>p.joueurs).filter(j=>j.id&&typeof j.valeur!=="number").map(j=>j.id))].slice(0,60);
     const vals={};
     await Promise.all(ids.map(async i=>{try{vals[i]=(await api("/api/player?id="+i)).valeur_double}catch(e){}}));
     if(!ok())return;
-    const R=p=>{const v=p.joueurs.map(j=>vals[j.id]);return v.every(x=>typeof x==="number")?(v[0]+v[1])/2:null};
-    last={t:t,R:R,id:id};drawT();
+    const R=p=>{const v=p.joueurs.map(j=>typeof j.valeur==="number"?j.valeur:vals[j.id]);return v.length===2&&v.every(x=>typeof x==="number")?(v[0]+v[1])/2:null};
+    last={t:t,R:R,id:id,vals:vals,mode:tstat[id]||(anyScore(t)?"cours":"venir")};drawT();
   }catch(e){if(ok())say(e.message)}
 }
 

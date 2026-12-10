@@ -1,6 +1,7 @@
 import { parse } from "node-html-parser";
 
 const BASE = "https://player-padel.tppwb.be";
+const CACHE_VERSION = "4"; // à incrémenter quand le format des réponses change
 const HDR = {
   "User-Agent": "Mozilla/5.0",
   "X-Requested-With": "XMLHttpRequest",
@@ -184,10 +185,12 @@ const cleanName = (n) => {
 function pairFromEntry(e) {
   const params = new URL(e.urlPlayerDrawDetail || "", BASE).searchParams;
   const joueurs = [];
-  for (const [nk, ik] of [["name", "id"], ["nameB", "idB"]]) {
+  for (const [nk, ik, vk] of [["name", "id", "PlayerDoubleValue1"], ["nameB", "idB", "PlayerDoubleValue2"]]) {
     const nom = cleanName(e[nk]);
     const pid = String(e[ik] || "").trim() || null;
-    if (nom || pid) joueurs.push({ nom, id: pid });
+    const raw = String(e[vk] ?? "").trim();
+    const valeur = /^\d+$/.test(raw) ? Number(raw) : null;
+    if (nom || pid) joueurs.push({ nom, id: pid, valeur });
   }
   return { joueurs, club: params.get("PlayerClubName") || "", statistiques: {} };
 }
@@ -239,14 +242,81 @@ export function parseKnockout(payload) {
   return out;
 }
 
+function buildMatch(ea, eb, tour) {
+  return {
+    tour,
+    horaire: String(ea.matchScheduled || eb.matchScheduled || ea.meetingDate || eb.meetingDate || "").trim() || null,
+    score: formatScore(ea.score, eb.score),
+    vainqueur: ea.statusWin === "V" ? 1 : eb.statusWin === "V" ? 2 : null,
+    paire_1: pairFromEntry(ea),
+    paire_2: pairFromEntry(eb),
+  };
+}
+
+// Arbre complet : on garde la position de chaque match (null = case vide)
+export function knockoutRounds(payload) {
+  let rounds;
+  let names;
+  try {
+    rounds = JSON.parse(payload.drawData || "[]");
+    names = JSON.parse(payload.roundNames || "[]");
+  } catch {
+    return [];
+  }
+  const out = [];
+  (Array.isArray(rounds) ? rounds : []).forEach((round, r) => {
+    const tour = String((names && names[r]) || "").trim();
+    if (tour.toUpperCase() === "VAINQUEUR" || !Array.isArray(round)) return;
+    out.push({
+      tour,
+      matchs: round.map((m) => {
+        if (!Array.isArray(m) || m.length < 2 || !m[0] || !m[1]) return null;
+        if (typeof m[0] !== "object" || typeof m[1] !== "object") return null;
+        if (String(m[0].drawPosition ?? "").trim() === "0") return null;
+        return buildMatch(m[0], m[1], tour);
+      }),
+    });
+  });
+  return out;
+}
+
+function inferPoolRound(i, total) {
+  if (total === 6) return `Tour ${Math.floor(i / 2) + 1}`;
+  if (total === 3) return `Tour ${i + 1}`;
+  return `Match ${i + 1}`;
+}
+
+// Matchs d'une poule : drawData = [match][paire]
+export function parsePoolMatches(html) {
+  const m = html.match(/var\s+drawData\s*=\s*(\[.*?\])\s*;\s*var\s+html/s);
+  if (!m) return [];
+  let blocks;
+  try {
+    blocks = JSON.parse(m[1]);
+  } catch {
+    return [];
+  }
+  const valid = (Array.isArray(blocks) ? blocks : [])
+    .filter(Array.isArray)
+    .map((b) => b.filter((g) => g && typeof g === "object"))
+    .filter((b) => b.length >= 2);
+  const out = [];
+  valid.forEach((b, i) => {
+    const mt = buildMatch(b[0], b[1], inferPoolRound(i, valid.length));
+    if (mt.paire_1.joueurs.length || mt.paire_2.joueurs.length) out.push(mt);
+  });
+  return out;
+}
+
 async function fetchKnockout(id, cat, code) {
   try {
     const raw = await http("/Competitions/GetTournamentDrawData", {
       form: { idTournoi: id, idCategory: cat, drawType: code, selectedRoundIndex: "", selectedRowIndex: "" },
     });
-    return parseKnockout(JSON.parse(raw));
+    const payload = JSON.parse(raw);
+    return { ms: parseKnockout(payload), rounds: knockoutRounds(payload) };
   } catch {
-    return [];
+    return { ms: [], rounds: [] };
   }
 }
 
@@ -282,7 +352,7 @@ export function findInMatches(ms, player) {
   return { paire: mine, adversaires: [...directs.values(), ...others.values()] };
 }
 
-async function findTournament(id, player) {
+async function findTournament(id, player, debug = false) {
   const html = await http("/Competitions/TournamentDraw", { params: { idTournoi: id } });
   const root = parse(html);
 
@@ -290,7 +360,7 @@ async function findTournament(id, player) {
 
   const result = {
     id,
-    nom: heading ? heading[1].trim() : "",
+    nom: (parseTournamentHeader(html, id) || {}).nom || (heading ? heading[1].trim() : ""),
     joueur_recherche: player,
     categorie: null,
     poule: null,
@@ -300,6 +370,7 @@ async function findTournament(id, player) {
     type: null,
     disponible: false,
     incomplet: false,
+    ...(debug ? { debug: [] } : {}),
   };
 
   const select = root.querySelector("select#drawCategory");
@@ -354,38 +425,58 @@ async function findTournament(id, player) {
       Promise.all(
         draws.filter((d) => !isPool(d.value)).map(async (d) => ({
           ...d,
-          ms: await fetchKnockout(id, cat.id, d.value),
+          ...(await fetchKnockout(id, cat.id, d.value)),
         }))
       ),
     ]);
 
+    if (debug) {
+      result.debug.push({
+        categorie: cat.nom,
+        tableaux: [
+          ...pools.map((p) => ({ code: p.value, nom: p.nom, equipes: p.teams.length })),
+          ...knock.map((d) => ({ code: d.value, nom: d.nom, matchs: d.ms.length })),
+        ],
+      });
+    }
+
+    let poolHit = null;
     for (const p of pools) {
       if (p.teams.length) result.disponible = true;
       const idx = p.teams.findIndex((t) => t.joueurs.some((j) => matches(j, player)));
-      if (idx < 0) continue;
+      if (idx >= 0 && !poolHit) poolHit = { p, idx };
+    }
+    let koHit = null;
+    for (const d of knock) {
+      if (d.ms.length) result.disponible = true;
+      const found = koHit ? null : findInMatches(d.ms, player);
+      if (found) koHit = { d, found };
+    }
+    if (!poolHit && !koHit) continue;
 
-      result.categorie = { id: Number(cat.id), nom: cat.nom };
+    result.categorie = { id: Number(cat.id), nom: cat.nom };
+    result.poules = pools.filter((p) => p.teams.length).map((p) => ({ nom: p.nom, equipes: p.teams }));
+    if (poolHit) {
+      const { p, idx } = poolHit;
       result.type = "poule";
       result.poule = p.nom;
       result.paire = p.teams[idx];
       result.adversaires = p.teams.filter((_, i) => i !== idx);
       result.matches = extractMatches(p.content);
-      return result;
+      result.poule_info = { nom: p.nom, equipes: p.teams, matchs: parsePoolMatches(p.content) };
     }
-
-    for (const d of knock) {
-      if (d.ms.length) result.disponible = true;
-      const found = findInMatches(d.ms, player);
-      if (!found) continue;
-
-      result.categorie = { id: Number(cat.id), nom: cat.nom };
-      result.type = "tableau";
-      result.poule = d.nom;
-      result.paire = found.paire;
-      result.adversaires = found.adversaires;
-      result.matches = d.ms;
-      return result;
+    if (koHit) {
+      const { d, found } = koHit;
+      if (!poolHit) {
+        result.type = "tableau";
+        result.poule = d.nom;
+        result.paire = found.paire;
+        result.adversaires = found.adversaires;
+        result.matches = d.ms;
+      }
+      result.tableau_info = { nom: d.nom, rounds: d.rounds, paire: found.paire };
     }
+    return result;
   }
   return result;
 }
@@ -468,6 +559,24 @@ function textNodes(root) {
   return out;
 }
 
+// Uniformise un titre : espaces et tirets de bord retirés, première lettre en majuscule,
+// et passage en "Casse Normale" quand le texte est entièrement en capitales.
+const SMALL = new Set(["de", "du", "des", "la", "le", "les", "et", "en", "au", "aux", "by", "of", "the", "and"]);
+export function tidy(str) {
+  const t = String(str || "").replace(/\s+/g, " ").replace(/^[\s\-–—:]+|[\s\-–—:]+$/g, "");
+  if (!t) return "";
+  if (t !== t.toUpperCase() || t === t.toLowerCase()) return t.charAt(0).toUpperCase() + t.slice(1);
+  return t
+    .split(" ")
+    .map((w, i) => {
+      const lw = w.toLowerCase();
+      if (i > 0 && SMALL.has(lw)) return lw;
+      if (/^\p{L}{1,3}$/u.test(w) && !SMALL.has(lw)) return w; // sigle : LLN, BBC...
+      return lw.replace(/(^|[-'’(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+    })
+    .join(" ");
+}
+
 // En-tête de la page du tournoi : "<ID> [<Club>] - Du JJ/MM/AAAA au JJ/MM/AAAA - <Nom>"
 export function parseTournamentHeader(html, id) {
   const re = new RegExp(`\\b${id}\\s*\\[`);
@@ -475,25 +584,115 @@ export function parseTournamentHeader(html, id) {
   if (!title) return null;
 
   const dates = title.match(/Du\s+(\d{2}\/\d{2}\/\d{4})\s+au\s+(\d{2}\/\d{2}\/\d{4})/i);
-  const club = title.match(/\[([^\]]+)\]/);
-  const parts = title.split(" - ").map((p) => p.trim()).filter(Boolean);
+  const club = (title.match(/\[([^\]]+)\]/) || [])[1]?.trim() || null;
+  const cm = club && club.match(/^(\d+)\s*-\s*(.+)$/);
+
+  // Titre = tout ce qui suit les dates (organisateur et nom de l'épreuve)
+  let nom = null;
+  if (dates) {
+    nom = title
+      .slice(title.indexOf(dates[0]) + dates[0].length)
+      .replace(/^\s*-\s*/, "")
+      .trim();
+  }
+  const clubNom = tidy(cm ? cm[2] : club || "");
+  nom = tidy(nom);
+  if (!nom && dates) nom = clubNom; // pas de titre après les dates : on prend le nom du club
+  if (!nom) {
+    const parts = title.split(" - ").map((p) => p.trim()).filter(Boolean);
+    nom = tidy(parts.length >= 3 ? parts[parts.length - 1] : title);
+  }
 
   return {
     id,
-    nom: parts.length >= 3 ? parts[parts.length - 1] : title,
-    club: club ? club[1].trim() : null,
+    nom,
+    titre_complet: title,
+    club,
+    club_id: cm ? cm[1] : null,
+    club_nom: clubNom,
     debut: dates ? dates[1] : null,
     fin: dates ? dates[2] : null,
   };
 }
 
-async function tournamentInfo(id) {
+// Titres officiels : ceux affichés sur padel.tppwb.be ("Tournois en cours / à venir")
+// et sur la liste des tournois. On les reprend tels quels.
+const GENERIC = /^(voir|inscription|d[ée]tail|s['’]inscrire|plus d)/i;
+
+export function collectTitles(map, html, selector) {
+  for (const a of parse(html).querySelectorAll(selector)) {
+    const m = (a.getAttribute("href") || "").match(/TournamentDetail\/(\d+)/i);
+    const t = txt(a);
+    const brut = /Du\s+\d{2}\/\d{2}\/\d{4}\s+au\s+\d{2}\/\d{2}\/\d{4}/i.test(t);
+    if (m && t && !brut && !GENERIC.test(t) && !map.has(m[1])) map.set(m[1], t);
+  }
+  return map;
+}
+
+export function detailTitle(html, id) {
+  const text = textNodes(parse(html)).join(" ").replace(/\s+/g, " ");
+  const m = text.match(
+    new RegExp(`Code tournoi\\s*:?\\s*${id}\\s+(.+?)\\s+(?:Contact|Juge-arbitre|Cat[ée]gories|Infos|Voir)\\b`, "i")
+  );
+  const t = m ? m[1].trim() : "";
+  return t && t.length <= 120 ? t : null;
+}
+
+async function getPage(url) {
+  try {
+    const r = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0" },
+      cf: { cacheTtl: 3600, cacheEverything: true },
+    });
+    return r.ok ? await r.text() : "";
+  } catch {
+    return "";
+  }
+}
+
+async function tournamentInfo(id, debug = false) {
+  const [home, list] = await Promise.all([
+    getPage("https://padel.tppwb.be/"),
+    getPage(BASE + "/Competitions/Tournaments"),
+  ]);
+  const titles = new Map();
+  collectTitles(titles, home, "h3 a");
+  collectTitles(titles, list, "a");
+
+  let info = { id, nom: null, club: null, club_id: null, club_nom: null, debut: null, fin: null };
+  let detail = null;
   try {
     const html = await http("/Competitions/TournamentDraw", { params: { idTournoi: id } });
-    const info = parseTournamentHeader(html, id);
-    if (info) return info;
+    info = parseTournamentHeader(html, id) || info;
   } catch {}
-  return { id, nom: null, club: null, debut: null, fin: null };
+
+  // 1) titre affiché sur padel.tppwb.be  2) titre de la page détail du tournoi  3) en-tête / club
+  let officiel = titles.get(String(id));
+  let source = officiel ? "site" : "en-tete";
+  let detailHtml = "";
+  if (!officiel || debug) {
+    try {
+      detailHtml = await http(`/Competitions/TournamentDetail/${id}`);
+    } catch {}
+  }
+  if (!officiel && detailHtml) {
+    const d = detailTitle(detailHtml, id);
+    if (d) {
+      officiel = d;
+      source = "detail";
+    }
+  }
+
+  const out = { ...info, nom: officiel || info.nom, source };
+  if (debug && detailHtml) {
+    const root = parse(detailHtml);
+    detail = {
+      title: txt(root.querySelector("title") || { text: "" }),
+      titre_detecte: detailTitle(detailHtml, id),
+    };
+  }
+  if (debug) out.debug = { titres_connus: titles.size, detail };
+  return out;
 }
 
 const json = (data, status = 200, extra = {}) =>
@@ -507,7 +706,8 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
 
     const cache = caches.default;
-    const hit = await cache.match(request);
+    const key = new Request(request.url + (request.url.includes("?") ? "&" : "?") + "cv=" + CACHE_VERSION);
+    const hit = await cache.match(key);
     if (hit) return hit;
 
     const url = new URL(request.url);
@@ -520,7 +720,7 @@ export default {
         if (!/^\d{1,9}$/.test(id) || !player) {
           throw new ApiError(400, "Indique le numéro du tournoi et un joueur.");
         }
-        data = await findTournament(Number(id), player);
+        data = await findTournament(Number(id), player, url.searchParams.get("debug") === "1");
       } else if (url.pathname === "/api/player") {
         const id = url.searchParams.get("id") || "";
         if (!/^\d{3,9}$/.test(id)) throw new ApiError(400, "Numéro d'affiliation invalide.");
@@ -536,14 +736,14 @@ export default {
       } else if (url.pathname === "/api/tournament-info") {
         const id = url.searchParams.get("id") || "";
         if (!/^\d{1,9}$/.test(id)) throw new ApiError(400, "Numéro de tournoi invalide.");
-        data = await tournamentInfo(Number(id));
-        ttl = 86400;
+        data = await tournamentInfo(Number(id), url.searchParams.get("debug") === "1");
+        ttl = 3600;
       } else {
         throw new ApiError(404, "Route inconnue.");
       }
 
       const res = json(data, 200, { "Cache-Control": `public, max-age=${ttl}` });
-      ctx.waitUntil(cache.put(request, res.clone()));
+      ctx.waitUntil(cache.put(key, res.clone()));
       return res;
     } catch (e) {
       return json({ error: e.message || "Erreur interne." }, e.status || 500);
