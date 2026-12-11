@@ -185,7 +185,8 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .itoast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100;padding:14px 26px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.28);animation:itin .22s ease-out}
 .itoast.out{opacity:0;transition:opacity .25s}
 .itoast{pointer-events:none}
-.rd{position:fixed;z-index:60;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.rd{position:fixed;z-index:60;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none}
+.rd>*{pointer-events:auto}
 .rd button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 .rd .rb{width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.18);display:grid;place-items:center;opacity:.85}
 .rd .rb svg{width:20px;height:20px}
