@@ -187,7 +187,9 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .itoast.out{opacity:0;transition:opacity .25s}
 .itoast{pointer-events:none}
 #set{z-index:55}
-#setbox h3{margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid var(--line);font-size:20px}
+#setbox h3{margin:0 0 16px;padding:0;font-size:20px}
+#setbox h3~h3~.setr{margin-bottom:10px;min-height:0}
+#setbox h3~h3{margin-top:0;padding-top:14px;border-top:1px solid var(--line)}
 #setbox .sub{margin:12px 0 6px}
 #setbox .setr{margin:0 0 16px;min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 #setbox .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -201,19 +203,23 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 #setbox .sw[aria-checked=true]{background:var(--court)}
 #setbox .sw[aria-checked=true] i{transform:translateX(18px)}
 #setbox .chips{gap:4px}
-#setbox .setr.rs{margin-top:2px}
+#setbox .setr.rs{margin-top:0}
+#setbox .setr.rs .bi{padding:6px 10px;font-size:13px}
 #setbox .setr.rs .bi{flex:1;min-width:0;margin:0}
 #setbox .setr.rs .btn{margin:0;flex:none}
 #setbox .msg{min-height:0}
+#setbox .msg:empty{display:none}
 #setbox .chips button{flex:none;padding:5px 12px;font-size:13px}
-#setbox input[type=range]{flex:1;min-width:0;max-width:60%}
+#setbox input[type=range]{flex:none;width:170px;margin:0}
 #setbox .setr>label,#setbox .setr>span.l{font-size:14px;color:var(--mute);font-weight:600}
-#setbox input[type=range]{width:100%;accent-color:var(--court)}
-#setbox .btn{display:inline-block;margin:2px 6px 4px 0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#setbox input[type=range]{accent-color:var(--court)}
+#setbox .btn{display:inline-block;margin:0;flex:none;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 #setbox .bi{width:100%;font:inherit;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 8px}
 #setbox .msg{min-height:1.2em;font-size:13px;color:var(--mute);margin:2px 0 0}
 #setbox ol,#setbox ul{margin:6px 0 0;padding-left:20px;line-height:1.5;font-size:15px}
 #setbox li{margin-bottom:6px}
+#setbox .fine a{color:inherit;font-weight:inherit;text-decoration:none;cursor:pointer}
+#setbox b.t{font-weight:800;color:var(--court)}
 #setbox .fine{font-size:12.5px;color:var(--mute);margin:14px 0 0}
 .rd .rtip{position:absolute;right:16px;bottom:calc(100% + 6px);pointer-events:none;padding:10px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.28);animation:itin2 .25s ease-out;transition:opacity .4s}
 .rd .rtip.out{opacity:0}
@@ -1477,12 +1483,12 @@ let radioApi=null;
     box.append(row("Cercle animé (expérimental)",sw(an,"Cercle animé",v=>{try{localStorage.setItem("zwap_anim",v?"1":"0")}catch(e){}am.textContent="Pris en compte au prochain démarrage de l’app."})));
     box.append(am);
 
-    box.append(el("div","sub","Mes données"));
-    const bi=document.createElement("input");bi.className="bi";bi.placeholder="Coller un code pour restaurer";bi.setAttribute("aria-label","Code de sauvegarde");
+    box.append(el("h3","","Mes données"));
+    const bi=document.createElement("input");bi.className="bi";bi.placeholder="Restaurer : coller le code";bi.setAttribute("aria-label","Code de sauvegarde");
     const msg=el("p","msg","");
     const say=m=>{msg.textContent=m};
     const code=()=>{try{return btoa(unescape(encodeURIComponent(JSON.stringify({v:1,favs:getFavs()}))))}catch(e){return""}};
-    const copy=btn("Copier mon code de sauvegarde",async()=>{
+    const copy=btn("Copier le code",async()=>{
       const c=code();
       try{await navigator.clipboard.writeText(c);say("Code copié. Garde-le (message à toi-même, notes…).")}
       catch(e){bi.value=c;bi.select();say("Copie ce code manuellement.")}
@@ -1495,26 +1501,27 @@ let radioApi=null;
         setFavs(cur);drawFavs();say(add.length+" profil(s) restauré(s).");bi.value="";
       }catch(e){say("Ce code n’est pas valide.")}
     });
-    const clr=btn("Vider le cache",()=>{
+    const clr=btn("Vider",()=>{
       KEYS_CACHE.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
       plc=null;tbc=null;allT=null;say("Cache vidé. Tes profils enregistrés sont conservés.");
     });
-    const d1=el("div","setr");d1.append(copy,clr);
     const d2=el("div","setr rs");d2.append(bi,rest);
-    box.append(d1,d2,msg);
+    box.append(row("Sauvegarder mes profils",copy),d2,row("Vider le cache",clr),msg);
 
-    box.append(el("div","sub","Aide"));
-    const ol=el("ol","");
-    ol.append(
-      li("Joueur : tape un nom ou un numéro d’affiliation. Touche l’étoile pour enregistrer le profil : il restera sur l’accueil."),
-      li("Choisis un tournoi pour voir ta poule, le tableau, tes adversaires et tes chances de gagner. Touche un adversaire pour voir sa fiche."),
-      li("Tournois : filtre par niveau, période, ou autour d’un code postal (dans « Recherche avancée »)."),
-      li("Calcul : simule les points gagnés ou perdus selon le niveau des deux paires."),
-      li("Le logo ZWAP en haut à gauche te ramène toujours à l’accueil."),
-      li("Radio NCS (le bouton en bas à droite) : un tape = lecture ou pause ; maintiens le doigt = morceau suivant (au hasard).")
+    box.append(el("h3","","Aide"));
+    box.append(el("p","","ZWAP est une appli qui combine deux grands plaisirs de la vie : le Padel et les NCS."));
+    box.append(el("p","","L’app est divisée en trois parties :"));
+    const lt=(t,x)=>{const l=el("li","");l.append(el("b","t",t),document.createTextNode(" : "+x));return l};
+    const ul=el("ul","");
+    ul.append(
+      lt("Joueur","cherche un joueur et consulte ses tournois."),
+      lt("Tournois","cherche les prochains tournois, sans passer par un joueur."),
+      lt("Calcul","estime les points gagnés ou perdus selon le niveau des paires.")
     );
-    box.append(ol);
-    box.append(el("p","fine","ZWAP est une application non officielle : les données viennent du site fédéral de padel."));
+    box.append(ul);
+    const fn=el("p","fine","ZWAP est une application non officielle : les données viennent du ");
+    const lk=el("a","","site fédéral de padel");lk.href="https://padel.tppwb.be/";lk.target="_blank";lk.rel="noopener noreferrer";
+    fn.append(lk,document.createTextNode("."));box.append(fn);
   }
   function openSet(){
     build();sheet.hidden=false;
@@ -1527,31 +1534,6 @@ let radioApi=null;
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden)closeSet()});
   window.addEventListener("popstate",()=>{if(!sheet.hidden)hideSet()});
 }
-// ---- Glisser vers le bas pour fermer les fiches
-(function(){
-  function swipe(boxId,bgId){
-    const b=document.getElementById(boxId),bg=document.getElementById(bgId);if(!b||!bg)return;
-    let y0=0,dy=0,on=false,t0=0;
-    b.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;t0=Date.now();on=b.scrollTop<=0},{passive:true});
-    b.addEventListener("touchmove",e=>{
-      if(!on)return;const d=e.touches[0].clientY-y0;
-      if(d<=0){if(dy>0){dy=0;b.style.transform=""}return}
-      if(b.scrollTop>0){on=false;return}
-      dy=d;b.style.transition="none";b.style.transform="translateY("+d+"px)";
-      if(e.cancelable)e.preventDefault();
-    },{passive:false});
-    const end=()=>{
-      if(!dy){on=false;return}
-      const fast=dy/(Date.now()-t0+1)>0.6,go=dy>110||(fast&&dy>40);
-      b.style.transition="transform .2s ease-out";
-      if(go){b.style.transform="translateY(100%)";setTimeout(()=>{bg.click();b.style.transition="";b.style.transform=""},180)}
-      else{b.style.transform="";setTimeout(()=>{b.style.transition=""},220)}
-      dy=0;on=false;
-    };
-    b.addEventListener("touchend",end);b.addEventListener("touchcancel",end);
-  }
-  swipe("setbox","setbg");swipe("sheetbox","sbg");
-})();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}})}
 
 </script>
