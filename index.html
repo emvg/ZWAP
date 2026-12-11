@@ -178,7 +178,18 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 [hidden]{display:none!important}
 #qlv{flex-wrap:nowrap!important;gap:5px}
 #qgeo[hidden]{display:none!important}
+#v3 .frm>label{display:block;margin-bottom:10px}
+#qres{margin-top:26px}
+#qres .qh{margin:0 2px 10px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+#qres>p{margin:0 2px}
+
+.team .adv{margin:14px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:4px 0 0}
+.adv summary{cursor:pointer;color:var(--court);font-weight:700;font-size:14px;padding:8px 0}
+
 #qlv button{flex:1 1 0;min-width:0;padding:9px 0;font-size:12px}
+#qlv button.more{flex:0 0 34px;font-size:16px;font-weight:800;line-height:1}
+#qlv button[hidden]{display:none}
+
 .pbar{display:flex;align-items:center;gap:2px}
 .pbar h2{margin:0;flex:1;min-width:0;font-size:16px;line-height:1.25}
 .ib{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--court);cursor:pointer}
@@ -248,13 +259,16 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 <div id="tres" aria-live="polite"></div>
 </section>
 <section id="v3" hidden>
-<div class="team"><h2>Trouver un tournoi</h2>
-<div class="frm"><input id="qn" placeholder="Nom ou n° du tournoi" aria-label="Nom ou numéro du tournoi" autocomplete="off"></div>
-<div class="chips" id="qchips" role="group" aria-label="Période" style="margin-top:10px"><button type="button" data-q="venir" aria-pressed="true">À venir</button><button type="button" data-q="7" aria-pressed="false">7 jours</button><button type="button" data-q="30" aria-pressed="false">30 jours</button></div>
-<div class="frm" style="margin-top:10px"><label>Niveau</label></div>
+<div class="team">
+<div class="frm"><label>Niveau</label></div>
 <div class="chips" id="qlv" role="group" aria-label="Niveau" style="flex-wrap:wrap"></div>
-<div class="frm" style="margin-top:10px;display:flex;gap:6px;align-items:center"><input id="qcp" inputmode="numeric" maxlength="4" placeholder="Code postal" aria-label="Code postal" autocomplete="postal-code" style="flex:1;min-width:0"><select id="qkm" aria-label="Rayon" style="width:auto"><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option><option value="100">100 km</option></select></div>
+<div class="frm" style="margin-top:22px"><label>Période</label></div>
+<div class="chips" id="qchips" role="group" aria-label="Période"><button type="button" data-q="venir" aria-pressed="true">À venir</button><button type="button" data-q="7" aria-pressed="false">7 jours</button><button type="button" data-q="30" aria-pressed="false">30 jours</button></div>
+<details class="adv" id="qadv"><summary>Recherche avancée</summary>
+<div class="frm" style="margin-top:12px"><input id="qn" placeholder="Nom ou n° du tournoi" aria-label="Nom ou numéro du tournoi" autocomplete="off"></div>
+<div class="frm" style="margin-top:10px;display:flex;gap:6px;align-items:center"><input id="qcp" inputmode="numeric" maxlength="4" placeholder="Autour de : 1380" aria-label="Autour du code postal" autocomplete="postal-code" style="flex:1;min-width:0"><select id="qkm" aria-label="Rayon" style="width:auto"><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option><option value="100">100 km</option></select></div>
 <small id="qgeo" hidden style="display:block;margin-top:6px;color:var(--mute)"></small>
+</details>
 </div>
 <div id="qres" aria-live="polite"></div>
 </section>
@@ -869,8 +883,21 @@ const lvs=new Set(),lvOf=c=>{const m=String(c).match(/\d+/g)||[];return Number(m
 [50,100,200,300,400,500,700,1000].forEach(n=>{
   const b=el("button","",String(n));b.type="button";b.setAttribute("aria-pressed","false");
   b.onclick=()=>{if(lvs.has(n))lvs.delete(n);else lvs.add(n);b.setAttribute("aria-pressed",lvs.has(n));drawQ()};
+  if(n>=400){b.hidden=true;b.dataset.hi="1"}
   $("qlv").append(b);
 });
+{
+  const more=el("button","more","+");more.type="button";more.setAttribute("aria-expanded","false");more.setAttribute("aria-label","Afficher les niveaux plus \u00e9lev\u00e9s");
+  more.onclick=()=>{
+    const open=more.getAttribute("aria-expanded")!=="true";
+    more.setAttribute("aria-expanded",open);more.textContent=open?"\u2212":"+";
+    more.setAttribute("aria-label",open?"Masquer les niveaux plus \u00e9lev\u00e9s":"Afficher les niveaux plus \u00e9lev\u00e9s");
+    let ch=false;
+    $("qlv").querySelectorAll("[data-hi]").forEach(b=>{b.hidden=!open;if(!open&&lvs.delete(Number(b.textContent))){b.setAttribute("aria-pressed","false");ch=true}});
+    if(ch)drawQ();
+  };
+  $("qlv").append(more);
+}
 const dts=d=>{const m=(d||"").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?new Date(+m[3],+m[2]-1,+m[1]):null};
 async function loadT(){
   const out=$("qres");
@@ -914,6 +941,7 @@ function drawQ(){
   out.replaceChildren();
   if(qload)out.append(el("p","","Chargement des d\u00e9tails\u2026 "+qdone+"/"+qload));
   if(!list.length){out.append(el("p","",pos&&clubBusy?"Localisation des clubs\u2026":"Aucun tournoi trouv\u00e9."));return}
+  out.append(el("div","qh",list.length+(list.length>1?" tournois":" tournoi")));
   list.slice(0,60).forEach(t=>{
     const c=el("div","team opp"),l=el("div"),d=drange(t.debut,t.fin);
     const ti=el("a","",(t.nom||"Tournoi")+" ("+t.id+")");ti.href=turl(t.id);ti.target="_blank";ti.rel="noopener";
