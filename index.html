@@ -185,23 +185,15 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .itoast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100;padding:14px 26px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.28);animation:itin .22s ease-out}
 .itoast.out{opacity:0;transition:opacity .25s}
 .itoast{pointer-events:none}
-.rd{position:fixed;z-index:60;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none}
+.rd{position:fixed;z-index:60;left:50%;transform:translateX(-50%);width:min(100%,480px);padding:0 16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:flex-end;align-items:center;gap:8px;pointer-events:none}
 .rd>*{pointer-events:auto}
-.rd button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-.rd .rb{width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.18);display:grid;place-items:center;opacity:.85}
-.rd .rb svg{width:20px;height:20px}
-.rd .req{display:flex;gap:3px;align-items:flex-end;height:16px}
-.rd .req i{width:3px;height:4px;background:currentColor;border-radius:2px;animation:eqb .9s ease-in-out infinite}
-.rd .req i:nth-child(2){animation-delay:.3s}.rd .req i:nth-child(3){animation-delay:.6s}
-@keyframes eqb{0%,100%{height:4px}50%{height:16px}}
-.rd .rbar{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 8px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 6px 24px rgba(0,0,0,.28);max-width:calc(100vw - 28px)}
-.rd .rbar .rpp{width:40px;height:40px;border-radius:50%;background:var(--ball);color:var(--ballink);display:grid;place-items:center;flex:none}
-.rd .rbar .ric{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;opacity:.85}
-.rd .rbar svg{width:18px;height:18px}
-.rd .rbar .rnf{min-width:0;max-width:150px;padding:0 6px;text-align:left}
-.rd .rbar .rnf b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rd .rbar .rnf small{display:block;font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (prefers-reduced-motion:reduce){.rd .req i{animation:none;height:10px}}
+.rd .rb{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:#0E1B33;padding:0;display:grid;place-items:center;cursor:pointer;opacity:.6;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:opacity .2s}
+.rd .rb.on{opacity:1;animation:rpl 2.4s ease-in-out infinite}
+.rd .rb img{width:28px;height:28px;display:block;pointer-events:none}
+.rd .rl{pointer-events:none;max-width:60vw;padding:6px 12px;border-radius:999px;background:#0E1B33;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s}
+.rd .rl.on{opacity:.95}
+@keyframes rpl{0%,100%{box-shadow:0 0 0 0 rgba(215,242,58,.0)}50%{box-shadow:0 0 0 5px rgba(215,242,58,.35)}}
+@media (prefers-reduced-motion:reduce){.rd .rb.on{animation:none;box-shadow:0 0 0 3px rgba(215,242,58,.45)}}
 
 .itoast .tx{pointer-events:auto;margin:-6px -14px -6px 12px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:22px;line-height:1;font-weight:700;opacity:.75;cursor:pointer;vertical-align:middle}
 .itoast .dots{display:inline-block;width:1.2em;text-align:left}
@@ -1209,19 +1201,10 @@ buildCfg();render();
   sync();
 }
 
-// ---- Radio : petit lecteur discret, morceaux aléatoires dans le bucket R2 de la radio ----
+// ---- Radio : un seul bouton NCS. 1 tape = lecture/pause, 2 tapes rapides = morceau suivant (al\u00e9atoire) ----
 {
-  const box=$("radio"),KEY="zwap_radio";
-  const SV={
-    note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
-    play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
-    pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
-    next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5v14l9-7zM17 5h2v14h-2z"/></svg>',
-    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
-  };
-  const icon=(b,k)=>{b.innerHTML=SV[k]};
-  let list=null,bag=[],last=-1,nxt=-1,opened=false,playing=false,fails=0;
-  try{opened=localStorage.getItem(KEY)==="1"}catch(e){}
+  const box=$("radio");
+  let list=null,bag=[],last=-1,nxt=-1,playing=false,fails=0,tap=0,lt=null;
   let A=new Audio(),B=new Audio();A.preload=B.preload="auto";
   const url=i=>API_URL+"/radio/"+encodeURIComponent(list[i].f);
   const take=()=>{
@@ -1237,49 +1220,45 @@ buildCfg();render();
     try{const r=await fetch(API_URL+"/radio/tracks.json");const j=await r.json();list=Array.isArray(j)?j.filter(x=>x&&x.f):[]}catch(e){list=[]}
     return list;
   };
+  const btn=el("button","rb"),lab=el("span","rl");
+  btn.type="button";btn.setAttribute("aria-label","Radio : appuyer pour lecture ou pause, deux fois pour passer");
+  const g=new Image();g.alt="";g.src="data:image/png;base64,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";btn.append(g);
+  box.replaceChildren(lab,btn);
+  const say=m=>{lab.textContent=m;lab.classList.add("on");clearTimeout(lt);lt=setTimeout(()=>lab.classList.remove("on"),3200)};
+  const paint=()=>btn.classList.toggle("on",playing);
   const meta=()=>{
     if(last<0||!("mediaSession" in navigator))return;
     try{navigator.mediaSession.metadata=new MediaMetadata({title:list[last].t||"",artist:list[last].a||"ZWAP Radio"})}catch(e){}
   };
   const prep=()=>{if(list&&list.length>1){nxt=take();B.src=url(nxt);B.load()}else nxt=-1};
-  const go=async()=>{
-    if(!(await load()).length)return render();
-    if(nxt<0||!list.length||B.src===""){last=take();A.src=url(last)}
-    else{[A,B]=[B,A];B.pause();last=nxt}
-    wire(A);
-    try{await A.play();fails=0}catch(e){playing=false;render();return}
-    playing=true;meta();prep();render();
-  };
   const wired=new WeakSet();
   const wire=a=>{
     if(wired.has(a))return;wired.add(a);
     a.addEventListener("ended",()=>{if(a===A)go()});
-    a.addEventListener("error",()=>{if(a===A&&++fails<4)go();else if(a===A){playing=false;render()}});
+    a.addEventListener("error",()=>{if(a===A&&++fails<4)go();else if(a===A){playing=false;paint()}});
+  };
+  let q=Promise.resolve();
+  const go=()=>(q=q.then(goNow,goNow));
+  const goNow=async()=>{
+    if(!(await load()).length){say("Radio bient\u00f4t");return}
+    if(nxt<0||B.src===""){last=take();A.src=url(last)}
+    else{[A,B]=[B,A];B.pause();last=nxt}
+    wire(A);
+    try{await A.play();fails=0}catch(e){playing=false;paint();return}
+    playing=true;paint();meta();prep();
+    say((list[last].a?list[last].a+" \u2013 ":"")+(list[last].t||""));
   };
   const toggle=async()=>{
-    if(playing){A.pause();playing=false;render();return}
-    if(A.src&&A.currentTime>0&&!A.ended){try{await A.play();playing=true;render()}catch(e){}return}
+    if(playing){A.pause();playing=false;paint();return}
+    if(A.src&&A.currentTime>0&&!A.ended){try{await A.play();playing=true;paint()}catch(e){}return}
     go();
   };
-  const setOpen=o=>{opened=o;try{localStorage.setItem(KEY,o?"1":"0")}catch(e){}render();if(o)load().then(render)};
-  const btn=(c,k,label,f)=>{const b=el("button",c);b.type="button";b.setAttribute("aria-label",label);icon(b,k);b.onclick=f;return b};
-  function render(){
-    box.replaceChildren();
-    if(!opened){
-      const b=el("button","rb");b.type="button";b.setAttribute("aria-label","Ouvrir la radio");
-      if(playing){const q=el("span","req");q.append(el("i"),el("i"),el("i"));b.append(q)}else icon(b,"note");
-      b.onclick=()=>setOpen(true);box.append(b);return;
-    }
-    const bar=el("div","rbar");
-    const empty=list&&!list.length;
-    const pp=btn("rpp",playing?"pause":"play",playing?"Pause":"Lecture",toggle);if(empty)pp.disabled=true;
-    const nf=el("div","rnf");
-    nf.append(el("b",null,empty?"Radio":(last>=0&&(playing||A.src)?(list[last].t||"Morceau"):"Radio ZWAP")),
-              el("small",null,empty?"Bientôt":(last>=0?(list[last].a||""):"Aléatoire")));
-    bar.append(pp,nf,btn("ric","next","Morceau suivant",()=>{if(list&&list.length)go()}),btn("ric","x","Replier",()=>setOpen(false)));
-    if(empty)bar.children[2].disabled=true;
-    box.append(bar);
-  }
+  // Un tape agit tout de suite (pas d'attente) ; un 2e tape rapide passe au morceau suivant.
+  btn.onclick=()=>{
+    const n=Date.now();
+    if(n-tap<350){tap=0;go();return}
+    tap=n;toggle();
+  };
   if("mediaSession" in navigator){
     try{
       navigator.mediaSession.setActionHandler("play",()=>{if(!playing)toggle()});
@@ -1287,7 +1266,6 @@ buildCfg();render();
       navigator.mediaSession.setActionHandler("nexttrack",()=>go());
     }catch(e){}
   }
-  render();if(opened)load().then(render);
 }
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}})}
 
