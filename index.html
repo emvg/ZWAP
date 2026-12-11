@@ -2,16 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>ZWAP</title>
+<title>WAP</title>
 <meta name="claude:search" content="ZWAP est un calculateur de points de classement de padel. On choisit le niveau (P50, P100, P200…) des quatre joueurs et l’app donne la probabilité de gagner et les points gagnés ou perdus. Un bandeau NCS en bas de l’écran est prévu. Style mobile, terrain de padel bleu et balle jaune.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1F4E9C">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%233470D6%22/%3E%3Cstop offset=%221%22 stop-color=%22%2310296B%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22url%28%23g%29%22/%3E%3Cg transform=%22skewX%28-12%29 translate%285 0%29%22%3E%3Cpath d=%22M33 29H82V41L52 62H82V75H29V63L59 42H33Z%22 fill=%22%230A1A47%22 fill-opacity=%22.55%22 transform=%22translate%283 4%29%22/%3E%3Cpath d=%22M33 27H82V39L52 60H82V73H29V61L59 40H33Z%22 fill=%22%23D7F23A%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icon-192.png?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ZWAP">
+<meta name="apple-mobile-web-app-title" content="WAP">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
 <style>
@@ -20,9 +21,6 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1426;--card:#122140;--ink:#EAF0FB;--mute:#9AABC9;--line:#243759;--court:#6FA0F0;--win:#4ADE9C;--loss:#FF8A80}}
 :root[data-theme="dark"]{--bg:#0A1426;--card:#122140;--ink:#EAF0FB;--mute:#9AABC9;--line:#243759;--court:#6FA0F0;--win:#4ADE9C;--loss:#FF8A80}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-@keyframes swl{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
-.sw-l{animation:swl .22s ease-out}.sw-r{animation:swr .22s ease-out}
-@media (prefers-reduced-motion:reduce){.sw-l,.sw-r{animation:none}}
 
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Bricolage Grotesque",system-ui,-apple-system,sans-serif;min-height:100%}
@@ -327,33 +325,6 @@ tabs.forEach(([t])=>{document.getElementById(t).onclick=()=>{
   });
   if(t==="t3")loadT();
 }});
-// Balayage gauche/droite pour passer d'un onglet \u00e0 l'autre
-{
-  let sx=0,sy=0,ok=false;
-  const blocked=n=>{
-    for(;n&&n!==document.body;n=n.parentElement){
-      if(/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName))return true;
-      if(n.scrollWidth>n.clientWidth+4&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return true;
-    }
-    return false;
-  };
-  document.addEventListener("touchstart",e=>{
-    const t=e.touches[0];sx=t.clientX;sy=t.clientY;
-    ok=e.touches.length===1&&!blocked(e.target)&&sx>24&&sx<innerWidth-24;
-  },{passive:true});
-  document.addEventListener("touchend",e=>{
-    if(!ok)return;ok=false;
-    const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
-    if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6)return;
-    const i=tabs.findIndex(([a])=>document.getElementById(a).getAttribute("aria-selected")==="true");
-    const j=i+(dx<0?1:-1);
-    if(j<0||j>=tabs.length)return;
-    document.getElementById(tabs[j][0]).click();
-    const v=document.getElementById(tabs[j][1]);
-    v.classList.remove("sw-l","sw-r");void v.offsetWidth;v.classList.add(dx<0?"sw-l":"sw-r");
-    window.scrollTo(0,0);
-  },{passive:true});
-}
 
 // ---- Recherche de tournoi (nécessite le Worker, voir worker/) ----
 const API_URL="https://zwap-api.emvg.workers.dev";
@@ -1056,6 +1027,7 @@ document.querySelectorAll("#qchips button").forEach(b=>b.onclick=()=>{
 
 buildCfg();render();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}})}
+
 </script>
 </body>
 </html>
