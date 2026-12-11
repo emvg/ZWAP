@@ -187,9 +187,10 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .itoast{pointer-events:none}
 .rd{position:fixed;z-index:60;left:50%;transform:translateX(-50%);width:min(100%,480px);padding:0 16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:flex-end;align-items:center;gap:8px;pointer-events:none}
 .rd>*{pointer-events:auto}
-.rd .rb{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:#0E1B33;padding:0;display:grid;place-items:center;cursor:pointer;opacity:.5;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:opacity .2s}
-.rd .rb.on{opacity:1;box-shadow:0 0 0 3px rgba(215,242,58,.4),0 0 14px rgba(215,242,58,.45)}
-.rd .rb img{width:28px;height:28px;display:block;pointer-events:none}
+.rd .rb{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:#0E1B33;padding:0;display:grid;place-items:center;cursor:pointer;opacity:.5;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:opacity .2s,transform .25s ease-out}
+.rd .rb.hold{transform:scale(1.3);transition:opacity .2s,transform .5s ease-in}
+.rd .rb.on{opacity:1;box-shadow:0 0 calc(12px + var(--lv,0)*16px) calc(3px + var(--lv,0)*5px) rgba(215,242,58,calc(.4 + var(--lv,0)*.3))}
+.rd .rb img{width:34px;height:34px;display:block;pointer-events:none;transform:scale(calc(1 + var(--lv,0)*.16));transition:transform .06s linear}
 .rd .rl{pointer-events:none;max-width:60vw;padding:6px 12px;border-radius:999px;background:#0E1B33;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s}
 .rd .rl.on{opacity:.95}
 
@@ -1204,6 +1205,32 @@ buildCfg();render();
   const box=$("radio");
   let list=null,bag=[],last=-1,nxt=-1,playing=false,fails=0,lt=null;
   let A=new Audio(),B=new Audio();A.preload=B.preload="auto";
+  // Le cercle du logo bat avec les basses (Web Audio). Désactivé sur iPhone/iPad : là-bas ça risque de couper la musique écran verrouillé.
+  const iosDev=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const AC=window.AudioContext||window.webkitAudioContext;
+  const viz=!!AC&&!iosDev&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(viz){A.crossOrigin=B.crossOrigin="anonymous"}
+  let ctx=null,an=null,buf=null,raf=0,pk=.12;
+  const setup=()=>{
+    if(!viz||ctx)return;
+    try{
+      ctx=new AC();an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.7;buf=new Uint8Array(an.frequencyBinCount);
+      [A,B].forEach(a=>{ctx.createMediaElementSource(a).connect(an)});
+      an.connect(ctx.destination);
+    }catch(e){ctx=null}
+  };
+  const lvl=v=>btn.style.setProperty("--lv",v.toFixed(3));
+  const loop=()=>{
+    raf=0;
+    if(!playing||!an||document.hidden){lvl(0);return}
+    an.getByteFrequencyData(buf);
+    // Basses (environ 0 à 700 Hz), comparées au pic récent : seuls les vrais coups de basse font battre le cercle.
+    let x=0;for(let i=0;i<=3;i++)x+=buf[i];
+    x/=4*255;pk=Math.max(pk*.996,x,.12);
+    lvl(Math.pow(x/pk,4));raf=requestAnimationFrame(loop);
+  };
+  const startViz=()=>{if(!viz)return;setup();if(ctx&&ctx.state==="suspended")ctx.resume();if(an&&!raf)raf=requestAnimationFrame(loop)};
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&playing)startViz()});
   const url=i=>API_URL+"/radio/"+encodeURIComponent(list[i].f);
   const take=()=>{
     if(!bag.length){
@@ -1224,7 +1251,7 @@ buildCfg();render();
   box.replaceChildren(lab,btn);
   const say=(m,ms)=>{lab.textContent=m;lab.classList.add("on");clearTimeout(lt);lt=setTimeout(()=>lab.classList.remove("on"),ms||3200)};
   const title=()=>last>=0&&list?(list[last].a?list[last].a+" \u2013 ":"")+(list[last].t||""):"";
-  const paint=()=>btn.classList.toggle("on",playing);
+  const paint=()=>{btn.classList.toggle("on",playing);if(playing)startViz();else lvl(0)};
   const meta=()=>{
     if(last<0||!("mediaSession" in navigator))return;
     try{navigator.mediaSession.metadata=new MediaMetadata({title:list[last].t||"",artist:list[last].a||"ZWAP Radio"})}catch(e){}
@@ -1269,11 +1296,12 @@ buildCfg();render();
   };
   // 1 tape = lecture ou pause (immédiat) ; appui long = morceau suivant (la radio reste allumée).
   let lp=null,longed=false;
+  // Pendant l'appui, le bouton grossit peu à peu ; au bout de 0,5 s il reprend sa taille et le morceau change.
   btn.addEventListener("pointerdown",()=>{
-    longed=false;clearTimeout(lp);
-    lp=setTimeout(()=>{longed=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}go()},500);
+    longed=false;clearTimeout(lp);btn.classList.add("hold");
+    lp=setTimeout(()=>{longed=true;btn.classList.remove("hold");try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}go()},500);
   });
-  ["pointerup","pointerleave","pointercancel"].forEach(n=>btn.addEventListener(n,()=>clearTimeout(lp)));
+  ["pointerup","pointerleave","pointercancel"].forEach(n=>btn.addEventListener(n,()=>{clearTimeout(lp);btn.classList.remove("hold")}));
   btn.addEventListener("contextmenu",e=>e.preventDefault());
   btn.onclick=()=>{
     if(longed){longed=false;return}
