@@ -185,6 +185,11 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 #instbtn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1.5px solid var(--court);border-radius:999px;background:none;color:var(--court);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 #insthelp{margin-top:12px;text-align:left;font-size:14px;line-height:1.5;background:var(--chip,#eef3fa);border-radius:12px;padding:12px 14px}
 #insthelp ol{margin:6px 0 0;padding-left:20px}
+#insthelp .ibar{height:8px;border-radius:99px;background:#d6e0f0;overflow:hidden;margin:12px 0 8px}
+#insthelp .ibar i{display:block;height:100%;width:40%;border-radius:99px;background:var(--court);animation:ibar 1.2s ease-in-out infinite}
+@keyframes ibar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){#insthelp .ibar i{animation:none;width:100%;opacity:.5}}
+
 
 #v3 .frm>label{display:block;margin-bottom:10px}
 #qres{margin-top:26px}
@@ -1110,32 +1115,51 @@ document.querySelectorAll("#qchips button").forEach(b=>b.onclick=()=>{
 });
 
 buildCfg();render();
-// ---- Installer l'app (Android : bouton direct ; iPhone : explications) ----
+// ---- Installer l'app (Android : installation directe avec progression ; iPhone : explications au clic) ----
 {
   const box=$("inst"),btn=$("instbtn"),help=$("insthelp");
   const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  let ev=null;
-  const sync=()=>{box.hidden=standalone()||!(ev||ios)};
+  let ev=null,busy=false,tmr=null;
+  const sync=()=>{if(busy)return;box.hidden=standalone()||!(ev||ios)};
+  const idle=()=>{busy=false;clearTimeout(tmr);btn.hidden=false;help.hidden=true;help.replaceChildren();sync()};
+  const close=()=>{const c=el("button","tg","Fermer");c.type="button";c.onclick=idle;return c};
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;sync()});
-  const done=()=>{
-    ev=null;box.hidden=false;btn.hidden=true;help.hidden=false;help.replaceChildren();
-    help.append(el("b","","\u2713 App install\u00e9e"),el("p","","Ouvre-la maintenant depuis l\u2019ic\u00f4ne ZWAP sur ton \u00e9cran d\u2019accueil (ou dans la liste de tes applications)."));
-    help.style.textAlign="center";
+  const done=txt=>{
+    clearTimeout(tmr);busy=true;ev=null;box.hidden=false;btn.hidden=true;help.hidden=false;help.replaceChildren();help.style.textAlign="center";
+    help.append(el("b","","\u2713 "+(txt||"App install\u00e9e")),el("p","","Ouvre-la maintenant depuis l\u2019ic\u00f4ne ZWAP sur ton \u00e9cran d\u2019accueil (ou dans la liste de tes applications)."));
+    const ok=el("button","tg","OK");ok.type="button";ok.onclick=()=>{busy=false;box.hidden=true};help.append(ok);
   };
-  window.addEventListener("appinstalled",done);
+  const progress=()=>{
+    busy=true;box.hidden=false;btn.hidden=true;help.hidden=false;help.replaceChildren();help.style.textAlign="center";
+    const bar=el("div","ibar");bar.append(el("i",""));bar.setAttribute("role","progressbar");bar.setAttribute("aria-label","Installation en cours");
+    help.append(el("b","","Installation en cours\u2026"),bar,el("p","","Cela peut prendre quelques secondes."));
+    // Si le t\u00e9l\u00e9phone ne pr\u00e9vient pas la page, on n\u2019attend pas ind\u00e9finiment.
+    tmr=setTimeout(()=>done("Installation termin\u00e9e ?"),40000);
+  };
+  window.addEventListener("appinstalled",()=>done());
   btn.onclick=async()=>{
-    if(ev){const e0=ev;e0.prompt();let ch=null;try{ch=await e0.userChoice}catch(e){}if(ch&&ch.outcome==="accepted")done();else{ev=null;sync()}return}
+    if(ev){
+      const e0=ev;ev=null;let ch=null;
+      try{const r=e0.prompt();ch=await e0.userChoice;if(!ch&&r&&r.then)ch=await r}catch(e){}
+      if(ch&&ch.outcome==="accepted"){if(!busy)progress()}
+      else idle()
+      return;
+    }
     if(ios){
-      help.hidden=!help.hidden;
-      if(!help.hidden){
-        help.replaceChildren();
-        help.append(el("b","","Sur iPhone et iPad (avec Safari) :"));
-        const ol=el("ol","");
-        ["Touche le bouton Partager (le carr\u00e9 avec une fl\u00e8che vers le haut) en bas de l\u2019\u00e9cran.","Choisis \u00ab Sur l\u2019\u00e9cran d\u2019accueil \u00bb.","Touche \u00ab Ajouter \u00bb."].forEach(t=>ol.append(el("li","",t)));
-        help.append(ol);
-        if(!/safari/i.test(navigator.userAgent)||/crios|fxios|instagram|fban|fbav/i.test(navigator.userAgent))help.append(el("p","","Si tu ne vois pas cette option, ouvre cette page dans Safari."));
-      }
+      btn.hidden=true;help.hidden=false;help.replaceChildren();help.style.textAlign="left";
+      const ico=d=>{const NS="http://www.w3.org/2000/svg",v=document.createElementNS(NS,"svg");v.setAttribute("viewBox","0 0 24 24");v.setAttribute("aria-hidden","true");v.style.cssText="width:20px;height:20px;vertical-align:-5px;margin:0 2px;fill:none;stroke:var(--court);stroke-width:2;stroke-linecap:round;stroke-linejoin:round";d.forEach(x=>{const e=document.createElementNS(NS,x[0]);for(const k in x[1])e.setAttribute(k,x[1][k]);v.append(e)});return v};
+      const li=(...n)=>{const x=el("li","");x.append(...n);return x};
+      help.append(el("b","","Installer l\u2019app sur iPhone / iPad"));
+      const ol=el("ol","");
+      ol.append(
+        li("Touche Partager ",ico([["path",{d:"M12 15V3M8 7l4-4 4 4"}],["path",{d:"M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"}]])," en bas de l\u2019\u00e9cran."),
+        li("Choisis \u00ab\u00a0Sur l\u2019\u00e9cran d\u2019accueil\u00a0\u00bb ",ico([["rect",{x:3,y:3,width:18,height:18,rx:4}],["path",{d:"M12 8v8M8 12h8"}]]),"."),
+        li("Touche \u00ab\u00a0Ajouter\u00a0\u00bb.")
+      );
+      help.append(ol);
+      if(!/safari/i.test(navigator.userAgent)||/crios|fxios|instagram|fban|fbav/i.test(navigator.userAgent))help.append(el("p","","Si tu ne vois pas cette option, ouvre cette page dans Safari."));
+      help.append(close());
     }
   };
   sync();
