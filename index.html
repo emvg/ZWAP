@@ -1146,21 +1146,22 @@ buildCfg();render();
     if(shown)return;shown=true;clearTimeout(wait);clearInterval(poll);ev=null;box.hidden=true;
     toast("ZWAP install\u00e9\u00a0!",12000,{label:"Ouvrir",run:()=>{try{window.open(new URL("./",location.href).href,"_blank")}catch(e){}}});
   };
-  // Apr\u00e8s l'accord : on v\u00e9rifie r\u00e9guli\u00e8rement que l'app existe avant d'annoncer qu'elle est install\u00e9e.
-  const verify=async()=>{
-    if(shown||poll||verifying)return;verifying=true;
+  // Apr\u00e8s l'accord, "ZWAP install\u00e9" s'affiche d\u00e8s que l'un de ces signaux arrive :
+  //  1) le t\u00e9l\u00e9phone confirme que l'app existe (getInstalledRelatedApps),
+  //  2) 5 s apr\u00e8s l'\u00e9v\u00e9nement appinstalled (le temps que l'app soit utilisable),
+  //  3) 25 s apr\u00e8s l'accord, quoi qu'il arrive.
+  const verify=()=>{
+    if(shown||verifying)return;verifying=true;
     box.hidden=true;toast("Installation\u2026",0);
-    const t0=Date.now();let first=await exists();
-    if(first===true){ready();return}
-    if(first===null){ // pas de v\u00e9rification possible : on se fie \u00e0 l'\u00e9v\u00e9nement appinstalled, ou \u00e0 un d\u00e9lai
-      wait=setTimeout(ready,40000);return}
-    poll=setInterval(async()=>{
-      if(await exists()){ready();return}
-      if(Date.now()-t0>90000){clearInterval(poll);poll=null;verifying=false;if(!shown){box.hidden=false;toast("Pas encore pr\u00eat : v\u00e9rifie ta liste d\u2019applications.",6000)}}
-    },1500);
+    wait=setTimeout(ready,25000);
+    if(navigator.getInstalledRelatedApps){
+      const tick=async()=>{if(shown)return;if(await exists()===true)ready()};
+      tick();poll=setInterval(tick,1500);
+    }
   };
+  let grace=null;
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;sync()});
-  window.addEventListener("appinstalled",()=>{if(navigator.getInstalledRelatedApps)verify();else ready()});
+  window.addEventListener("appinstalled",()=>{if(!shown&&!grace){if(!verifying)verify();grace=setTimeout(ready,5000)}});
   btn.onclick=async()=>{
     if(ev){
       const e0=ev;ev=null;let ch=null;
