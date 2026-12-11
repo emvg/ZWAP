@@ -24,7 +24,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#0A1426;--card:#122140;--ink:#EAF0FB;--mute:#9AABC9;--line:#243759;--court:#6FA0F0;--win:#4ADE9C;--loss:#FF8A80}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 
-html,body{margin:0}
+html,body{margin:0;overscroll-behavior-y:contain} /* empêche le « tirer pour recharger » (qui coupait la musique) */
 body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Bricolage Grotesque",system-ui,-apple-system,sans-serif;min-height:100%}
 main{max-width:480px;margin:0 auto;padding:16px 16px 110px}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
@@ -936,6 +936,19 @@ function goHome(){
   $("psearch").hidden=false;$("pbar").hidden=true;drawFavs();
 }
 $("pchg").onclick=()=>{if(history.state&&history.state.zp)history.back();else{goHome();$("tpl").focus()}};
+// Le logo en haut \u00e0 gauche ram\u00e8ne \u00e0 l'accueil (onglet Joueur, page de recherche).
+{
+  const h=document.querySelector("header h1");
+  h.setAttribute("role","button");h.tabIndex=0;h.setAttribute("aria-label","ZWAP \u2013 retour \u00e0 l\u2019accueil");h.style.cursor="pointer";
+  const home=()=>{
+    closeFiche();
+    if($("t2").getAttribute("aria-selected")!=="true")$("t2").click();
+    if(chosen||!$("tbar").hidden||!$("pfiche").hidden){$("pfiche").hidden=true;$("tres").hidden=false;goHome()}
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+  h.onclick=home;
+  h.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();home()}};
+}
 drawFavs();
 
 // ---- Recherche de tournois ----
