@@ -19,7 +19,11 @@
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1426;--card:#122140;--ink:#EAF0FB;--mute:#9AABC9;--line:#243759;--court:#6FA0F0;--win:#4ADE9C;--loss:#FF8A80}}
 :root[data-theme="dark"]{--bg:#0A1426;--card:#122140;--ink:#EAF0FB;--mute:#9AABC9;--line:#243759;--court:#6FA0F0;--win:#4ADE9C;--loss:#FF8A80}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+@keyframes swl{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.sw-l{animation:swl .22s ease-out}.sw-r{animation:swr .22s ease-out}
+@media (prefers-reduced-motion:reduce){.sw-l,.sw-r{animation:none}}
+
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Bricolage Grotesque",system-ui,-apple-system,sans-serif;min-height:100%}
 main{max-width:480px;margin:0 auto;padding:16px 16px 110px}
@@ -43,6 +47,7 @@ h1{font-weight:800;font-size:30px;letter-spacing:-.02em;margin:0;display:flex;al
 .st button:active{transform:scale(.95)}
 .st button:disabled{opacity:.3;cursor:default}
 button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--court);outline-offset:2px}
+#tchips button:focus,#qchips button:focus,#qlv button:focus,.tabs button:focus,.tcard:focus{outline:none}
 .res{background:var(--court);color:#fff;border-radius:22px;padding:18px;margin:16px 0}
 :root[data-theme="dark"] .res{color:#0A1426}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .res{color:#0A1426}}
@@ -322,6 +327,33 @@ tabs.forEach(([t])=>{document.getElementById(t).onclick=()=>{
   });
   if(t==="t3")loadT();
 }});
+// Balayage gauche/droite pour passer d'un onglet \u00e0 l'autre
+{
+  let sx=0,sy=0,ok=false;
+  const blocked=n=>{
+    for(;n&&n!==document.body;n=n.parentElement){
+      if(/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName))return true;
+      if(n.scrollWidth>n.clientWidth+4&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return true;
+    }
+    return false;
+  };
+  document.addEventListener("touchstart",e=>{
+    const t=e.touches[0];sx=t.clientX;sy=t.clientY;
+    ok=e.touches.length===1&&!blocked(e.target)&&sx>24&&sx<innerWidth-24;
+  },{passive:true});
+  document.addEventListener("touchend",e=>{
+    if(!ok)return;ok=false;
+    const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6)return;
+    const i=tabs.findIndex(([a])=>document.getElementById(a).getAttribute("aria-selected")==="true");
+    const j=i+(dx<0?1:-1);
+    if(j<0||j>=tabs.length)return;
+    document.getElementById(tabs[j][0]).click();
+    const v=document.getElementById(tabs[j][1]);
+    v.classList.remove("sw-l","sw-r");void v.offsetWidth;v.classList.add(dx<0?"sw-l":"sw-r");
+    window.scrollTo(0,0);
+  },{passive:true});
+}
 
 // ---- Recherche de tournoi (nécessite le Worker, voir worker/) ----
 const API_URL="https://zwap-api.emvg.workers.dev";
