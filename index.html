@@ -190,6 +190,10 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .itoast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100;padding:14px 26px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.28);animation:itin .22s ease-out}
 .itoast.out{opacity:0;transition:opacity .25s}
 .itoast{pointer-events:none}
+.itoast .tx{pointer-events:auto;margin:-6px -14px -6px 12px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:22px;line-height:1;font-weight:700;opacity:.75;cursor:pointer;vertical-align:middle}
+.itoast .dots{display:inline-block;width:1.2em;text-align:left}
+.itoast .dots::after{content:".";animation:idots 1.2s steps(1) infinite}
+@keyframes idots{0%{content:"."}33%{content:".."}66%{content:"..."}}
 @keyframes itin{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.itoast{animation:none}}
 
@@ -1128,12 +1132,16 @@ buildCfg();render();
   const idle=()=>{btn.hidden=false;help.hidden=true;help.replaceChildren();sync()};
   const close=()=>{const c=el("button","tg","Fermer");c.type="button";c.onclick=idle;return c};
   let wait=null,poll=null,verifying=false;
-  const toast=(msg,ms)=>{
+  const toast=(msg,ms,dots)=>{
     const old=document.querySelector(".itoast");if(old)old.remove();
     const t=el("div","itoast",msg);t.setAttribute("role","status");
+    if(dots){const d=el("span","dots");d.setAttribute("aria-hidden","true");t.append(d);
+      const x=el("button","tx","\u00d7");x.type="button";x.setAttribute("aria-label","Fermer");x.onclick=()=>t.remove();t.append(x)}
     const off=()=>{t.classList.add("out");setTimeout(()=>t.remove(),250)};
-    if(ms)setTimeout(off,ms);document.body.append(t);
+    if(ms){t.dataset.exp=Date.now()+ms;setTimeout(off,ms)}document.body.append(t);
   };
+  // Si l'onglet a été mis en pause pendant l'installation, on rattrape le retard au retour.
+  const late=()=>{const t=document.querySelector(".itoast");if(t&&t.dataset.exp&&Date.now()>=+t.dataset.exp)t.remove()};
   // L'app est-elle vraiment pr\u00eate sur le t\u00e9l\u00e9phone ? true / false, ou null si le navigateur ne sait pas le dire.
   const exists=async()=>{
     if(!navigator.getInstalledRelatedApps)return null;
@@ -1141,24 +1149,25 @@ buildCfg();render();
   };
   const ready=()=>{
     if(shown)return;shown=true;clearTimeout(wait);clearInterval(poll);ev=null;box.hidden=true;
-    toast("ZWAP install\u00e9\u00a0!",4500);
+    const o=document.querySelector(".itoast");if(o)o.remove();
   };
   // Apr\u00e8s l'accord, "ZWAP install\u00e9" s'affiche d\u00e8s que l'un de ces signaux arrive :
   //  1) le t\u00e9l\u00e9phone confirme que l'app existe (getInstalledRelatedApps),
   //  2) 5 s apr\u00e8s l'\u00e9v\u00e9nement appinstalled (le temps que l'app soit utilisable),
   //  3) 25 s apr\u00e8s l'accord, quoi qu'il arrive.
+  let due=0;
+  const check=()=>{late();if(verifying&&!shown&&Date.now()>=due)ready()};
   const verify=()=>{
     if(shown||verifying)return;verifying=true;
-    box.hidden=true;toast("Installation\u2026",0);
-    wait=setTimeout(ready,25000);
-    if(navigator.getInstalledRelatedApps){
-      const tick=async()=>{if(shown)return;if(await exists()===true)ready()};
-      tick();poll=setInterval(tick,1500);
-    }
+    box.hidden=true;toast("Installation",0,true);
+    due=Date.now()+15000;
+    const tick=async()=>{if(shown)return;check();if(shown)return;if(navigator.getInstalledRelatedApps&&await exists()===true)ready()};
+    tick();poll=setInterval(tick,700);
   };
+  ["visibilitychange","focus","pageshow","resume"].forEach(n=>addEventListener(n,check));
   let grace=null;
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;sync()});
-  window.addEventListener("appinstalled",()=>{if(!shown&&!grace){if(!verifying)verify();grace=setTimeout(ready,5000)}});
+  window.addEventListener("appinstalled",()=>{if(!shown&&!grace){if(!verifying)verify();due=Math.min(due,Date.now()+4000);grace=1}});
   btn.onclick=async()=>{
     if(ev){
       const e0=ev;ev=null;let ch=null;
