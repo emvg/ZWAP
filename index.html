@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>WAP</title>
+<title>ZWAP</title>
 <meta name="claude:search" content="ZWAP est un calculateur de points de classement de padel. On choisit le niveau (P50, P100, P200…) des quatre joueurs et l’app donne la probabilité de gagner et les points gagnés ou perdus. Un bandeau NCS en bas de l’écran est prévu. Style mobile, terrain de padel bleu et balle jaune.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="WAP">
+<meta name="apple-mobile-web-app-title" content="ZWAP">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
@@ -180,7 +180,8 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 [hidden]{display:none!important}
 #qlv{flex-wrap:nowrap!important;gap:5px}
 #qgeo[hidden]{display:none!important}
-#inst{margin-top:18px;text-align:center}
+#inst{margin:28px 0 8px;text-align:center}
+#v2:has(#psearch[hidden]) #inst{display:none}
 #instbtn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1.5px solid var(--court);border-radius:999px;background:none;color:var(--court);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 #insthelp{margin-top:12px;text-align:left;font-size:14px;line-height:1.5;background:var(--chip,#eef3fa);border-radius:12px;padding:12px 14px}
 #insthelp ol{margin:6px 0 0;padding-left:20px}
@@ -256,11 +257,11 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 <div class="team" id="pcard">
 <div id="psearch"><h2>Trouver un joueur</h2>
 <div class="frm"><div class="sug"><input id="tpl" aria-label="Joueur" placeholder="nom ou n° d’affiliation" autocomplete="off"><div id="tsug" class="list" hidden></div></div></div>
-<div id="pfavs" hidden></div>
-<div id="inst" hidden><button id="instbtn" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Installer l’app sur le téléphone</button><div id="insthelp" hidden></div></div></div>
+<div id="pfavs" hidden></div></div>
 <div id="pbar" class="pbar" hidden><h2 id="ptitle"></h2><button id="mebtn" class="ib" type="button" aria-label="Enregistrer ce profil" title="Enregistrer ce profil" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg></button><button id="pchg" class="ib" type="button" aria-label="Chercher un autre joueur" title="Chercher un autre joueur"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>
 <div id="tsel-box" class="frm" hidden><div class="chips" id="tchips" role="group" aria-label="Filtrer les tournois"><button type="button" data-f="cours" aria-pressed="true">En cours</button><button type="button" data-f="venir" aria-pressed="false">À venir</button><button type="button" data-f="passe" aria-pressed="false">Passés</button></div>
 </div></div>
+<div id="inst" hidden><button id="instbtn" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Installer l’app sur le téléphone</button><div id="insthelp" hidden></div></div>
 <div id="pfiche" class="team" hidden></div>
 <div id="tbar" class="team" hidden><button id="tback" class="tg" type="button" style="width:auto;margin:0 0 4px;padding:2px 0;text-align:left">← Tournois</button><h2 id="tbtitle" style="margin:0;font-size:21px;line-height:1.2;color:var(--ink)"></h2></div>
 <div id="tcards"></div>
