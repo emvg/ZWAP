@@ -1238,7 +1238,22 @@ buildCfg();render();
   };
   let q=Promise.resolve();
   const go=()=>(q=q.then(goNow,goNow));
+  // Petit fondu \u00e0 l'arr\u00eat (0,25 s). Sur iPhone le volume ne se r\u00e8gle pas : la pause est alors imm\u00e9diate.
+  let fid=0;
+  const unfade=()=>{fid++;A.volume=1;B.volume=1};
+  const fadeOut=a=>{
+    const id=++fid;
+    if(document.hidden){a.pause();a.volume=1;return}
+    const t0=Date.now(),v0=a.volume;
+    const iv=setInterval(()=>{
+      if(id!==fid){clearInterval(iv);return}
+      const k=Math.min(1,(Date.now()-t0)/250);
+      a.volume=Math.max(0,v0*(1-k));
+      if(k>=1){clearInterval(iv);a.pause();a.volume=1}
+    },20);
+  };
   const goNow=async()=>{
+    unfade();
     if(!(await load()).length){say("Radio bient\u00f4t");return}
     if(nxt<0||B.src===""){last=take();A.src=url(last)}
     else{[A,B]=[B,A];B.pause();last=nxt}
@@ -1248,8 +1263,8 @@ buildCfg();render();
     say((list[last].a?list[last].a+" \u2013 ":"")+(list[last].t||""));
   };
   const toggle=async()=>{
-    if(playing){A.pause();playing=false;paint();return}
-    if(A.src&&A.currentTime>0&&!A.ended){try{await A.play();playing=true;paint()}catch(e){}return}
+    if(playing){playing=false;paint();fadeOut(A);return}
+    if(A.src&&A.currentTime>0&&!A.ended){unfade();try{await A.play();playing=true;paint()}catch(e){}return}
     go();
   };
   // Un tape agit tout de suite (pas d'attente) ; un 2e tape rapide passe au morceau suivant.

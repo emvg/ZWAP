@@ -1,8 +1,9 @@
 // Envoie les mp3 du dossier "musique" vers la radio ZWAP et met la liste à jour.
 // Nommer les fichiers :  Artiste - Titre.mp3   (25 Mo maximum par fichier)
 // Usage (depuis le dossier worker) :  node radio-upload.mjs
+// Seuls les morceaux nouveaux ou modifiés sont envoyés. Pour tout renvoyer :  node radio-upload.mjs --tout
 // Pour seulement vérifier comment les noms sont lus, sans rien envoyer :  node radio-upload.mjs --essai
-import { readdirSync, statSync, writeFileSync, mkdtempSync } from "node:fs";
+import { readdirSync, statSync, writeFileSync, readFileSync, existsSync, mkdtempSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -59,9 +60,19 @@ if (process.argv.includes("--essai")) {
   process.exit(0);
 }
 
+// Mémoire des morceaux déjà envoyés (reste dans le dossier musique, jamais publiée sur GitHub)
+const MEM = join(DIR, ".deja-envoyes.json");
+let deja = {};
+if (!process.argv.includes("--tout") && existsSync(MEM)) { try { deja = JSON.parse(readFileSync(MEM, "utf8")) || {}; } catch (e) { deja = {}; } }
+const sig = f => { const x = statSync(join(DIR, f)); return x.size + "-" + Math.floor(x.mtimeMs); };
+const aEnvoyer = files.filter(f => deja[f] !== sig(f));
+console.log(files.length + " morceaux dans le dossier, " + aEnvoyer.length + " \u00e0 envoyer (" + (files.length - aEnvoyer.length) + " d\u00e9j\u00e0 en ligne).");
 let n = 0;
-for (const f of files) { n++; console.log("(" + n + "/" + files.length + ") " + f); put(f, join(DIR, f)); }
+for (const f of aEnvoyer) {
+  n++; console.log("(" + n + "/" + aEnvoyer.length + ") " + f); put(f, join(DIR, f));
+  deja[f] = sig(f); writeFileSync(MEM, JSON.stringify(deja));
+}
 const tmp = join(mkdtempSync(join(tmpdir(), "zwap-")), "tracks.json");
 writeFileSync(tmp, JSON.stringify(tracks));
 put("tracks.json", tmp);
-console.log("Terminé : " + files.length + " morceaux en ligne.");
+console.log("Terminé : " + files.length + " morceaux dans la radio (" + aEnvoyer.length + " envoyés).");
