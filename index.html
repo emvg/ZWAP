@@ -184,7 +184,15 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .ib[hidden]{display:none}
 #pfavs{margin-top:14px}
 #pfavs small{display:block;margin-bottom:6px;color:var(--mute);font-weight:600}
-#pfavs button{display:block;width:100%;text-align:left;margin-top:6px;padding:12px 14px;border:1px solid var(--line,#d8e0ee);border-radius:12px;background:var(--card,#fff);color:inherit;font:inherit;font-weight:600;cursor:pointer}
+#pfavs .fr{display:flex;align-items:stretch;gap:8px;margin-top:6px}
+#pfavs .fr .fm{flex:1;min-width:0;text-align:left;margin:0;padding:12px 14px;border:1px solid var(--line,#d8e0ee);border-radius:12px;background:var(--card,#fff);color:inherit;font:inherit;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px}
+#pfavs .fr .fm span.n{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pfavs .fr .fm small{display:inline-block;margin:0;padding:2px 9px;border-radius:999px;background:#d9f23c;color:#1b2a00;font-weight:800;font-size:12px}
+#pfavs .fr .fi{flex:none;width:44px;margin:0;border:1px solid var(--line,#d8e0ee);border-radius:12px;background:var(--card,#fff);color:var(--court);font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+#pfiche h2{margin:0 0 2px;font-size:21px;color:var(--ink)}
+#pfiche .fk{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line,#e3e9f4);font-size:14px}
+#pfiche .fk span:first-child{color:var(--mute)}#pfiche .fk b{text-align:right}
+#pfiche .fbig{display:inline-block;margin:8px 0 6px;padding:4px 14px;border-radius:999px;background:#d9f23c;color:#1b2a00;font-weight:800;font-size:20px}
 #mebtn[aria-pressed="true"] svg path{fill:currentColor}
 #tsel-box{margin-top:10px}
 #tcards{margin-top:12px}
@@ -232,6 +240,7 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 <div id="pbar" class="pbar" hidden><h2 id="ptitle"></h2><button id="mebtn" class="ib" type="button" aria-label="Enregistrer ce profil" title="Enregistrer ce profil" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg></button><button id="pchg" class="ib" type="button" aria-label="Chercher un autre joueur" title="Chercher un autre joueur"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>
 <div id="tsel-box" class="frm" hidden><div class="chips" id="tchips" role="group" aria-label="Filtrer les tournois"><button type="button" data-f="cours" aria-pressed="true">En cours</button><button type="button" data-f="venir" aria-pressed="false">À venir</button><button type="button" data-f="passe" aria-pressed="false">Passés</button></div>
 </div></div>
+<div id="pfiche" class="team" hidden></div>
 <div id="tbar" class="team" hidden><button id="tback" class="tg" type="button" style="width:auto;margin:0 0 4px;padding:2px 0;text-align:left">← Tournois</button><h2 id="tbtitle" style="margin:0;font-size:21px;line-height:1.2;color:var(--ink)"></h2></div>
 <div id="tcards"></div>
 <div id="tres" aria-live="polite"></div>
@@ -440,7 +449,8 @@ function openT(id,push=true){
 $("tback").onclick=()=>{if(history.state&&history.state.zt)history.back();else listView()};
 window.addEventListener("popstate",e=>{
   if(e.state&&e.state.zt){if(chosen&&tinfo[e.state.zt])openT(e.state.zt,false)}
-  else if(!$("tbar").hidden)listView();
+  else if(e.state&&e.state.zp){if(!$("tbar").hidden)listView()}
+  else if(chosen)goHome();
 });
 function resetT(){
   runSeq++;last=null;tlist=[];$("tres").replaceChildren();$("tsel-box").hidden=true;
@@ -454,6 +464,7 @@ function showSug(items,msg){
   b.hidden=false;
 }
 async function pick(p){
+  {const st=history.state;if(!(st&&(st.zp||st.zt))){try{history.pushState({zp:1},"")}catch(e){}}}
   chosen=p;$("tpl").value=fullName(p.nom);hideSug();resetT();loading("Je cherche les tournois…");
   if(/^\d+$/.test(p.nom||"")){
     api("/api/player?id="+p.id).then(x=>{if(x&&x.nom&&chosen===p){p.nom=x.nom;$("tpl").value=fullName(x.nom);setLast(p);renameFav(p);updMe()}}).catch(()=>{});
@@ -785,12 +796,48 @@ const renameFav=p=>{const a=getFavs();a.forEach(f=>{if(String(f.id)===String(p.i
   if(old&&!getFavs().length)setFavs([{id:old.id,nom:old.nom}]);
   if(old&&!getLast())js(LAST_KEY,{id:old.id,nom:old.nom});
 }
+const PI_KEY="zwap_pinfo";
+const getPI=id=>(jg(PI_KEY,{})||{})[id];
+const setPI=(id,x)=>{const m=jg(PI_KEY,{})||{};m[id]=x;js(PI_KEY,m)};
+async function loadPI(id){
+  const c=getPI(id);if(c&&Date.now()-c.ts<6*3600e3)return c;
+  const x=await api("/api/player?id="+id);
+  const v={ts:Date.now(),v:x.valeur_double,club:x.club&&x.club.nom||"",saison:x.saison,aff:x.premiere_affiliation,actif:x.actif_depuis,nom:x.nom};
+  setPI(id,v);return v;
+}
+function showFiche(f){
+  $("pcard").hidden=true;$("tcards").hidden=true;$("tbar").hidden=true;$("tres").hidden=true;
+  const box=$("pfiche");box.hidden=false;box.replaceChildren();
+  const back=el("button","tg","\u2190 Profils");back.type="button";back.style.cssText="width:auto;margin:0 0 4px;padding:2px 0;text-align:left";
+  back.onclick=()=>{box.hidden=true;$("pcard").hidden=false;$("tcards").hidden=false;$("tres").hidden=false;if(chosen)listView();else drawFavs()};
+  box.append(back,el("h2","",fullName(f.nom)));
+  const body=el("div","");box.append(body);
+  const draw=d=>{
+    body.replaceChildren();
+    if(d.v!=null){const b=el("div","fbig","P"+d.v);body.append(b)}
+    const rows=[["Club",d.club||"\u2014"],["Saison",d.saison||"\u2014"],["Actif depuis",d.actif||"\u2014"],["Premi\u00e8re affiliation",d.aff||"\u2014"],["N\u00b0 f\u00e9d\u00e9ral",String(f.id)]];
+    rows.forEach(r=>{const k=el("div","fk");k.append(el("span","",r[0]),el("b","",r[1]));body.append(k)});
+    const go=el("button","tg","Voir ses tournois \u203a");go.type="button";go.onclick=()=>{box.hidden=true;$("pcard").hidden=false;$("tcards").hidden=false;$("tres").hidden=false;pick({id:f.id,nom:f.nom})};
+    body.append(go);
+  };
+  const c=getPI(f.id);if(c)draw(c);else body.append(el("p","note","Chargement\u2026"));
+  loadPI(f.id).then(draw).catch(()=>{if(!c)body.replaceChildren(el("p","note","Impossible de charger la fiche."))});
+}
 function drawFavs(){
   const box=$("pfavs"),fs=getFavs();
   box.replaceChildren();box.hidden=!fs.length;
   if(!fs.length)return;
   box.append(el("small","","Profils enregistr\u00e9s"));
-  fs.forEach(f=>{const b=el("button","",fullName(f.nom));b.type="button";b.onclick=()=>pick({id:f.id,nom:f.nom});box.append(b)});
+  fs.forEach(f=>{
+    const row=el("div","fr");
+    const m=el("button","fm");m.type="button";
+    const n=el("span","n",fullName(f.nom));const lv=el("small","","");lv.hidden=true;
+    m.append(n,lv);m.onclick=()=>pick({id:f.id,nom:f.nom});
+    const i=el("button","fi","\u24d8");i.type="button";i.title=i.ariaLabel="Fiche du joueur";i.onclick=()=>showFiche(f);
+    row.append(m);box.append(row);
+    const fill=d=>{if(d&&d.v!=null){lv.textContent=d.v;lv.hidden=false}};
+    fill(getPI(f.id));loadPI(f.id).then(fill).catch(()=>{});
+  });
 }
 function updMe(){
   const shown=!!chosen&&!/^\d+$/.test(chosen.nom||"");
@@ -807,12 +854,12 @@ function updMe(){
     setFavs(a);updMe();
   };
 }
-$("pchg").onclick=()=>{
+function goHome(){
   chosen=null;resetT();$("tpl").value="";hideSug();
   $("psearch").hidden=false;$("pbar").hidden=true;drawFavs();
-  $("tpl").focus();
-};
-{const l=getLast();if(l&&API_URL)pick(l);else drawFavs()}
+}
+$("pchg").onclick=()=>{if(history.state&&history.state.zp)history.back();else{goHome();$("tpl").focus()}};
+drawFavs();
 
 // ---- Recherche de tournois ----
 let allT=null,qf="venir",qload=0,qdone=0;
