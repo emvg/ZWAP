@@ -1,4 +1,4 @@
-const CACHE = "zwap-v2";
+const CACHE = "zwap-v3";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -14,17 +14,17 @@ self.addEventListener("activate", e => {
   );
 });
 
-// Réseau d'abord (pour recevoir les mises à jour), cache en secours hors ligne
+// Réseau d'abord (pour recevoir les mises à jour) ; si le réseau met plus de 2,5 s
+// (mauvaise couverture), on affiche tout de suite la copie en cache.
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(req)
-      .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy));
-        return res;
-      })
-      .catch(() => caches.match(req).then(r => r || caches.match("index.html")))
-  );
+  const fromCache = () => caches.match(req).then(r => r || caches.match("index.html"));
+  const net = fetch(req).then(res => {
+    const copy = res.clone();
+    caches.open(CACHE).then(c => c.put(req, copy));
+    return res;
+  });
+  const slow = new Promise(res => setTimeout(() => res(fromCache()), 2500));
+  e.respondWith(Promise.race([net.catch(fromCache), slow]).then(r => r || net));
 });

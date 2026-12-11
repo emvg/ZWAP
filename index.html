@@ -13,8 +13,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WAP">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap"></noscript>
 <style>
 :root{--bg:#EEF3FA;--card:#fff;--ink:#0E1B33;--mute:#5B6B88;--line:#D5DEEC;--court:#1F4E9C;--ball:#D7F23A;--ballink:#1B2400;--win:#0B7A4B;--loss:#B42318;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -121,7 +123,7 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .fps{color:var(--mute);font-size:13px;margin-top:2px;min-height:1em}
 .fps div{margin-top:1px}
 .ic{margin-left:10px;white-space:nowrap}
-.ic i{margin-right:3px}
+.ic svg{width:14px;height:14px;margin-right:3px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fpr{display:flex;align-items:center;gap:8px}
 .fpr a{color:var(--mute);text-decoration:none;font-size:16px;padding:0 2px}
 .kvs{margin-top:12px}
@@ -345,7 +347,7 @@ const API_URL="https://zwap-api.emvg.workers.dev";
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const names=p=>p.joueurs.map(j=>j.nom).join(" / ");
-let last=null;
+let last=null;const tstale={};
 
 async function api(path){
   const r=await fetch(API_URL+path);
@@ -414,21 +416,31 @@ function statusOf(i){
   return t<a?"venir":t>b?"passe":"cours";
 }
 // Chaque tournoi n’appartient qu’à une seule période : tstat[id] est toujours "cours", "venir" ou "passe".
+const TB_KEY="zwap_tb2",TB_TTL=6*3600e3;let tbc=null;
+const tbLoad=()=>tbc||(tbc=jg(TB_KEY,{})||{});
+const briefGet=(id,any)=>{const c=tbLoad()[id];return c&&(any||Date.now()-c.ts<TB_TTL)?c.x:null};
+function briefSave(xs){
+  const m=tbLoad(),now=Date.now();
+  (xs||[]).forEach(x=>{if(x&&x.nom)m[x.id]={x:x,ts:now}});
+  const ks=Object.keys(m);if(ks.length>700){ks.sort((a,b)=>m[a].ts-m[b].ts).slice(0,ks.length-600).forEach(k=>delete m[k])}
+  js(TB_KEY,m);
+}
 function toInfo(x){
   const m=String(x.club||"").match(/\((\d+)\)\s*$/);
   return {nom:x.nom,debut:x.debut,fin:x.fin,club_nom:x.club?String(x.club).replace(/\s*\(\d+\)\s*$/,""):null,club_id:x.club_id||(m&&m[1])||null};
 }
-async function loadInfos(list,p){
-  const ids=list.map(t=>t.id).filter(id=>!tinfo[id]);
+async function loadInfos(list,p,quiet){
+  list.forEach(t=>{if(!tinfo[t.id]){const x=briefGet(t.id);if(x)tinfo[t.id]=toInfo(x)}});
+  const ids=list.map(t=>t.id).filter(id=>!tinfo[id]||tstale[id]);
   const groups=[];for(let i=0;i<ids.length;i+=4)groups.push(ids.slice(i,i+4));
   let next=0,done=0;
   const work=async()=>{
     while(next<groups.length&&chosen===p){
       const g=groups[next++];let r=null;
       for(let k=0;k<2&&!r;k++){try{r=(await api("/api/tournaments-brief?v=3&ids="+g.join(","))).tournois}catch(e){}}
-      (r||[]).forEach(x=>{if(x.nom)tinfo[x.id]=toInfo(x)});
+      (r||[]).forEach(x=>{if(x.nom){tinfo[x.id]=toInfo(x);delete tstale[x.id]}});briefSave(r);
       done+=g.length;
-      if(chosen===p)loading("Je cherche les tournois\u2026 "+Math.min(done,ids.length)+"/"+ids.length);
+      if(chosen===p&&!quiet)loading("Je cherche les tournois\u2026 "+Math.min(done,ids.length)+"/"+ids.length);
     }
   };
   await Promise.all([work(),work(),work()]);
@@ -481,23 +493,36 @@ function showSug(items,msg){
 }
 async function pick(p){
   {const st=history.state;if(!(st&&(st.zp||st.zt))){try{history.pushState({zp:1},"")}catch(e){}}}
-  chosen=p;$("tpl").value=fullName(p.nom);hideSug();resetT();loading("Je cherche les tournois…");
+  chosen=p;$("tpl").value=fullName(p.nom);hideSug();resetT();
   if(/^\d+$/.test(p.nom||"")){
-    api("/api/player?id="+p.id).then(x=>{if(x&&x.nom&&chosen===p){p.nom=x.nom;$("tpl").value=fullName(x.nom);setLast(p);renameFav(p);updMe()}}).catch(()=>{});
+    getPlayer(p.id).then(x=>{if(x&&x.nom&&chosen===p){p.nom=x.nom;$("tpl").value=fullName(x.nom);setLast(p);renameFav(p);updMe()}}).catch(()=>{});
   }else setLast(p);
   updMe();
+  const show=keep=>{
+    tlist.forEach(t=>{tstat[t.id]=statusOf(tinfo[t.id]||{})||"passe"});
+    const first=["cours","venir","passe"].find(f=>tlist.some(t=>tstat[t.id]===f))||"cours";
+    setFilter(keep&&tlist.some(t=>tstat[t.id]===tfilter)?tfilter:first);
+    $("tres").replaceChildren();$("tsel-box").hidden=false;
+  };
+  // Liste d\u00e9j\u00e0 vue : on l'affiche tout de suite, puis on la met \u00e0 jour en arri\u00e8re-plan.
+  let shown=false;
+  const cl=(jg("zwap_ptl",{})||{})[p.id];
+  if(cl&&cl.list&&cl.list.length){
+    tlist=cl.list.slice(0,80);let all=true;
+    tlist.forEach(t=>{if(!tinfo[t.id]){const x=briefGet(t.id);if(x)tinfo[t.id]=toInfo(x);else{const y=briefGet(t.id,true);if(y){tinfo[t.id]=toInfo(y);tstale[t.id]=1}else all=false}}});
+    if(all){show(false);shown=true}
+  }
+  if(!shown)loading("Je cherche les tournois\u2026");
   try{
     const r=await api("/api/player-tournaments?id="+p.id);
     if(chosen!==p)return;
-    if(!r.tournois.length){say("Aucun tournoi trouvé pour ce joueur.");return}
+    if(!r.tournois.length){if(!shown)say("Aucun tournoi trouv\u00e9 pour ce joueur.");return}
+    {const m=jg("zwap_ptl",{})||{};m[p.id]={list:r.tournois.slice(0,80),ts:Date.now()};const ks=Object.keys(m);if(ks.length>30)ks.sort((a,b)=>m[a].ts-m[b].ts).slice(0,ks.length-20).forEach(k=>delete m[k]);js("zwap_ptl",m)}
     tlist=r.tournois.slice(0,80);
-    await loadInfos(tlist,p);
+    await loadInfos(tlist,p,shown);
     if(chosen!==p)return;
-    tlist.forEach(t=>{tstat[t.id]=statusOf(tinfo[t.id]||{})||"passe"});
-    setFilter(["cours","venir","passe"].find(f=>tlist.some(t=>tstat[t.id]===f))||"cours");
-    $("tres").replaceChildren();
-    $("tsel-box").hidden=false;
-  }catch(e){if(chosen===p)say(e.message)}
+    show(shown);
+  }catch(e){if(chosen===p&&!shown)say(e.message)}
 }
 $("tpl").oninput=()=>{
   chosen=null;updMe();resetT();clearTimeout(sugTimer);
@@ -602,7 +627,17 @@ function tree(rounds,myIds,lv){
   box.append(inner);return box;
 }
 
-const pcache={};
+const PL_KEY="zwap_pl",PL_TTL=12*3600e3,plp={};
+let plc=null;
+function getPlayer(id){
+  const now=Date.now();plc=plc||(jg(PL_KEY,{})||{});
+  const c=plc[id];if(c&&now-c.ts<PL_TTL)return Promise.resolve(c.r);
+  return plp[id]||(plp[id]=api("/api/player?id="+id).then(r=>{
+    delete plp[id];plc[id]={r:r,ts:Date.now()};
+    const ks=Object.keys(plc);if(ks.length>500){ks.sort((a,b)=>plc[a].ts-plc[b].ts).slice(0,ks.length-400).forEach(k=>delete plc[k])}
+    js(PL_KEY,plc);return r;
+  },e=>{delete plp[id];throw e}));
+}
 function plines(p,lv){
   const w=el("div","pls");
   (p&&p.joueurs.length?p.joueurs:[{nom:"\u2014"}]).forEach(j=>{
@@ -627,7 +662,7 @@ function openFiche(opp,x){
     top.append(rt);
     const sub=el("div","fps");sub.textContent=j.id?"Chargement\u2026":"";c.append(top,sub);box.append(c);
     if(!j.id)return;
-    (pcache[j.id]=pcache[j.id]||api("/api/player?id="+j.id))
+    getPlayer(j.id)
       .then(r=>{
         const L=[];
         if(r.club&&r.club.nom)L.push(r.club.nom);
@@ -635,13 +670,14 @@ function openFiche(opp,x){
         if(aff)L.push("Affilié depuis le "+aff);
         if(r.doubles){
           const sv=el("div","");sv.append("Saison "+(r.saison||"en cours")+" ");
-          const ic=(cls,lab,n)=>{const i=el("i","fa-regular "+cls);i.title=lab;i.setAttribute("aria-label",lab);const w=el("span","ic");w.append(i,String(n));return w};
+          const TH={up:"M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z",down:"M17 14V2M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"};
+          const ic=(cls,lab,n)=>{const NS="http://www.w3.org/2000/svg",i=document.createElementNS(NS,"svg");i.setAttribute("viewBox","0 0 24 24");i.setAttribute("role","img");i.setAttribute("aria-label",lab);const t=document.createElementNS(NS,"title");t.textContent=lab;const pa=document.createElementNS(NS,"path");pa.setAttribute("d",TH[cls.replace("fa-thumbs-","")]);i.append(t,pa);const w=el("span","ic");w.append(i,String(n));return w};
           sv.append(ic("fa-thumbs-up","Victoires",r.doubles[0]),ic("fa-thumbs-down","Défaites",r.doubles[1]));
           L.push(sv);
         }
         sub.replaceChildren(...L.map(x=>typeof x==="string"?el("div","",x):x));
       })
-      .catch(()=>{delete pcache[j.id];sub.textContent=""});
+      .catch(()=>{sub.textContent=""});
   });
   const g=el("div","kvs"),kv=(a,b)=>{const r=el("div","kv");r.append(el("span","",a),el("b","",b));g.append(r)};
   const ro=x.R(opp),mine=x.mine;
@@ -790,7 +826,7 @@ async function search(id){
     teams.forEach(e=>e.joueurs.forEach(j=>{if(typeof j.valeur!=="number"&&known[j.id]!=null)j.valeur=known[j.id]}));
     const ids=[...new Set(pairs.concat(teams).flatMap(p=>p.joueurs).filter(j=>j.id&&typeof j.valeur!=="number").map(j=>j.id))].slice(0,60);
     const vals={};
-    await Promise.all(ids.map(async i=>{try{vals[i]=(await api("/api/player?id="+i)).valeur_double}catch(e){}}));
+    await Promise.all(ids.map(async i=>{try{vals[i]=(await getPlayer(i)).valeur_double}catch(e){}}));
     if(!ok())return;
     const R=p=>{const v=p.joueurs.map(j=>typeof j.valeur==="number"?j.valeur:vals[j.id]);return v.length===2&&v.every(x=>typeof x==="number")?(v[0]+v[1])/2:null};
     last={t:t,R:R,id:id,vals:vals,mode:tstat[id]||(anyScore(t)?"cours":"venir")};drawT();
@@ -817,7 +853,7 @@ const getPI=id=>(jg(PI_KEY,{})||{})[id];
 const setPI=(id,x)=>{const m=jg(PI_KEY,{})||{};m[id]=x;js(PI_KEY,m)};
 async function loadPI(id){
   const c=getPI(id);if(c&&Date.now()-c.ts<6*3600e3)return c;
-  const x=await api("/api/player?id="+id);
+  const x=await getPlayer(id);
   const v={ts:Date.now(),v:x.valeur_double,club:x.club&&x.club.nom||"",saison:x.saison,aff:x.premiere_affiliation,actif:x.actif_depuis,nom:x.nom};
   setPI(id,v);return v;
 }
@@ -906,21 +942,29 @@ async function loadT(){
   out.replaceChildren(el("p","","Chargement\u2026"));
   try{allT=(await api("/api/tournaments")).tournois}
   catch(e){out.replaceChildren(el("p","",e.message));return}
+  // D\u00e9tails d\u00e9j\u00e0 connus (gard\u00e9s 6 h sur l'appareil) : on ne les redemande pas.
+  const applyX=(t,x)=>{t.nom=x.nom;t.debut=x.debut;t.fin=x.fin;const mm=String(x.club||"").match(/\((\d+)\)\s*$/);t.cid=x.club_id||(mm&&mm[1])||null;t.club=x.club?String(x.club).replace(/\s*\(\d+\)\s*$/,""):x.club;t.categories=x.categories};
+  allT.forEach(t=>{const x=briefGet(t.id);if(x&&x.nom)applyX(t,x)});
   drawQ();
   const todo=allT.filter(t=>!t.nom).map(t=>t.id);
   qload=todo.length;qdone=0;drawQ();
-  const put=r=>(r||[]).forEach(x=>{const t=allT.find(y=>y.id===x.id);if(t&&x.nom){t.nom=x.nom;t.debut=x.debut;t.fin=x.fin;const mm=String(x.club||"").match(/\((\d+)\)\s*$/);t.cid=x.club_id||(mm&&mm[1])||null;t.club=x.club?String(x.club).replace(/\s*\(\d+\)\s*$/,""):x.club;t.categories=x.categories}});
-  for(let i=0;i<todo.length;i+=4){
-    const grp=todo.slice(i,i+4);let r=null;
-    try{r=(await api("/api/tournaments-brief?v=3&ids="+grp.join(","))).tournois}catch(e){}
-    put(r);
-    for(const id of grp){
-      const t=allT.find(y=>y.id===id);
-      if(t&&!t.nom){try{put((await api("/api/tournaments-brief?v=3&ids="+id)).tournois)}catch(e){}}
+  const put=r=>{(r||[]).forEach(x=>{const t=allT.find(y=>y.id===x.id);if(t&&x.nom)applyX(t,x)});briefSave(r)};
+  const groups=[];for(let i=0;i<todo.length;i+=4)groups.push(todo.slice(i,i+4));
+  let nx=0;
+  const work=async()=>{
+    while(nx<groups.length){
+      const grp=groups[nx++];let r=null;
+      try{r=(await api("/api/tournaments-brief?v=3&ids="+grp.join(","))).tournois}catch(e){}
+      put(r);
+      for(const id of grp){
+        const t=allT.find(y=>y.id===id);
+        if(t&&!t.nom){try{put((await api("/api/tournaments-brief?v=3&ids="+id)).tournois)}catch(e){}}
+      }
+      qdone=Math.min(todo.length,qdone+grp.length);drawQ();
+      if(pos&&qdone%20===0)ensureClubs();
     }
-    qdone=Math.min(todo.length,i+4);drawQ();
-    if(pos&&qdone%20===0)ensureClubs();
-  }
+  };
+  await Promise.all([work(),work(),work()]);
   qload=0;drawQ();ensureClubs();
 }
 function drawQ(){
@@ -1005,15 +1049,20 @@ async function ensureClubs(){
     allT.forEach(t=>{if(t.cid&&!clubCp[t.cid])need.set(t.cid,t.club||"")});
     const noCid=allT.filter(t=>t.nom&&!t.cid).length;
     const ids=[...need.keys()];let ok=0,bad=0;const fail=[];
-    for(let i=0;i<ids.length;i+=2){
-      const grp=ids.slice(i,i+2);
-      geoMsg("Localisation des clubs\u2026 "+Math.min(i+2,ids.length)+"/"+ids.length);
-      try{
-        const q=grp.map(id=>id+"~"+String(need.get(id)).replace(/[,~&#?%]/g," ")).join(",");
-        const r=(await api("/api/clubs?ids="+encodeURIComponent(q))).clubs;
-        r.forEach(c=>{if(c.cp){clubCp[c.id]=c.cp;ok++}else{bad++;fail.push(c.id)}});jset("zwap_clubs2",clubCp);
-      }catch(e){bad+=grp.length;fail.push(...grp)}
-    }
+    const cg=[];for(let i=0;i<ids.length;i+=2)cg.push(ids.slice(i,i+2));
+    let cn=0,cd=0;
+    const cw=async()=>{
+      while(cn<cg.length){
+        const grp=cg[cn++];
+        try{
+          const q=grp.map(id=>id+"~"+String(need.get(id)).replace(/[,~&#?%]/g," ")).join(",");
+          const r=(await api("/api/clubs?ids="+encodeURIComponent(q))).clubs;
+          r.forEach(c=>{if(c.cp){clubCp[c.id]=c.cp;ok++}else{bad++;fail.push(c.id)}});jset("zwap_clubs2",clubCp);
+        }catch(e){bad+=grp.length;fail.push(...grp)}
+        cd+=grp.length;geoMsg("Localisation des clubs\u2026 "+Math.min(cd,ids.length)+"/"+ids.length);
+      }
+    };
+    await Promise.all([cw(),cw()]);
     const cps=[...new Set(Object.values(clubCp))].filter(c=>!cpLL[c]);
     let nogeo=0;const lost=[];
     for(const c of cps){if(!(await geoCp(c))){nogeo++;lost.push(c)}}
