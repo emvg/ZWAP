@@ -1274,7 +1274,7 @@ buildCfg();render();
     const pp=btn("rpp",playing?"pause":"play",playing?"Pause":"Lecture",toggle);if(empty)pp.disabled=true;
     const nf=el("div","rnf");
     nf.append(el("b",null,empty?"Radio":(last>=0&&(playing||A.src)?(list[last].t||"Morceau"):"Radio ZWAP")),
-              el("small",null,empty?"Bientôt":(last>=0?(lisnpx wrangler deploy.t[last].a||""):"Aléatoire")));
+              el("small",null,empty?"Bientôt":(last>=0?(list[last].a||""):"Aléatoire")));
     bar.append(pp,nf,btn("ric","next","Morceau suivant",()=>{if(list&&list.length)go()}),btn("ric","x","Replier",()=>setOpen(false)));
     if(empty)bar.children[2].disabled=true;
     box.append(bar);
