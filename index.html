@@ -1118,9 +1118,14 @@ buildCfg();render();
   let ev=null;
   const sync=()=>{box.hidden=standalone()||!(ev||ios)};
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;sync()});
-  window.addEventListener("appinstalled",()=>{ev=null;box.hidden=true});
+  const done=()=>{
+    ev=null;box.hidden=false;btn.hidden=true;help.hidden=false;help.replaceChildren();
+    help.append(el("b","","\u2713 App install\u00e9e"),el("p","","Ouvre-la maintenant depuis l\u2019ic\u00f4ne ZWAP sur ton \u00e9cran d\u2019accueil (ou dans la liste de tes applications)."));
+    help.style.textAlign="center";
+  };
+  window.addEventListener("appinstalled",done);
   btn.onclick=async()=>{
-    if(ev){ev.prompt();try{await ev.userChoice}catch(e){}ev=null;sync();return}
+    if(ev){const e0=ev;e0.prompt();let ch=null;try{ch=await e0.userChoice}catch(e){}if(ch&&ch.outcome==="accepted")done();else{ev=null;sync()}return}
     if(ios){
       help.hidden=!help.hidden;
       if(!help.hidden){
