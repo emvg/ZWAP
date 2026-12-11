@@ -189,6 +189,8 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 #insthelp ol{margin:6px 0 0;padding-left:20px}
 .itoast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100;padding:14px 26px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.28);animation:itin .22s ease-out}
 .itoast.out{opacity:0;transition:opacity .25s}
+.itoast{display:flex;align-items:center;gap:14px}
+.itoast button{border:0;border-radius:999px;padding:7px 16px;background:var(--ball);color:var(--ballink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 @keyframes itin{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.itoast{animation:none}}
 
@@ -1126,25 +1128,45 @@ buildCfg();render();
   const sync=()=>{box.hidden=shown||standalone()||!(ev||ios)};
   const idle=()=>{btn.hidden=false;help.hidden=true;help.replaceChildren();sync()};
   const close=()=>{const c=el("button","tg","Fermer");c.type="button";c.onclick=idle;return c};
-  let wait=null;
-  const toast=(msg,ms)=>{
+  let wait=null,poll=null,verifying=false;
+  const toast=(msg,ms,act)=>{
     const old=document.querySelector(".itoast");if(old)old.remove();
-    const t=el("div","itoast",msg);t.setAttribute("role","status");
+    const t=el("div","itoast");t.setAttribute("role","status");t.append(el("span","",msg));
     const off=()=>{t.classList.add("out");setTimeout(()=>t.remove(),250)};
-    t.onclick=off;setTimeout(off,ms||3500);document.body.append(t);
+    if(act){const b=el("button","",act.label);b.type="button";b.onclick=e=>{e.stopPropagation();act.run();off()};t.append(b)}
+    else t.onclick=off;
+    if(ms)setTimeout(off,ms);document.body.append(t);
   };
-  // "ZWAP install\u00e9" n'est affich\u00e9 que lorsque le t\u00e9l\u00e9phone confirme l'installation (\u00e9v\u00e9nement appinstalled).
-  const installed=()=>{if(shown)return;shown=true;clearTimeout(wait);ev=null;box.hidden=true;toast("ZWAP install\u00e9\u00a0!")};
+  // L'app est-elle vraiment pr\u00eate sur le t\u00e9l\u00e9phone ? true / false, ou null si le navigateur ne sait pas le dire.
+  const exists=async()=>{
+    if(!navigator.getInstalledRelatedApps)return null;
+    try{return (await navigator.getInstalledRelatedApps()).some(x=>x.platform==="webapp")}catch(e){return null}
+  };
+  const ready=()=>{
+    if(shown)return;shown=true;clearTimeout(wait);clearInterval(poll);ev=null;box.hidden=true;
+    toast("ZWAP install\u00e9\u00a0!",12000,{label:"Ouvrir",run:()=>{try{window.open(new URL("./",location.href).href,"_blank")}catch(e){}}});
+  };
+  // Apr\u00e8s l'accord : on v\u00e9rifie r\u00e9guli\u00e8rement que l'app existe avant d'annoncer qu'elle est install\u00e9e.
+  const verify=async()=>{
+    if(shown||poll||verifying)return;verifying=true;
+    box.hidden=true;toast("Installation\u2026",0);
+    const t0=Date.now();let first=await exists();
+    if(first===true){ready();return}
+    if(first===null){ // pas de v\u00e9rification possible : on se fie \u00e0 l'\u00e9v\u00e9nement appinstalled, ou \u00e0 un d\u00e9lai
+      wait=setTimeout(ready,40000);return}
+    poll=setInterval(async()=>{
+      if(await exists()){ready();return}
+      if(Date.now()-t0>90000){clearInterval(poll);poll=null;verifying=false;if(!shown){box.hidden=false;toast("Pas encore pr\u00eat : v\u00e9rifie ta liste d\u2019applications.",6000)}}
+    },1500);
+  };
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;sync()});
-  window.addEventListener("appinstalled",installed);
+  window.addEventListener("appinstalled",()=>{if(navigator.getInstalledRelatedApps)verify();else ready()});
   btn.onclick=async()=>{
     if(ev){
       const e0=ev;ev=null;let ch=null;
       try{const r=e0.prompt();ch=await e0.userChoice;if(!ch&&r&&r.then)ch=await r}catch(e){}
       if(ch&&ch.outcome==="accepted"){
-        box.hidden=true;
-        // On attend la confirmation du t\u00e9l\u00e9phone (appinstalled) ; sinon, on conclut au bout de 40 s.
-        wait=setTimeout(installed,40000);
+        verify();
       }else sync();
       return;
     }
