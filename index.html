@@ -183,9 +183,11 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 #inst{margin:28px 0 8px;text-align:center}
 #v2:has(#psearch[hidden]) #inst{display:none}
 #instbtn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1.5px solid var(--court);border-radius:999px;background:none;color:var(--court);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-#insthelp{margin-top:12px;text-align:left;font-size:14px;line-height:1.5;background:var(--chip,#eef3fa);border-radius:12px;padding:12px 14px}
+#insthelp{margin-top:12px;text-align:left;font-size:14px;line-height:1.5;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+#insthelp b{color:var(--ink)}
+#insthelp p{margin:8px 0 0;color:var(--mute)}
 #insthelp ol{margin:6px 0 0;padding-left:20px}
-#insthelp .ibar{height:8px;border-radius:99px;background:#d6e0f0;overflow:hidden;margin:12px 0 8px}
+#insthelp .ibar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 8px}
 #insthelp .ibar i{display:block;height:100%;width:40%;border-radius:99px;background:var(--court);animation:ibar 1.2s ease-in-out infinite}
 @keyframes ibar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){#insthelp .ibar i{animation:none;width:100%;opacity:.5}}
@@ -1119,9 +1121,11 @@ buildCfg();render();
 {
   const box=$("inst"),btn=$("instbtn"),help=$("insthelp");
   const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  // Mode test (sur PC) : ajoute ?install=android ou ?install=ios \u00e0 l\u2019adresse de la page.
+  const T=new URLSearchParams(location.search).get("install");
+  const ios=T==="ios"||(T!=="android"&&(/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)));
   let ev=null,busy=false,tmr=null;
-  const sync=()=>{if(busy)return;box.hidden=standalone()||!(ev||ios)};
+  const sync=()=>{if(busy)return;box.hidden=(T?false:standalone())||!(ev||ios)};
   const idle=()=>{busy=false;clearTimeout(tmr);btn.hidden=false;help.hidden=true;help.replaceChildren();sync()};
   const close=()=>{const c=el("button","tg","Fermer");c.type="button";c.onclick=idle;return c};
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;sync()});
@@ -1138,6 +1142,13 @@ buildCfg();render();
     tmr=setTimeout(()=>done("Installation termin\u00e9e ?"),40000);
   };
   window.addEventListener("appinstalled",()=>done());
+  if(T==="android"){
+    const f=new Event("beforeinstallprompt");
+    f.prompt=()=>Promise.resolve();
+    f.userChoice=new Promise(res=>setTimeout(()=>res({outcome:"accepted"}),1500));
+    f.userChoice.then(()=>setTimeout(()=>window.dispatchEvent(new Event("appinstalled")),6000));
+    ev=f;
+  }
   btn.onclick=async()=>{
     if(ev){
       const e0=ev;ev=null;let ch=null;
