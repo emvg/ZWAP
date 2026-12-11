@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>ZWAP</title>
 <meta name="claude:search" content="ZWAP est un calculateur de points de classement de padel. On choisit le niveau (P50, P100, P200…) des quatre joueurs et l’app donne la probabilité de gagner et les points gagnés ou perdus. Un bandeau NCS en bas de l’écran est prévu. Style mobile, terrain de padel bleu et balle jaune.">
+<script>try{var _t=localStorage.getItem("zwap_theme");if(_t==="light"||_t==="dark")document.documentElement.dataset.theme=_t}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1F4E9C">
@@ -185,6 +186,38 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .itoast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100;padding:14px 26px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.28);animation:itin .22s ease-out}
 .itoast.out{opacity:0;transition:opacity .25s}
 .itoast{pointer-events:none}
+#set{z-index:55}
+#setbox h3{margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid var(--line);font-size:20px}
+#setbox .sub{margin:12px 0 6px}
+#setbox .setr{margin:0 0 16px;min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#setbox .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#setbox .seg button{border:0;background:var(--bg);color:var(--mute);font:inherit;font-size:13px;font-weight:700;padding:5px 14px;cursor:pointer}
+#setbox .seg button+button{border-left:1px solid var(--line)}
+#setbox .seg button[aria-pressed=true]{background:var(--court);color:#fff}
+:root[data-theme="dark"] #setbox .seg button[aria-pressed=true]{color:#0A1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #setbox .seg button[aria-pressed=true]{color:#0A1426}}
+#setbox .sw{flex:none;position:relative;width:44px;height:26px;border:0;border-radius:13px;background:var(--line);cursor:pointer;padding:0;transition:background .2s}
+#setbox .sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+#setbox .sw[aria-checked=true]{background:var(--court)}
+#setbox .sw[aria-checked=true] i{transform:translateX(18px)}
+#setbox .chips{gap:4px}
+#setbox .setr.rs{margin-top:2px}
+#setbox .setr.rs .bi{flex:1;min-width:0;margin:0}
+#setbox .setr.rs .btn{margin:0;flex:none}
+#setbox .msg{min-height:0}
+#setbox .chips button{flex:none;padding:5px 12px;font-size:13px}
+#setbox input[type=range]{flex:1;min-width:0;max-width:60%}
+#setbox .setr>label,#setbox .setr>span.l{font-size:14px;color:var(--mute);font-weight:600}
+#setbox input[type=range]{width:100%;accent-color:var(--court)}
+#setbox .btn{display:inline-block;margin:2px 6px 4px 0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#setbox .bi{width:100%;font:inherit;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 8px}
+#setbox .msg{min-height:1.2em;font-size:13px;color:var(--mute);margin:2px 0 0}
+#setbox ol,#setbox ul{margin:6px 0 0;padding-left:20px;line-height:1.5;font-size:15px}
+#setbox li{margin-bottom:6px}
+#setbox .fine{font-size:12.5px;color:var(--mute);margin:14px 0 0}
+.rd .rtip{position:absolute;right:16px;bottom:calc(100% + 6px);pointer-events:none;padding:10px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.28);animation:itin2 .25s ease-out;transition:opacity .4s}
+.rd .rtip.out{opacity:0}
+@keyframes itin2{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .rd{position:fixed;z-index:40;left:50%;transform:translateX(-50%);width:min(100%,480px);padding:0 16px;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;justify-content:flex-end;align-items:center;gap:8px;pointer-events:none}
 .rd>*{pointer-events:auto}
 .rd .rb{width:48px;height:48px;border-radius:50%;border:0;background:none;color:var(--ink);padding:0;display:grid;place-items:center;cursor:pointer;opacity:.5;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:opacity .2s,transform .25s ease-out}
@@ -244,7 +277,7 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 </head>
 <body>
 <main>
-<header><h1 aria-label="ZWAP"><span class="ball" aria-hidden="true"></span>WAP</h1></header>
+<header><h1 aria-label="ZWAP"><span class="ball" aria-hidden="true"></span>WAP</h1><button id="gear" class="ib" type="button" aria-label="Réglages et aide" title="Réglages et aide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></header>
 <nav class="tabs" role="tablist">
 <button role="tab" id="t2" aria-selected="true">Joueur</button>
 <button role="tab" id="t3" aria-selected="false">Tournois</button>
@@ -302,6 +335,7 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 </main>
 
 <div id="sheet" class="sheet" hidden><div class="sbg" id="sbg"></div><div class="sbox" id="sheetbox" role="dialog" aria-modal="true" aria-label="Fiche adverse"></div></div>
+<div id="set" class="sheet" hidden><div class="sbg" id="setbg"></div><div class="sbox" id="setbox" role="dialog" aria-modal="true" aria-label="Réglages et aide"></div></div>
 <div id="radio" class="rd"></div>
 
 <script>
@@ -1215,16 +1249,18 @@ buildCfg();render();
   sync();
 }
 
+let radioApi=null;
 // ---- Radio : un seul bouton NCS. 1 tape = lecture/pause, 2 tapes rapides = morceau suivant (al\u00e9atoire) ----
 {
   const box=$("radio");
   let list=null,bag=[],last=-1,nxt=-1,playing=false,fails=0,lt=null;
-  let A=new Audio(),B=new Audio();A.preload=B.preload="auto";
+  let VOL=1;try{const v=parseFloat(localStorage.getItem("zwap_vol"));if(v>=0&&v<=1)VOL=v}catch(e){}
+  let A=new Audio(),B=new Audio();A.preload=B.preload="auto";A.volume=B.volume=VOL;
   // Le cercle du logo bat avec les basses (Web Audio). Désactivé sur iPhone/iPad : là-bas ça risque de couper la musique écran verrouillé.
   const iosDev=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const AC=window.AudioContext||window.webkitAudioContext;
-  // Animation du cercle désactivée pour l'instant. Pour la réactiver : mettre ANIM à true (tout le reste du code est conservé).
-  const ANIM=false;
+  // Animation du cercle : désactivée par défaut, activable dans Réglages (prend effet au prochain démarrage).
+  let ANIM=false;try{ANIM=localStorage.getItem("zwap_anim")==="1"}catch(e){}
   const viz=ANIM&&!!AC&&!iosDev&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(viz){A.crossOrigin=B.crossOrigin="anonymous"}
   let ctx=null,an=null,buf=null,raf=0,pkv=.3;
@@ -1334,20 +1370,29 @@ buildCfg();render();
     a.addEventListener("ended",()=>{if(a===A)go()});
     a.addEventListener("error",()=>{if(a===A&&++fails<4)go();else if(a===A){playing=false;paint()}});
   };
+  // Bulle d'aide, une seule fois, la première fois qu'on lance la radio.
+  const tip=()=>{
+    let seen=false;try{seen=localStorage.getItem("zwap_radiotip")==="1";localStorage.setItem("zwap_radiotip","1")}catch(e){}
+    if(seen)return;
+    const t=el("div","rtip");t.setAttribute("role","status");
+    t.append(el("div","","Appuie : lecture / pause"),el("div","","Maintiens : morceau suivant"));
+    box.append(t);
+    setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),450)},7000);
+  };
   let q=Promise.resolve();
   const go=()=>(q=q.then(goNow,goNow));
   // Petit fondu \u00e0 l'arr\u00eat (0,25 s). Sur iPhone le volume ne se r\u00e8gle pas : la pause est alors imm\u00e9diate.
   let fid=0;
-  const unfade=()=>{fid++;A.volume=1;B.volume=1};
+  const unfade=()=>{fid++;A.volume=VOL;B.volume=VOL};
   const fadeOut=a=>{
     const id=++fid;
-    if(document.hidden){a.pause();a.volume=1;return}
+    if(document.hidden){a.pause();a.volume=VOL;return}
     const t0=Date.now(),v0=a.volume;
     const iv=setInterval(()=>{
       if(id!==fid){clearInterval(iv);return}
       const k=Math.min(1,(Date.now()-t0)/250);
       a.volume=Math.max(0,v0*(1-k));
-      if(k>=1){clearInterval(iv);a.pause();a.volume=1}
+      if(k>=1){clearInterval(iv);a.pause();a.volume=VOL}
     },20);
   };
   const goNow=async()=>{
@@ -1357,7 +1402,7 @@ buildCfg();render();
     else{[A,B]=[B,A];B.pause();last=nxt}
     wire(A);
     try{await A.play();fails=0}catch(e){playing=false;paint();return}
-    playing=true;paint();meta();prep();
+    playing=true;paint();meta();prep();tip();
     say((list[last].a?list[last].a+" \u2013 ":"")+(list[last].t||""));
   };
   const toggle=async()=>{
@@ -1378,6 +1423,18 @@ buildCfg();render();
     if(longed){longed=false;return}
     toggle();
   };
+  radioApi={
+    canVol:!iosDev,
+    vol:()=>VOL,
+    setVol:v=>{VOL=v;try{localStorage.setItem("zwap_vol",String(v))}catch(e){}A.volume=v;B.volume=v},
+    shown:()=>!box.hidden,
+    show:b=>{
+      box.hidden=!b;try{localStorage.setItem("zwap_radio_on",b?"1":"0")}catch(e){}
+      if(!b&&playing){playing=false;paint();A.pause();unfade()}
+    },
+    anim:()=>ANIM
+  };
+  try{if(localStorage.getItem("zwap_radio_on")==="0")box.hidden=true}catch(e){}
   if("mediaSession" in navigator){
     try{
       navigator.mediaSession.setActionHandler("play",()=>{if(!playing)toggle()});
@@ -1385,6 +1442,90 @@ buildCfg();render();
       navigator.mediaSession.setActionHandler("nexttrack",()=>go());
     }catch(e){}
   }
+}
+// ---- Réglages et aide (la roue en haut à droite) ----
+{
+  const sheet=$("set"),box=$("setbox"),KEYS_CACHE=["zwap_pl","zwap_tb2","zwap_ptl","zwap_pinfo","zwap_cp2","zwap_clubs2"];
+  const getT=()=>{try{const t=localStorage.getItem("zwap_theme");return t==="light"||t==="dark"?t:"auto"}catch(e){return"auto"}};
+  const applyT=t=>{const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else delete r.dataset.theme;try{localStorage.setItem("zwap_theme",t)}catch(e){}};
+  // rangée de pastilles à choix unique
+  const chips=(opts,cur,on)=>{
+    const w=el("div","chips");
+    opts.forEach(([v,l])=>{const b=el("button","",l);b.type="button";b.setAttribute("aria-pressed",String(v===cur));
+      b.onclick=()=>{w.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");on(v)};w.append(b)});
+    return w;
+  };
+  const row=(label,node)=>{const r=el("div","setr");if(label)r.append(el("span","l",label));r.append(node);return r};
+  const btn=(txt,f)=>{const b=el("button","btn",txt);b.type="button";b.onclick=f;return b};
+  const li=t=>el("li","",t);
+  function build(){
+    box.replaceChildren();
+    const x=el("button","sx","×");x.type="button";x.setAttribute("aria-label","Fermer");x.onclick=closeSet;
+    box.append(x,el("h3","","Réglages"));
+
+    const eff=()=>{const t=getT();return t==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t};
+    const seg=(opts,cur,on)=>{const w=el("div","seg");opts.forEach(([v,l])=>{const b=el("button","",l);b.type="button";b.setAttribute("aria-pressed",String(v===cur));b.onclick=()=>{w.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");on(v)};w.append(b)});return w};
+    const sw=(on0,label,on)=>{const b=el("button","sw");b.type="button";b.setAttribute("role","switch");b.setAttribute("aria-label",label);b.setAttribute("aria-checked",String(on0));b.append(el("i",""));b.onclick=()=>{const v=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",String(v));on(v)};return b};
+    box.append(row("Apparence",seg([["light","Clair"],["dark","Sombre"]],eff(),applyT)));
+    box.append(row("Radio NCS",sw(!!(radioApi&&radioApi.shown()),"Afficher la radio NCS",v=>radioApi&&radioApi.show(v))));
+    if(radioApi&&radioApi.canVol){
+      const r=document.createElement("input");r.type="range";r.min=0;r.max=100;r.value=Math.round(radioApi.vol()*100);r.setAttribute("aria-label","Volume de la radio");
+      r.oninput=()=>radioApi.setVol(r.value/100);box.append(row("Volume",r));
+    }
+    let an=false;try{an=localStorage.getItem("zwap_anim")==="1"}catch(e){}
+    const am=el("p","msg","");
+    box.append(row("Cercle animé (expérimental)",sw(an,"Cercle animé",v=>{try{localStorage.setItem("zwap_anim",v?"1":"0")}catch(e){}am.textContent="Pris en compte au prochain démarrage de l’app."})));
+    box.append(am);
+
+    box.append(el("div","sub","Mes données"));
+    const bi=document.createElement("input");bi.className="bi";bi.placeholder="Coller un code pour restaurer";bi.setAttribute("aria-label","Code de sauvegarde");
+    const msg=el("p","msg","");
+    const say=m=>{msg.textContent=m};
+    const code=()=>{try{return btoa(unescape(encodeURIComponent(JSON.stringify({v:1,favs:getFavs()}))))}catch(e){return""}};
+    const copy=btn("Copier mon code de sauvegarde",async()=>{
+      const c=code();
+      try{await navigator.clipboard.writeText(c);say("Code copié. Garde-le (message à toi-même, notes…).")}
+      catch(e){bi.value=c;bi.select();say("Copie ce code manuellement.")}
+    });
+    const rest=btn("Restaurer",()=>{
+      try{
+        const j=JSON.parse(decodeURIComponent(escape(atob(bi.value.trim()))));
+        const add=(j.favs||[]).filter(f=>f&&f.id&&f.nom);
+        const cur=getFavs();add.forEach(f=>{if(!cur.some(c=>String(c.id)===String(f.id)))cur.push({id:f.id,nom:f.nom})});
+        setFavs(cur);drawFavs();say(add.length+" profil(s) restauré(s).");bi.value="";
+      }catch(e){say("Ce code n’est pas valide.")}
+    });
+    const clr=btn("Vider le cache",()=>{
+      KEYS_CACHE.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+      plc=null;tbc=null;allT=null;say("Cache vidé. Tes profils enregistrés sont conservés.");
+    });
+    const d1=el("div","setr");d1.append(copy,clr);
+    const d2=el("div","setr rs");d2.append(bi,rest);
+    box.append(d1,d2,msg);
+
+    box.append(el("div","sub","Aide"));
+    const ol=el("ol","");
+    ol.append(
+      li("Joueur : tape un nom ou un numéro d’affiliation. Touche l’étoile pour enregistrer le profil : il restera sur l’accueil."),
+      li("Choisis un tournoi pour voir ta poule, le tableau, tes adversaires et tes chances de gagner. Touche un adversaire pour voir sa fiche."),
+      li("Tournois : filtre par niveau, période, ou autour d’un code postal (dans « Recherche avancée »)."),
+      li("Calcul : simule les points gagnés ou perdus selon le niveau des deux paires."),
+      li("Le logo ZWAP en haut à gauche te ramène toujours à l’accueil."),
+      li("Radio NCS (le bouton en bas à droite) : un tape = lecture ou pause ; maintiens le doigt = morceau suivant (au hasard).")
+    );
+    box.append(ol);
+    box.append(el("p","fine","ZWAP est une application non officielle : les données viennent du site fédéral de padel."));
+  }
+  function openSet(){
+    build();sheet.hidden=false;
+    try{history.pushState({zs:1},"")}catch(e){}
+  }
+  function hideSet(){sheet.hidden=true}
+  function closeSet(){if(history.state&&history.state.zs)history.back();else hideSet()}
+  $("gear").onclick=openSet;
+  $("setbg").onclick=closeSet;
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden)closeSet()});
+  window.addEventListener("popstate",()=>{if(!sheet.hidden)hideSet()});
 }
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}})}
 
