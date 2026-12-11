@@ -1,3 +1,7 @@
 name = "zwap-api"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "RADIO"
+id = "a8214bf238fd44e28610358bbf2dc8b9"

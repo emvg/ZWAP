@@ -1,4 +1,4 @@
-const CACHE = "zwap-v3";
+const CACHE = "zwap-v4";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -19,6 +19,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  if (new URL(req.url).pathname.includes("/radio/") || req.headers.has("range")) return; // la musique passe directement
   const fromCache = () => caches.match(req).then(r => r || caches.match("index.html"));
   const net = fetch(req).then(res => {
     const copy = res.clone();

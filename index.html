@@ -70,11 +70,6 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .math math{font-size:1.2em;margin:10px 0;overflow-x:auto}
 .soon{text-align:center;padding:48px 16px;background:var(--card);border:1px dashed var(--line);border-radius:18px;color:var(--mute)}
 .soon h2{color:var(--ink);margin:0 0 6px}
-.ncs{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:12px}
-:root[data-theme="dark"] .ncs{background:var(--card);color:var(--ink)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ncs{background:var(--card);color:var(--ink);border-top:1px solid var(--line)}}
-.ncs .play{width:44px;height:44px;border-radius:50%;border:0;background:var(--ball);color:var(--ballink);font-size:18px;opacity:.55}
-.ncs div{flex:1;min-width:0}.ncs b{display:block}.ncs small{opacity:.7}
 .frm{display:grid;gap:6px}
 .frm input,.frm select{font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .sug{position:relative}
@@ -190,6 +185,23 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .itoast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100;padding:14px 26px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.28);animation:itin .22s ease-out}
 .itoast.out{opacity:0;transition:opacity .25s}
 .itoast{pointer-events:none}
+.rd{position:fixed;z-index:60;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.rd button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.rd .rb{width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.18);display:grid;place-items:center;opacity:.85}
+.rd .rb svg{width:20px;height:20px}
+.rd .req{display:flex;gap:3px;align-items:flex-end;height:16px}
+.rd .req i{width:3px;height:4px;background:currentColor;border-radius:2px;animation:eqb .9s ease-in-out infinite}
+.rd .req i:nth-child(2){animation-delay:.3s}.rd .req i:nth-child(3){animation-delay:.6s}
+@keyframes eqb{0%,100%{height:4px}50%{height:16px}}
+.rd .rbar{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 8px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 6px 24px rgba(0,0,0,.28);max-width:calc(100vw - 28px)}
+.rd .rbar .rpp{width:40px;height:40px;border-radius:50%;background:var(--ball);color:var(--ballink);display:grid;place-items:center;flex:none}
+.rd .rbar .ric{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;opacity:.85}
+.rd .rbar svg{width:18px;height:18px}
+.rd .rbar .rnf{min-width:0;max-width:150px;padding:0 6px;text-align:left}
+.rd .rbar .rnf b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd .rbar .rnf small{display:block;font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){.rd .req i{animation:none;height:10px}}
+
 .itoast .tx{pointer-events:auto;margin:-6px -14px -6px 12px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:22px;line-height:1;font-weight:700;opacity:.75;cursor:pointer;vertical-align:middle}
 .itoast .dots{display:inline-block;width:1.2em;text-align:left}
 .itoast .dots::after{content:".";animation:idots 1.2s steps(1) infinite}
@@ -296,7 +308,7 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 </main>
 
 <div id="sheet" class="sheet" hidden><div class="sbg" id="sbg"></div><div class="sbox" id="sheetbox" role="dialog" aria-modal="true" aria-label="Fiche adverse"></div></div>
-<div class="ncs"><button class="play" disabled aria-label="Lecture indisponible">▶</button><div><b>NCS</b><small>Bientôt : un morceau pour la route</small></div></div>
+<div id="radio" class="rd"></div>
 
 <script>
 // ---- Paramètres modulables (la formule est isolée dans compute) ----
@@ -1194,6 +1206,87 @@ buildCfg();render();
     }
   };
   sync();
+}
+
+// ---- Radio : petit lecteur discret, morceaux aléatoires dans le bucket R2 de la radio ----
+{
+  const box=$("radio"),KEY="zwap_radio";
+  const SV={
+    note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+    pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+    next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5v14l9-7zM17 5h2v14h-2z"/></svg>',
+    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+  const icon=(b,k)=>{b.innerHTML=SV[k]};
+  let list=null,bag=[],last=-1,nxt=-1,opened=false,playing=false,fails=0;
+  try{opened=localStorage.getItem(KEY)==="1"}catch(e){}
+  let A=new Audio(),B=new Audio();A.preload=B.preload="auto";
+  const url=i=>API_URL+"/radio/"+encodeURIComponent(list[i].f);
+  const take=()=>{
+    if(!bag.length){
+      bag=list.map((_,i)=>i);
+      for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
+      if(bag.length>1&&bag[0]===last)bag.push(bag.shift());
+    }
+    return bag.shift();
+  };
+  const load=async()=>{
+    if(list)return list;
+    try{const r=await fetch(API_URL+"/radio/tracks.json");const j=await r.json();list=Array.isArray(j)?j.filter(x=>x&&x.f):[]}catch(e){list=[]}
+    return list;
+  };
+  const meta=()=>{
+    if(last<0||!("mediaSession" in navigator))return;
+    try{navigator.mediaSession.metadata=new MediaMetadata({title:list[last].t||"",artist:list[last].a||"ZWAP Radio"})}catch(e){}
+  };
+  const prep=()=>{if(list&&list.length>1){nxt=take();B.src=url(nxt);B.load()}else nxt=-1};
+  const go=async()=>{
+    if(!(await load()).length)return render();
+    if(nxt<0||!list.length||B.src===""){last=take();A.src=url(last)}
+    else{[A,B]=[B,A];B.pause();last=nxt}
+    wire(A);
+    try{await A.play();fails=0}catch(e){playing=false;render();return}
+    playing=true;meta();prep();render();
+  };
+  const wired=new WeakSet();
+  const wire=a=>{
+    if(wired.has(a))return;wired.add(a);
+    a.addEventListener("ended",()=>{if(a===A)go()});
+    a.addEventListener("error",()=>{if(a===A&&++fails<4)go();else if(a===A){playing=false;render()}});
+  };
+  const toggle=async()=>{
+    if(playing){A.pause();playing=false;render();return}
+    if(A.src&&A.currentTime>0&&!A.ended){try{await A.play();playing=true;render()}catch(e){}return}
+    go();
+  };
+  const setOpen=o=>{opened=o;try{localStorage.setItem(KEY,o?"1":"0")}catch(e){}render();if(o)load().then(render)};
+  const btn=(c,k,label,f)=>{const b=el("button",c);b.type="button";b.setAttribute("aria-label",label);icon(b,k);b.onclick=f;return b};
+  function render(){
+    box.replaceChildren();
+    if(!opened){
+      const b=el("button","rb");b.type="button";b.setAttribute("aria-label","Ouvrir la radio");
+      if(playing){const q=el("span","req");q.append(el("i"),el("i"),el("i"));b.append(q)}else icon(b,"note");
+      b.onclick=()=>setOpen(true);box.append(b);return;
+    }
+    const bar=el("div","rbar");
+    const empty=list&&!list.length;
+    const pp=btn("rpp",playing?"pause":"play",playing?"Pause":"Lecture",toggle);if(empty)pp.disabled=true;
+    const nf=el("div","rnf");
+    nf.append(el("b",null,empty?"Radio":(last>=0&&(playing||A.src)?(list[last].t||"Morceau"):"Radio ZWAP")),
+              el("small",null,empty?"Bientôt":(last>=0?(lisnpx wrangler deploy.t[last].a||""):"Aléatoire")));
+    bar.append(pp,nf,btn("ric","next","Morceau suivant",()=>{if(list&&list.length)go()}),btn("ric","x","Replier",()=>setOpen(false)));
+    if(empty)bar.children[2].disabled=true;
+    box.append(bar);
+  }
+  if("mediaSession" in navigator){
+    try{
+      navigator.mediaSession.setActionHandler("play",()=>{if(!playing)toggle()});
+      navigator.mediaSession.setActionHandler("pause",()=>{if(playing)toggle()});
+      navigator.mediaSession.setActionHandler("nexttrack",()=>go());
+    }catch(e){}
+  }
+  render();if(opened)load().then(render);
 }
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}})}
 
