@@ -1126,21 +1126,25 @@ buildCfg();render();
   const sync=()=>{box.hidden=shown||standalone()||!(ev||ios)};
   const idle=()=>{btn.hidden=false;help.hidden=true;help.replaceChildren();sync()};
   const close=()=>{const c=el("button","tg","Fermer");c.type="button";c.onclick=idle;return c};
-  const popup=()=>{
-    if(shown)return;shown=true;ev=null;box.hidden=true;
-    const t=el("div","itoast","ZWAP install\u00e9\u00a0!");
-    t.setAttribute("role","status");
+  let wait=null;
+  const toast=(msg,ms)=>{
+    const old=document.querySelector(".itoast");if(old)old.remove();
+    const t=el("div","itoast",msg);t.setAttribute("role","status");
     const off=()=>{t.classList.add("out");setTimeout(()=>t.remove(),250)};
-    t.onclick=off;setTimeout(off,3500);
-    document.body.append(t);
+    t.onclick=off;setTimeout(off,ms||3500);document.body.append(t);
   };
+  // "ZWAP installé" n'est affiché que lorsque le tel confirme l'installation (\u00e9v\u00e9nement appinstalled).
+  const installed=()=>{if(shown)return;shown=true;clearTimeout(wait);ev=null;box.hidden=true;toast("ZWAP install\u00e9\u00a0!")};
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;sync()});
-  window.addEventListener("appinstalled",popup);
+  window.addEventListener("appinstalled",installed);
   btn.onclick=async()=>{
     if(ev){
       const e0=ev;ev=null;let ch=null;
       try{const r=e0.prompt();ch=await e0.userChoice;if(!ch&&r&&r.then)ch=await r}catch(e){}
-      if(ch&&ch.outcome==="accepted")popup();else sync();
+      if(ch&&ch.outcome==="accepted"){
+        box.hidden=true;
+        wait=setTimeout(()=>{if(!shown){box.hidden=false;toast("Installation non termin\u00e9e. Menu \u22ee \u203a Installer l\u2019application.",7000)}},12000);
+      }else sync();
       return;
     }
     if(ios){
