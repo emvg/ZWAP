@@ -1,6 +1,6 @@
 {
-  "name": "WAP",
-  "short_name": "WAP",
+  "name": "ZWAP",
+  "short_name": "ZWAP",
   "description": "Calculateur de points de padel et lecteur NCS",
   "lang": "fr",
   "start_url": "./",
