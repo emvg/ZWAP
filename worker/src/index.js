@@ -1,7 +1,7 @@
 import { parse } from "node-html-parser";
 
 const BASE = "https://player-padel.tppwb.be";
-const CACHE_VERSION = "14"; // à incrémenter quand le format des réponses change
+const CACHE_VERSION = "17"; // à incrémenter quand le format des réponses change
 const HDR = {
   "User-Agent": "Mozilla/5.0",
   "X-Requested-With": "XMLHttpRequest",
@@ -497,7 +497,7 @@ export function parsePlayer(html, id) {
   const valeur = pick(/Valeur double\s+(\d+)/);
   const doubles = text.match(/Doubles\s+(\d+)\s+(\d+)/);
 
-  const clubMatch = html.match(/<a[^>]*href="[^"]*\/Clubs\/Detail\/(\d+)"[^>]*>([\s\S]*?)<\/a>/i);
+  const clubMatch = html.match(/<a[^>]*href="[^"]*\/Clubs\/Detail\/(\d+)[^"]*"[^>]*>([\s\S]*?)<\/a>/i);
   const saison = pick(/Saison\s+(\d{4})/);
 
   return {
@@ -509,8 +509,73 @@ export function parsePlayer(html, id) {
     premiere_affiliation: pick(/Premi[èe]re affiliation\s+(\d{2}\/\d{2}\/\d{4})/) || null,
     actif_depuis: pick(/Actif depuis le\s+(\d{2}\/\d{2}\/\d{4})/) || null,
     club: clubMatch
-      ? { id: Number(clubMatch[1]), nom: clubMatch[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() }
+      ? { id: Number(clubMatch[1]), nom: clubMatch[2].replace(/<[^>]+>/g, " ").replace(/\s*\(\d+\)\s*$/, "").replace(/\s+/g, " ").trim() }
       : null,
+  };
+}
+
+// ---------------------------------------------------------
+// Points du joueur : onglet "Ranking" (/Players/Ranking?numFed=...)
+// Texte type : "MD : 3325 pts #36 Tournois : 2745 pts <Club> 06/12/2026 MD 700 Finaliste 630 pts ...
+//              Interclubs : 580 pts <A> vs <B> 11/04/2026 Open 500 1 2 125 pts ..."
+// ---------------------------------------------------------
+const decodeEnt = (t) =>
+  t
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&amp;/g, "&")
+    .replace(/&nbsp;/g, " ");
+
+export function parseRanking(html) {
+  const text = decodeEnt(
+    html
+      .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+  );
+  const num = (v) => Number(String(v).replace(/[\s.]/g, ""));
+  const md = text.match(/\bMD\s*:\s*(\d[\d\s.]*?)\s*pts(?:\s*#\s*(\d+))?/);
+  const iT = text.search(/Tournois\s*:\s*\d/);
+  const iI = text.search(/Interclubs?\s*:\s*\d/);
+  if (!md && iT < 0 && iI < 0) return null;
+  const tot = (re, from) => {
+    const m = text.slice(Math.max(from, 0)).match(re);
+    return m ? num(m[1]) : null;
+  };
+  const tournois = iT >= 0 ? tot(/Tournois\s*:\s*(\d[\d\s.]*?)\s*pts/, iT) : null;
+  const interclubs = iI >= 0 ? tot(/Interclubs?\s*:\s*(\d[\d\s.]*?)\s*pts/, iI) : null;
+
+  // Résultats : on découpe chaque section en entrées qui se terminent par "<n> pts".
+  const events = [];
+  const grab = (section, type) => {
+    const re = /\s*(.+?)\s+(\d{2})\/(\d{2})\/(\d{4})\s+(.+?)\s+(\d+)\s*pts/g;
+    for (const m of section.matchAll(re)) {
+      const mid = m[5].trim().split(/\s+/);
+      events.push({
+        t: type,
+        nom: m[1].trim(),
+        date: `${m[4]}-${m[3]}-${m[2]}`,
+        cat: mid.slice(0, 2).join(" "),
+        res: mid.slice(2).join(" "),
+        pts: Number(m[6]),
+      });
+    }
+  };
+  if (iT >= 0) {
+    const after = text.indexOf("pts", iT) + 3;
+    const end = iI > iT ? iI : text.length;
+    grab(text.slice(after, end), "T");
+  }
+  if (iI >= 0) {
+    const after = text.indexOf("pts", iI) + 3;
+    const end = iT > iI ? iT : text.length;
+    grab(text.slice(after, end), "I");
+  }
+  events.sort((a, b) => a.date.localeCompare(b.date));
+  return {
+    md: md ? { pts: num(md[1]), rang: md[2] ? Number(md[2]) : null } : null,
+    tournois,
+    interclubs,
+    events,
   };
 }
 
@@ -893,7 +958,28 @@ export default {
       } else if (url.pathname === "/api/player") {
         const id = url.searchParams.get("id") || "";
         if (!/^\d{3,9}$/.test(id)) throw new ApiError(400, "Numéro d'affiliation invalide.");
-        data = parsePlayer(await http(`/Players/Detail/${id}`), Number(id));
+        const html = await http(`/Players/Detail/${id}`);
+        data = parsePlayer(html, Number(id));
+        try {
+          data.points = parseRanking(await http("/Players/Ranking", { params: { numFed: id } }));
+        } catch {
+          data.points = null;
+        }
+        if (url.searchParams.get("debug") === "1") {
+          // Aide au diagnostic : extraits du texte de la page autour des mots clés (points, club).
+          const txt = html
+            .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/&nbsp;/g, " ")
+            .replace(/\s+/g, " ");
+          const grab = (re) => [...txt.matchAll(re)].slice(0, 12).map((m) => m[0]);
+          data.debug = {
+            pts: grab(/.{0,60}\bpts\b.{0,60}/gi),
+            motsCles: grab(/.{0,40}(Interclub|Tournoi|Classement|Rang|Club).{0,60}/gi),
+            liensClub: [...html.matchAll(/<a[^>]*href="[^"]*Club[^"]*"[^>]*>[\s\S]{0,80}/gi)].slice(0, 5).map((m) => m[0]),
+            debutTexte: txt.slice(0, 1500),
+          };
+        }
       } else if (url.pathname === "/api/search") {
         const q = (url.searchParams.get("q") || "").trim();
         if (q.length < 2) throw new ApiError(400, "Tape au moins 2 lettres.");
