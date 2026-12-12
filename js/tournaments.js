@@ -1,5 +1,5 @@
 // Onglet Tournois : liste filtrable (période, niveau, nom, code postal) et distances aux clubs.
-import { API_URL, api } from "./api.js";
+import { API_URL, BRIEF_BATCH, api } from "./api.js";
 import { app } from "./app-state.js";
 import { briefGet, briefSave, tournamentUrl } from "./tournament/info.js";
 import { $, el } from "./util/dom.js";
@@ -64,7 +64,7 @@ export async function loadTournamentsTab() {
     briefSave(r);
   };
   const groups = [];
-  for (let i = 0; i < todo.length; i += 4) groups.push(todo.slice(i, i + 4));
+  for (let i = 0; i < todo.length; i += BRIEF_BATCH) groups.push(todo.slice(i, i + BRIEF_BATCH));
   let nx = 0;
   const work = async () => {
     while (nx < groups.length) {

@@ -69,6 +69,15 @@ async function mockNetwork(ctx, variant) {
           return json(r, { joueurs: F.searchResults });
         case "/api/player":
           return F.players[id] ? json(r, F.players[id]) : json(r, { error: "Joueur introuvable" }, 404);
+        case "/api/players":
+          return json(r, {
+            joueurs: Object.fromEntries(
+              u.searchParams
+                .get("ids")
+                .split(",")
+                .map((i) => [i, F.players[i] || null])
+            ),
+          });
         case "/api/player-tournaments":
           return json(r, { tournois: F.listIds.slice(0, 6).map((i) => ({ id: i })) });
         case "/api/player-matches":

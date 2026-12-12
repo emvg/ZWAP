@@ -2,7 +2,7 @@
 import { API_URL, api } from "../api.js";
 import { app } from "../app-state.js";
 import { cfg, compute, formatPts } from "../calc.js";
-import { getPlayer } from "../player/data.js";
+import { getPlayers } from "../player/data.js";
 import { openOpponentSheet, playerLines } from "../player/fiche.js";
 import { tournamentInfo, periodById, tournamentUrl } from "./info.js";
 import { anyScore, bracketModel, flipScore, pairNames, pairKey, scoreWinner } from "./model.js";
@@ -378,14 +378,11 @@ export async function loadTournament(id) {
           .map((j) => j.id)
       ),
     ].slice(0, 60);
+    const levels = await getPlayers(ids);
     const vals = {};
-    await Promise.all(
-      ids.map(async (i) => {
-        try {
-          vals[i] = (await getPlayer(i)).valeur_double;
-        } catch {}
-      })
-    );
+    ids.forEach((i) => {
+      if (levels[i]) vals[i] = levels[i].valeur_double;
+    });
     if (!ok()) return;
     const R = (p) => {
       const v = p.joueurs.map((j) => (typeof j.valeur === "number" ? j.valeur : vals[j.id]));

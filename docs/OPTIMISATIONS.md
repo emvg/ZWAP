@@ -7,11 +7,11 @@ changé aucun comportement. Classées par intérêt (🔴 fort, 🟠 moyen, 🟢
 
 Le plan gratuit permet 100 000 requêtes Worker par jour, et **une réponse servie par le cache compte aussi**.
 
-- 🔴 **Un appel par joueur à l'ouverture d'un tournoi.** `tournament/detail.js` demande jusqu'à 60 fiches joueur
+- ✅ **FAIT** — _Un appel par joueur à l'ouverture d'un tournoi._ Route `/api/players?ids=…` (10 joueurs par requête, cache 12 h conservé côté site, retour automatique aux appels individuels si la route échoue). Ancien constat : `tournament/detail.js` demande jusqu'à 60 fiches joueur
   (`/api/player?id=…`) une par une pour connaître les niveaux. Ouvrir un tournoi peut donc coûter ~60 requêtes Worker.
   Piste : une route `/api/players?ids=1,2,3…` qui renvoie les niveaux en une seule requête (le Worker garde son cache
   par joueur). Gain estimé : 5 à 10 fois moins de requêtes sur l'usage le plus fréquent.
-- 🔴 **Lots trop petits pour les résumés de tournois.** `tournament/info.js` envoie 4 identifiants par appel
+- ✅ **FAIT (lots de 8)** — _Lots trop petits pour les résumés de tournois._ `BRIEF_BATCH` dans `js/api.js`. Surveiller `npx wrangler tail` : si des erreurs « Exceeded CPU » apparaissent, baisser la valeur. Ancien constat : `tournament/info.js` envoie 4 identifiants par appel
   (`/api/tournaments-brief`) alors que le Worker accepte 40. Un lot de 10 reste sous la limite de 50 sous-requêtes
   par invocation du plan gratuit (1 à 2 sous-requêtes par tournoi).
 - 🟠 **Radio : tout le mp3 est relu dans KV à chaque requête `Range`** (`worker/src/radio.js` charge le fichier en

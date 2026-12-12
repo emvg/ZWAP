@@ -99,17 +99,17 @@ Si vous ajoutez, supprimez ou renommez un fichier de l'app : mettez à jour la l
 `index.js` : point d'entrée. Gère les requêtes `OPTIONS` (CORS), la radio (`/radio/…`), le cache Cloudflare, puis
 appelle la route demandée (`routes.js`) et renvoie du JSON.
 
-| Fichier                    | Rôle                                                                                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `routes.js`                | Table des routes : chemin → { durée de cache, fonction } + vérification des paramètres                                                                       |
-| `config.js`                | Adresse de la fédération, version du cache (`CACHE_VERSION`), en-têtes                                                                                       |
-| `http.js`                  | Appel du site de la fédération (`http`)                                                                                                                      |
-| `response.js`, `errors.js` | Réponse JSON, erreur avec code HTTP (`ApiError`)                                                                                                             |
-| `html.js`                  | Petits outils de lecture HTML (`txt`, `textNodes`, `decodeEnt`)                                                                                              |
-| `parsers/`                 | Lecture des pages : `player` (fiche, points, matchs, tournois), `draw` (poules et tableaux), `tournament-page` (en-têtes, titres), `tournament-list`, `club` |
-| `services/`                | Une fonction par route compliquée : recherche de joueurs, `find-tournament`, `tournament-info`, `list-tournaments`, `tournaments-brief`, `clubs`, `player`   |
-| `categories.js`            | Ordre de recherche des catégories d'un tournoi (par niveau et sexe du joueur)                                                                                |
-| `radio.js`                 | Sert les mp3 stockés dans Workers KV, avec lecture par morceaux (`Range`)                                                                                    |
+| Fichier                    | Rôle                                                                                                                                                                        |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `routes.js`                | Table des routes : chemin → { durée de cache, fonction } + vérification des paramètres                                                                                      |
+| `config.js`                | Adresse de la fédération, version du cache (`CACHE_VERSION`), en-têtes                                                                                                      |
+| `http.js`                  | Appel du site de la fédération (`http`)                                                                                                                                     |
+| `response.js`, `errors.js` | Réponse JSON, erreur avec code HTTP (`ApiError`)                                                                                                                            |
+| `html.js`                  | Petits outils de lecture HTML (`txt`, `textNodes`, `decodeEnt`)                                                                                                             |
+| `parsers/`                 | Lecture des pages : `player` (fiche, points, matchs, tournois), `draw` (poules et tableaux), `tournament-page` (en-têtes, titres), `tournament-list`, `club`                |
+| `services/`                | Une fonction par route compliquée : recherche de joueurs, `find-tournament`, `tournament-info`, `list-tournaments`, `tournaments-brief`, `clubs`, `player`, `players-batch` |
+| `categories.js`            | Ordre de recherche des catégories d'un tournoi (par niveau et sexe du joueur)                                                                                               |
+| `radio.js`                 | Sert les mp3 stockés dans Workers KV, avec lecture par morceaux (`Range`)                                                                                                   |
 
 **Parseurs** (`parsers/`) : fonctions pures `HTML → objet`, sans réseau. C'est la partie la plus fragile (le site
 de la fédération peut changer sans prévenir), donc la plus facile à tester : donnez-leur du HTML, regardez le résultat.
@@ -119,19 +119,20 @@ réponses restent en cache jusqu'à 24 h.
 
 ### Routes
 
-| Route                     | Paramètres                     | Cache                              |
-| ------------------------- | ------------------------------ | ---------------------------------- |
-| `/api/search`             | `q` (≥ 2 lettres)              | 5 min                              |
-| `/api/player`             | `id`                           | 5 min                              |
-| `/api/player-matches`     | `id`                           | 5 min                              |
-| `/api/player-tournaments` | `id`                           | 5 min                              |
-| `/api/tournament`         | `id`, `player`                 | 5 min                              |
-| `/api/tournaments`        | –                              | 30 min                             |
-| `/api/tournaments-brief`  | `ids` (≤ 40)                   | 1 h                                |
-| `/api/tournament-info`    | `id`                           | 1 h                                |
-| `/api/clubs`              | `ids` (≤ 10, `id` ou `id~nom`) | 24 h                               |
-| `/api/club-debug`         | `id`                           | 5 min (diagnostic)                 |
-| `/radio/<fichier>`        | –                              | 5 min (`tracks.json`) / 24 h (mp3) |
+| Route                     | Paramètres                             | Cache                              |
+| ------------------------- | -------------------------------------- | ---------------------------------- |
+| `/api/search`             | `q` (≥ 2 lettres)                      | 5 min                              |
+| `/api/player`             | `id`                                   | 5 min                              |
+| `/api/players`            | `ids` (≤ 10, séparés par des virgules) | 5 min                              |
+| `/api/player-matches`     | `id`                                   | 5 min                              |
+| `/api/player-tournaments` | `id`                                   | 5 min                              |
+| `/api/tournament`         | `id`, `player`                         | 5 min                              |
+| `/api/tournaments`        | –                                      | 30 min                             |
+| `/api/tournaments-brief`  | `ids` (≤ 40)                           | 1 h                                |
+| `/api/tournament-info`    | `id`                                   | 1 h                                |
+| `/api/clubs`              | `ids` (≤ 10, `id` ou `id~nom`)         | 24 h                               |
+| `/api/club-debug`         | `id`                                   | 5 min (diagnostic)                 |
+| `/radio/<fichier>`        | –                                      | 5 min (`tracks.json`) / 24 h (mp3) |
 
 `?debug=1` ajoute à certaines routes des extraits du texte lu (aide quand le site de la fédération change).
 

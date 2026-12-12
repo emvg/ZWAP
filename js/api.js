@@ -12,3 +12,6 @@ export async function api(path) {
   }
   return r.json();
 }
+
+// Nombre de tournois résumés par requête /api/tournaments-brief (1 à 2 appels à la fédération chacun ; limite : 50).
+export const BRIEF_BATCH = 8;

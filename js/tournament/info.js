@@ -1,5 +1,5 @@
 // Infos des tournois (nom, dates, club) : cache local, chargement par lots, période (en cours / à venir / passé).
-import { api } from "../api.js";
+import { api, BRIEF_BATCH } from "../api.js";
 import { app } from "../app-state.js";
 import { showLoading } from "./detail.js";
 import { dateNumber } from "../util/format.js";
@@ -73,7 +73,7 @@ export async function loadInfos(list, p, quiet) {
   });
   const ids = list.map((t) => t.id).filter((id) => !tournamentInfo[id] || staleInfos[id]);
   const groups = [];
-  for (let i = 0; i < ids.length; i += 4) groups.push(ids.slice(i, i + 4));
+  for (let i = 0; i < ids.length; i += BRIEF_BATCH) groups.push(ids.slice(i, i + BRIEF_BATCH));
   let next = 0,
     done = 0;
   const work = async () => {

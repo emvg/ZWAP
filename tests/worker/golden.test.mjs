@@ -12,13 +12,43 @@ const ENTRY = path.resolve(here, "../../worker/src/index.js");
 test("Worker : mêmes réponses que la référence (toutes les routes, cas d'erreur, cache, radio, parseurs)", async () => {
   const now = await run(ENTRY);
   if (process.env.UPDATE === "1") {
-    fs.writeFileSync(BASELINE, JSON.stringify(now, null, 1));
+    const toSave = { ...now };
+    delete toSave.added;
+    fs.writeFileSync(BASELINE, JSON.stringify(toSave, null, 1));
     return console.log("baseline.json mise à jour");
   }
+  const { added, ...baselineNow } = now;
+  assertAddedRoutes(added);
   const ref = JSON.parse(fs.readFileSync(BASELINE, "utf8"));
   // un message par route qui diffère, pour trouver vite le problème
-  for (const k of Object.keys(ref.routes)) assert.deepEqual(now.routes[k], ref.routes[k], `route ${k}`);
-  for (const k of Object.keys(ref.fn)) assert.deepEqual(now.fn[k], ref.fn[k], `fonction ${k}`);
-  assert.deepEqual(now.calls, ref.calls, "appels envoyés au site de la fédération");
-  assert.deepEqual(now, ref);
+  for (const k of Object.keys(ref.routes)) assert.deepEqual(baselineNow.routes[k], ref.routes[k], `route ${k}`);
+  for (const k of Object.keys(ref.fn)) assert.deepEqual(baselineNow.fn[k], ref.fn[k], `fonction ${k}`);
+  assert.deepEqual(baselineNow.calls, ref.calls, "appels envoyés au site de la fédération");
+  assert.deepEqual(baselineNow, ref);
 });
+
+// Route /api/players (ajoutée après la restructuration) : plusieurs fiches en une seule requête.
+function assertAddedRoutes(added) {
+  const ok = added["/api/players?ids=1113717,404404,1113718"];
+  assert.equal(ok.status, 200);
+  assert.deepEqual(
+    Object.keys(ok.body.joueurs).sort(),
+    ["1113717", "1113718", "404404"],
+    "un résultat par joueur demandé"
+  );
+  assert.equal(ok.body.joueurs["1113717"].id, 1113717, "fiche lue");
+  assert.equal(ok.body.joueurs["404404"], null, "joueur introuvable : null, sans faire échouer le lot");
+  assert.ok(ok.body.joueurs["1113718"], "les autres fiches sont bien renvoyées");
+
+  const dup = added["/api/players?ids=1113717,1113717"];
+  assert.deepEqual(Object.keys(dup.body.joueurs), ["1113717"], "doublons ignorés");
+  assert.equal(dup.appelsFederation, 2, "une fiche = 2 appels à la fédération (fiche + ranking)");
+
+  const bad = added["/api/players?ids=abc,12"];
+  assert.equal(bad.status, 400, "identifiants invalides");
+  assert.equal(added["/api/players"].status, 400, "aucun identifiant");
+
+  const big = added["/api/players?ids=" + Array.from({ length: 14 }, (_, i) => 1000000 + i).join(",")];
+  assert.equal(Object.keys(big.body.joueurs).length, 10, "10 fiches au maximum par requête");
+  assert.ok(big.appelsFederation <= 20, "reste sous la limite de 50 appels par requête du plan gratuit");
+}

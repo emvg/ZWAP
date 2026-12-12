@@ -2,6 +2,7 @@
 import { ApiError } from "./errors.js";
 import { searchPlayers } from "./services/search-players.js";
 import { playerWithPoints } from "./services/player.js";
+import { MAX_PLAYERS, playersBatch } from "./services/players-batch.js";
 import { findTournament } from "./services/find-tournament.js";
 import { tournamentInfo } from "./services/tournament-info.js";
 import { listTournaments } from "./services/list-tournaments.js";
@@ -43,6 +44,16 @@ export const ROUTES = {
   },
   "/api/player": {
     handler: (url) => playerWithPoints(idParam(url, ID_PLAYER, MSG_PLAYER), isDebug(url)),
+  },
+  "/api/players": {
+    async handler(url) {
+      const ids = [...new Set((url.searchParams.get("ids") || "").split(",").filter((x) => ID_PLAYER.test(x)))].slice(
+        0,
+        MAX_PLAYERS
+      );
+      if (!ids.length) throw new ApiError(400, "Aucun joueur.");
+      return { joueurs: await playersBatch(ids) };
+    },
   },
   "/api/player-matches": {
     async handler(url) {

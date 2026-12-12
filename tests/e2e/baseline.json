@@ -2934,9 +2934,8 @@
   "/api/tournament?id=105&player=1113717",
   "/api/tournament?id=106&player=1113717",
   "/api/tournaments",
-  "/api/tournaments-brief?v=3&ids=101,102,103,104",
-  "/api/tournaments-brief?v=3&ids=105,106",
-  "/api/tournaments-brief?v=3&ids=105,106,107",
+  "/api/tournaments-brief?v=3&ids=101,102,103,104,105,106",
+  "/api/tournaments-brief?v=3&ids=101,102,103,104,105,106,107",
   "/radio/mix.mp3",
   "/radio/tracks.json"
  ],

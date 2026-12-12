@@ -426,5 +426,22 @@ Défaites Tournoi LA CASA le 02/12/2026 MD700 Avec X Y (P1000) 1500 pts Contre N
   const ms = merged.parseKnockout ? merged.parseKnockout(pay) : [];
   for (const pl of ["1113717", "martin", "PETIT jean", "zzz", ""]) call("findInMatches", ms, pl);
   call("findInMatches", [], "x");
-  return JSON.parse(JSON.stringify({ ...out, calls: calls.slice().sort() }));
+  const baselineCalls = calls.slice().sort();
+
+  // Routes ajoutées après la restructuration (hors référence d'origine) : testées à part, dans « added ».
+  const added = {};
+  for (const r of [
+    "/api/players?ids=1113717,404404,1113718",
+    "/api/players?ids=1113717,1113717",
+    "/api/players?ids=abc,12",
+    "/api/players",
+    "/api/players?ids=" + Array.from({ length: 14 }, (_, i) => 1000000 + i).join(","),
+  ]) {
+    currentRoute = r;
+    store.clear();
+    const before = calls.length;
+    const res = await mod.default.fetch(new Request("https://w.example" + r), { RADIO: KV }, ctx);
+    added[r] = { status: res.status, body: await res.json(), appelsFederation: calls.length - before };
+  }
+  return JSON.parse(JSON.stringify({ ...out, added, calls: baselineCalls }));
 }
