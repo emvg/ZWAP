@@ -2,3 +2,6 @@ node_modules/
 .wrangler/
 worker/musique/
 tests/e2e/out/
+
+# Vraies pages de la fédération (scripts/record-pages.mjs) : contiennent des noms de joueurs, restent en local
+tests/worker/pages/

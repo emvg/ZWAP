@@ -1,0 +1,18 @@
+# Chaque matin : lit de vraies pages de la fédération et vérifie que le Worker les comprend encore.
+# Si un contrôle échoue, GitHub vous envoie un e-mail (réglable dans votre profil : Settings → Notifications → Actions).
+name: Contrôle du site de la fédération
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/canary.mjs

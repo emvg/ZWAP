@@ -12,7 +12,9 @@
     "test:e2e": "node tests/e2e/run.mjs",
     "test:e2e:update": "node tests/e2e/run.mjs --update",
     "check": "npm run lint && npm run format:check && npm test",
-    "bump": "node scripts/bump-build.mjs"
+    "bump": "node scripts/bump-build.mjs",
+    "canary": "node scripts/canary.mjs",
+    "record-pages": "node scripts/record-pages.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

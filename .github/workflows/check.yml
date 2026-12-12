@@ -1,0 +1,16 @@
+# À chaque envoi : ESLint, Prettier et tests (identique à « npm run check » chez vous).
+name: Vérification
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check

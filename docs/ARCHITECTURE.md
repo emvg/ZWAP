@@ -157,3 +157,11 @@ d'œil sur l'app réelle reste nécessaire.
 - Sans en-tête `Origin` (curl, tests, lecteur audio simple), la requête est acceptée.
 - Un nouveau domaine (par exemple un nom de domaine personnel) doit être ajouté à `ALLOWED_ORIGINS`, puis le Worker redéployé, sinon le site sera refusé.
 - « Tournoi introuvable » (404) est retenu 60 s. Les erreurs 400 (paramètre invalide) et 502 (fédération) ne le sont pas.
+
+## Contrôle du site de la fédération (« canari »)
+
+- `npm run canary` (`scripts/canary.mjs`, contrôles dans `scripts/canary-checks.mjs`) lit de vraies pages avec le code du Worker (recherche, fiche, points, victoires/défaites, liste et tableaux de tournois) et vérifie que le résultat a la bonne forme. Une vingtaine de requêtes, l'une après l'autre. Numéro de joueur de référence : `CANARY_PLAYER` ou l'argument (par défaut `1113717`).
+- `.github/workflows/canary.yml` le lance chaque matin ; en cas d'échec GitHub envoie un e-mail. Une liste de tournois vide peut venir d'une période sans tournoi : vérifier à la main avant de s'inquiéter. Sur un dépôt public, GitHub suspend les tâches planifiées après 60 jours sans activité : un envoi ou un clic sur « Run workflow » les relance.
+- `.github/workflows/check.yml` lance `npm run check` à chaque envoi.
+- `npm run record-pages` enregistre de vraies pages dans `tests/worker/pages/` (ignoré par git, noms de joueurs) ; `tests/worker/real-pages.test.mjs` les lit avec les parseurs. Sans ce dossier, ces tests sont ignorés.
+- `tests/worker/canary.test.mjs` vérifie le canari lui-même sur le faux site de la fédération (cas normal, page changée, site en panne).

@@ -28,7 +28,7 @@ Le plan gratuit permet 100 000 requêtes Worker par jour, et **une réponse serv
 
 ## Fiabilité des parseurs
 
-- 🔴 **Pas de vrai HTML enregistré.** Les tests utilisent du HTML de synthèse construit d'après les parseurs : ils
+- ✅ **FAIT** — _Pas de vrai HTML enregistré._ `npm run canary` (et GitHub Actions chaque matin) lit de vraies pages avec le code du Worker ; `npm run record-pages` enregistre de vraies pages en local pour `tests/worker/real-pages.test.mjs` (dossier ignoré par git : il contient des noms de joueurs). Ancien constat : Les tests utilisent du HTML de synthèse construit d'après les parseurs : ils
   détectent une régression de code, pas un changement du site de la fédération. Piste : enregistrer 5–6 vraies pages
   (fiche joueur, ranking, VictoryDefeat, un tournoi à poules, un tableau, une liste) dans `tests/worker/pages/` (sans
   données personnelles sensibles) et en faire des tests ; un script « canari » (GitHub Action quotidienne) qui lit une
@@ -79,6 +79,7 @@ Le plan gratuit permet 100 000 requêtes Worker par jour, et **une réponse serv
 
 ## Automatisation (GitHub)
 
+- ✅ **FAIT (en partie)** — `npm run check` à chaque envoi et contrôle de la fédération chaque matin (`.github/workflows/`). Reste à faire : déploiement automatique du Worker et numéro de version automatique. Ancien constat :
 - 🟠 **GitHub Actions** : à chaque `push`, lancer `npm run check` (lint, format, tests) ; à chaque `push` sur `main`,
   déployer le Worker (`wrangler deploy`, avec un jeton Cloudflare stocké dans les « secrets » du dépôt — jamais dans le
   code) et injecter automatiquement le numéro de version (fin du `npm run bump` manuel).
