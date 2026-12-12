@@ -1,0 +1,405 @@
+// Résultat d'un tournoi pour le joueur choisi : adversaires, poule, tableau, probabilités.
+import { API_URL, api } from "../api.js";
+import { app } from "../app-state.js";
+import { cfg, compute, formatPts } from "../calc.js";
+import { getPlayer } from "../player/data.js";
+import { openOpponentSheet, playerLines } from "../player/fiche.js";
+import { tournamentInfo, periodById, tournamentUrl } from "./info.js";
+import { anyScore, bracketModel, flipScore, pairNames, pairKey, scoreWinner } from "./model.js";
+import { tree } from "./tree.js";
+import { $, el } from "../util/dom.js";
+import { formatDateRange, formatPercent, shortName } from "../util/format.js";
+
+export function drawTournament() {
+  const out = $("tres");
+  if (!app.tournamentResult) return;
+  out.replaceChildren();
+  const t = app.tournamentResult.t,
+    R = app.tournamentResult.R,
+    mine = R(t.paire);
+  const head = el("div", "team me");
+  const i = tournamentInfo[app.tournamentResult.id] || {},
+    dr = formatDateRange(i.debut, i.fin),
+    chips = el("div", "chips2");
+  const chip = (x, c) => chips.append(el("span", "chp" + (c ? " " + c : ""), x));
+  chip(t.categorie.nom, "cat");
+  chip(t.poule);
+  if (dr) chip("📅 " + dr);
+  const lk = el("a", "chp lk", "↗");
+  lk.href = tournamentUrl(app.tournamentResult.id);
+  lk.target = "_blank";
+  lk.rel = "noopener";
+  lk.title = "Ouvrir la page du tournoi";
+  lk.setAttribute("aria-label", "Ouvrir la page du tournoi");
+  chips.append(lk);
+  const duo = el("div", "duo");
+  t.paire.joueurs.forEach((j) => {
+    const v = typeof j.valeur === "number" ? j.valeur : (app.tournamentResult.vals || {})[j.id],
+      c = el("div", "pl2");
+    c.append(el("span", "", shortName(j.nom)));
+    if (v != null) c.append(el("b", "", String(v)));
+    duo.append(c);
+  });
+  app.tournamentResult.chips = chips;
+  if (!(app.tournamentResult.mode !== "passe" && t.poule_info)) {
+    head.append(chips, duo);
+    out.append(head);
+  }
+  if (t.poule_info || t.tableau_info) {
+    drawProgress(out, t, R);
+    return;
+  }
+  out.append(el("p", "", t.poule + " \u2013 adversaires"));
+  let sep = false;
+  const anyDirect = t.adversaires.some((p) => p.direct);
+  t.adversaires.forEach((p) => {
+    if (anyDirect && !p.direct && !sep) {
+      sep = true;
+      out.append(el("p", "", "Autres paires du tableau"));
+    }
+    const r = R(p),
+      card = el("div", "team opp"),
+      left = el("div");
+    left.append(
+      el("div", "", pairNames(p)),
+      el(
+        "small",
+        "",
+        (r == null ? "Niveau indisponible" : Math.round(r) + " pts") + (p.direct && p.tour ? " – " + p.tour : "")
+      )
+    );
+    card.append(left);
+    if (mine != null && r != null) {
+      const c = compute(mine, r, cfg),
+        right = el("div"),
+        s = el("div", "mini");
+      right.style.textAlign = "right";
+      s.append(el("span", "w", formatPts(c.win)), " / ", el("span", "l", formatPts(c.loss)));
+      right.append(el("b", "", Math.round(c.E * 100) + "%"), s);
+      card.append(right);
+    }
+    out.append(card);
+  });
+}
+
+export const showMessage = (m) => {
+  app.tournamentResult = null;
+  $("tres").replaceChildren(el("p", "", m));
+};
+
+export function showLoading(m) {
+  app.tournamentResult = null;
+  const w = el("div", "load"),
+    c = el("div", "hop");
+  c.append(el("i", "bounce"));
+  w.append(c, el("p", "", m));
+  $("tres").replaceChildren(w);
+}
+
+function drawProgress(out, t, R) {
+  const mine = R(t.paire),
+    mode = app.tournamentResult.mode,
+    myIds = new Set(t.paire.joueurs.map((j) => String(j.id)));
+  const isMe = (p) => !!p && p.joueurs.some((j) => myIds.has(String(j.id)));
+  const card = (h) => {
+    const c = el("div", "team");
+    c.append(el("h2", "", h));
+    out.append(c);
+    return c;
+  };
+  const ti = t.tableau_info,
+    pi = t.poule_info;
+  const lv = (j) => (typeof j.valeur === "number" ? j.valeur : (app.tournamentResult.vals || {})[j.id]);
+
+  let passeRes = null;
+  if (mode === "passe") {
+    const tourName = (s) => {
+      const u = (s || "").toUpperCase().trim(),
+        m = u.match(/^1\/(\d+)\s*FINALE$/);
+      if (u === "FINALE") return "Finale";
+      if (m) {
+        const n = +m[1];
+        return n === 2
+          ? "Demi-finale"
+          : n === 4
+            ? "Quart de finale"
+            : n === 8
+              ? "Huiti\u00e8me de finale"
+              : n === 16
+                ? "Seizi\u00e8me de finale"
+                : "1/" + n + " de finale";
+      }
+      return s || "";
+    };
+    const pools = t.poules && t.poules.length ? t.poules : pi ? [{ nom: pi.nom, equipes: pi.equipes }] : [];
+    let res = "R\u00e9sultat indisponible";
+    if (ti && ti.rounds.length) {
+      const B = bracketModel(ti.rounds, R, pairKey(ti.paire)),
+        done = B.path.filter((x) => x.played),
+        todo = B.path.filter((x) => !x.played && x.reach > 0.001),
+        lp = done[done.length - 1];
+      res = !lp
+        ? "Qualifi\u00e9 pour le tableau"
+        : !lp.won
+          ? /^FINALE$/i.test(lp.tour.trim())
+            ? "Finaliste"
+            : "\u00c9limin\u00e9 en " + tourName(lp.tour)
+          : todo.length
+            ? "Encore en lice \u2013 " + tourName(todo[0].tour)
+            : "Vainqueur \ud83c\udfc6";
+    } else {
+      const q = pools.find((x) => x.equipes.some(isMe));
+      if (q) {
+        const i = q.equipes.findIndex(isMe);
+        res = "\u00c9limin\u00e9 en poules \u2013 " + (i + 1) + (i ? "e" : "er") + " sur " + q.equipes.length;
+      }
+    }
+    if (ti && ti.rounds.length) {
+      const c = el("div", "team");
+      c.append(el("div", "big", res), tree(ti.rounds, myIds, lv));
+      out.append(c);
+      return;
+    }
+    passeRes = res;
+  }
+
+  if (pi) {
+    const c = card(pi.nom || "Poule");
+    if (passeRes) c.append(el("div", "big", passeRes));
+    const mm = pi.matchs.filter((m) => isMe(m.paire_1) || isMe(m.paire_2)),
+      played = mm.filter((m) => m.score).length;
+    if (app.tournamentResult.chips && mode !== "passe") {
+      c.insertBefore(app.tournamentResult.chips, c.firstChild);
+      const h2 = c.querySelector("h2");
+      if (h2) h2.remove();
+    }
+    const lines = (p) => playerLines(p, lv);
+    const collapse = mode !== "passe" && pi.equipes.length > 1,
+      others = [];
+    pi.equipes.forEach((e, i) => {
+      const st = e.statistiques || {},
+        r = el("div", "rk" + (isMe(e) ? " me" : ""));
+      r.append(el("span", "n", String(i + 1)), lines(e), el("span", "vd", (st.V || 0) + " – " + (st.D || 0)));
+      if (collapse && !isMe(e)) {
+        r.hidden = true;
+        others.push(r);
+      }
+      c.append(r);
+    });
+    if (collapse && others.length) {
+      const tg = el("button", "tg", "Voir toute la poule (" + pi.equipes.length + " paires)");
+      tg.type = "button";
+      tg.setAttribute("aria-expanded", "false");
+      tg.onclick = () => {
+        const open = tg.getAttribute("aria-expanded") === "true";
+        others.forEach((r) => (r.hidden = open));
+        tg.setAttribute("aria-expanded", String(!open));
+        tg.textContent = open ? "Voir toute la poule (" + pi.equipes.length + " paires)" : "Masquer les autres paires";
+      };
+      c.append(tg);
+    }
+    const mc2 = mm.length ? card("Mes matchs") : null;
+    if (mc2) {
+      mc2.firstChild.className = "pp";
+      mc2.firstChild.append(el("span", "pill", played + "/" + mm.length + " joués"));
+    }
+    mm.forEach((m) => {
+      const first = isMe(m.paire_1),
+        opp = first ? m.paire_2 : m.paire_1;
+      const w = m.score ? (m.vainqueur || scoreWinner(m.score)) === (first ? 1 : 2) : null;
+      const card2 = el("div", "mc"),
+        bar = el("i", "stp" + (w == null ? "" : w ? " win" : " loss")),
+        body = el("div", "mb");
+      body.append(lines(opp));
+      if (m.horaire && !m.score) body.append(el("small", "", m.horaire));
+      card2.append(bar, body);
+      if (!m.score) {
+        const go = () => openOpponentSheet(opp, { mine, R, lv, teams: pi.equipes, horaire: m.horaire });
+        card2.classList.add("tap");
+        card2.tabIndex = 0;
+        card2.setAttribute("role", "button");
+        card2.onclick = go;
+        card2.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            go();
+          }
+        };
+        card2.append(el("span", "chev", "\u203a"));
+      }
+      if (m.score) {
+        const r = el("div", "res2" + (w ? " win" : " loss"), first ? m.score : flipScore(m.score));
+        card2.append(r);
+      }
+      mc2.append(card2);
+    });
+  }
+
+  if (ti && ti.rounds.length) {
+    const B = bracketModel(ti.rounds, R, pairKey(ti.paire));
+    const done = B.path.filter((x) => x.played),
+      todo = B.path.filter((x) => !x.played && x.reach > 0.001),
+      next = todo[0],
+      lp = done[done.length - 1];
+    const c = card("Tableau");
+    const st =
+      lp && !lp.won
+        ? "Éliminé – " + lp.tour
+        : lp && !todo.length
+          ? "Vainqueur 🏆"
+          : next
+            ? "En lice – " + next.tour
+            : "";
+    if (st) c.append(el("div", "big", st));
+    if (mode !== "passe" && next) {
+      c.append(el("div", "sub", "Prochain match"));
+      const o = next.opps[0],
+        known = o && next.opps.length === 1 && o.p > 0.999;
+      const mcard = el("div", "mc"),
+        body = el("div", "mb");
+      mcard.append(el("i", "stp"), body);
+      if (!o) body.append(el("div", "pn2", "Adversaire \u00e0 d\u00e9terminer"));
+      else if (known) body.append(playerLines(o.pair, lv));
+      else {
+        body.append(el("small", "", "Adversaire probable"));
+        next.opps.forEach((q) => {
+          body.append(playerLines(q.pair, lv));
+          body.append(el("small", "", formatPercent(q.p / next.tot)));
+        });
+      }
+      if (next.mt && next.mt.horaire) body.append(el("small", "", next.mt.horaire));
+      if (known) {
+        const go = () => openOpponentSheet(o.pair, { mine, R, lv, teams: [], horaire: null });
+        mcard.classList.add("tap");
+        mcard.tabIndex = 0;
+        mcard.setAttribute("role", "button");
+        mcard.onclick = go;
+        mcard.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            go();
+          }
+        };
+        mcard.append(el("span", "chev", "\u203a"));
+      }
+      c.append(mcard);
+    }
+    const tr = tree(ti.rounds, myIds, lv);
+    if (mode === "passe") c.append(tr);
+    else {
+      tr.hidden = true;
+      const tg = el("button", "tg", "Voir l\u2019arbre complet");
+      tg.type = "button";
+      tg.setAttribute("aria-expanded", "false");
+      tg.onclick = () => {
+        const o = tg.getAttribute("aria-expanded") === "true";
+        tr.hidden = o;
+        tg.setAttribute("aria-expanded", String(!o));
+        tg.textContent = o ? "Voir l\u2019arbre complet" : "Masquer l\u2019arbre";
+      };
+      c.append(tg, tr);
+    }
+  } else if (mode === "passe") {
+    if (!pi && passeRes) {
+      const c = el("div", "team");
+      c.append(el("div", "big", passeRes));
+      out.append(c);
+    }
+  } else if (mode === "cours") {
+    const g = card("Tableau final");
+    g.classList.add("ghost");
+    g.append(
+      el("small", "", "Ta paire n’est pas (encore) dans le tableau final. Il apparaîtra ici dès qu’elle y sera placée.")
+    );
+  }
+}
+
+export async function loadTournament(id) {
+  const who = app.player,
+    n = ++app.searchRun,
+    ok = () => n === app.searchRun && app.player === who;
+  if (!API_URL) {
+    showMessage("Le serveur n’est pas encore configuré (API_URL).");
+    return;
+  }
+  if (!who) {
+    showMessage("Choisis d’abord un joueur.");
+    return;
+  }
+  showLoading("Recherche en cours…");
+  try {
+    const t = await api("/api/tournament?id=" + id + "&player=" + encodeURIComponent(who.id));
+    if (!ok()) return;
+    // tours sans nom sur le site : on les déduit du nombre de matchs (1 = finale, 2 = demi, 4 = quart…)
+    if (t.tableau_info)
+      t.tableau_info.rounds.forEach((rd) => {
+        if (!String(rd.tour || "").trim()) {
+          const n = rd.matchs.length;
+          rd.tour = n === 1 ? "FINALE" : "1/" + 2 * n + " FINALE";
+        }
+      });
+    if (!t.paire) {
+      showMessage(
+        t.disponible === false
+          ? "Le tableau de ce tournoi n’est pas encore publié."
+          : t.incomplet
+            ? "Toutes les catégories n’ont pas pu être parcourues (tournoi trop grand)."
+            : "Joueur introuvable dans ce tournoi."
+      );
+      return;
+    }
+    const mp = (m) => [m.paire_1, m.paire_2];
+    const pairs = [t.paire].concat(
+      t.adversaires,
+      t.poule_info ? t.poule_info.matchs.flatMap(mp) : [],
+      t.tableau_info ? t.tableau_info.rounds.flatMap((r) => r.matchs.filter(Boolean).flatMap(mp)) : []
+    );
+    const teams = [].concat(
+      t.poule_info ? t.poule_info.equipes : [],
+      (t.poules || []).flatMap((q) => q.equipes)
+    );
+    const known = {};
+    pairs.forEach((p) =>
+      p.joueurs.forEach((j) => {
+        if (j.id && typeof j.valeur === "number") known[j.id] = j.valeur;
+      })
+    );
+    teams.forEach((e) =>
+      e.joueurs.forEach((j) => {
+        if (typeof j.valeur !== "number" && known[j.id] != null) j.valeur = known[j.id];
+      })
+    );
+    const ids = [
+      ...new Set(
+        pairs
+          .concat(teams)
+          .flatMap((p) => p.joueurs)
+          .filter((j) => j.id && typeof j.valeur !== "number")
+          .map((j) => j.id)
+      ),
+    ].slice(0, 60);
+    const vals = {};
+    await Promise.all(
+      ids.map(async (i) => {
+        try {
+          vals[i] = (await getPlayer(i)).valeur_double;
+        } catch {}
+      })
+    );
+    if (!ok()) return;
+    const R = (p) => {
+      const v = p.joueurs.map((j) => (typeof j.valeur === "number" ? j.valeur : vals[j.id]));
+      return v.length === 2 && v.every((x) => typeof x === "number") ? (v[0] + v[1]) / 2 : null;
+    };
+    app.tournamentResult = {
+      t: t,
+      R: R,
+      id: id,
+      vals: vals,
+      mode: periodById[id] || (anyScore(t) ? "cours" : "venir"),
+    };
+    drawTournament();
+  } catch (e) {
+    if (ok()) showMessage(e.message);
+  }
+}

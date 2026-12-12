@@ -1,0 +1,160 @@
+// Recherche d'un joueur (suggestions) et choix d'un joueur.
+import { api } from "../api.js";
+import { app } from "../app-state.js";
+import { getPlayer } from "./data.js";
+import { renameFav, setLast, updateProfileBar } from "./favs.js";
+import { drawStats } from "./stats.js";
+import { resetTournamentView, setFilter } from "./tournament-list.js";
+import { showLoading, showMessage } from "../tournament/detail.js";
+import {
+  briefGet,
+  loadInfos,
+  periodOf,
+  tournamentInfo,
+  infoFromBrief,
+  staleInfos,
+  periodById,
+} from "../tournament/info.js";
+import { $, el } from "../util/dom.js";
+import { fullName } from "../util/format.js";
+import { readJSON, writeJSON } from "../util/storage.js";
+
+let sugSeq = 0,
+  sugTimer = null;
+
+export function hideSuggestions() {
+  $("tsug").hidden = true;
+}
+
+function showSug(items, msg) {
+  const b = $("tsug");
+  b.replaceChildren();
+  if (msg) b.append(el("p", "", msg));
+  items.forEach((p) => {
+    const x = el("button", "", fullName(p.nom) + " (" + p.id + ")");
+    x.type = "button";
+    x.onclick = () => pickPlayer(p);
+    b.append(x);
+  });
+  b.hidden = false;
+}
+
+export async function pickPlayer(p) {
+  {
+    const st = history.state;
+    if (!(st && (st.zp || st.zt))) {
+      try {
+        history.pushState({ zp: 1 }, "");
+      } catch {}
+    }
+  }
+  app.player = p;
+  $("tpl").value = fullName(p.nom);
+  hideSuggestions();
+  resetTournamentView();
+  if (/^\d+$/.test(p.nom || "")) {
+    getPlayer(p.id)
+      .then((x) => {
+        if (x && x.nom && app.player === p) {
+          p.nom = x.nom;
+          $("tpl").value = fullName(x.nom);
+          setLast(p);
+          renameFav(p);
+          updateProfileBar();
+        }
+      })
+      .catch(() => {});
+  } else setLast(p);
+  updateProfileBar();
+  drawStats(p);
+  const show = (keep) => {
+    app.playerTournaments.forEach((t) => {
+      periodById[t.id] = periodOf(tournamentInfo[t.id] || {}) || "passe";
+    });
+    const first =
+      ["cours", "venir", "passe"].find((f) => app.playerTournaments.some((t) => periodById[t.id] === f)) || "cours";
+    setFilter(keep && app.playerTournaments.some((t) => periodById[t.id] === app.period) ? app.period : first);
+    $("tres").replaceChildren();
+    $("tsel-box").hidden = false;
+  };
+  // Liste déjà vue : on l'affiche tout de suite, puis on la met à jour en arrière-plan.
+  let shown = false;
+  const cl = (readJSON("zwap_ptl", {}) || {})[p.id];
+  if (cl && cl.list && cl.list.length) {
+    app.playerTournaments = cl.list.slice(0, 80);
+    let all = true;
+    app.playerTournaments.forEach((t) => {
+      if (!tournamentInfo[t.id]) {
+        const x = briefGet(t.id);
+        if (x) tournamentInfo[t.id] = infoFromBrief(x);
+        else {
+          const y = briefGet(t.id, true);
+          if (y) {
+            tournamentInfo[t.id] = infoFromBrief(y);
+            staleInfos[t.id] = 1;
+          } else all = false;
+        }
+      }
+    });
+    if (all) {
+      show(false);
+      shown = true;
+    }
+  }
+  if (!shown) showLoading("Je cherche les tournois\u2026");
+  try {
+    const r = await api("/api/player-tournaments?id=" + p.id);
+    if (app.player !== p) return;
+    if (!r.tournois.length) {
+      if (!shown) showMessage("Aucun tournoi trouv\u00e9 pour ce joueur.");
+      return;
+    }
+    {
+      const m = readJSON("zwap_ptl", {}) || {};
+      m[p.id] = { list: r.tournois.slice(0, 80), ts: Date.now() };
+      const ks = Object.keys(m);
+      if (ks.length > 30)
+        ks.sort((a, b) => m[a].ts - m[b].ts)
+          .slice(0, ks.length - 20)
+          .forEach((k) => delete m[k]);
+      writeJSON("zwap_ptl", m);
+      if (drawStats.repaint) drawStats.repaint();
+    }
+    app.playerTournaments = r.tournois.slice(0, 80);
+    await loadInfos(app.playerTournaments, p, shown);
+    if (app.player !== p) return;
+    show(shown);
+  } catch (e) {
+    if (app.player === p && !shown) showMessage(e.message);
+  }
+}
+
+export function init() {
+  $("tpl").oninput = () => {
+    app.player = null;
+    updateProfileBar();
+    resetTournamentView();
+    clearTimeout(sugTimer);
+    const q = $("tpl").value.trim();
+    if (q.length < 3) {
+      hideSuggestions();
+      return;
+    }
+    sugTimer = setTimeout(async () => {
+      if (/^\d{6,}$/.test(q)) {
+        pickPlayer({ id: q, nom: q });
+        return;
+      }
+      if (/^\d+$/.test(q)) return;
+      const n = ++sugSeq;
+      try {
+        const r = await api("/api/search?q=" + encodeURIComponent(q));
+        if (n !== sugSeq) return;
+        showSug(r.joueurs, r.joueurs.length ? "" : "Aucun joueur trouvé");
+      } catch {}
+    }, 300);
+  };
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".sug")) hideSuggestions();
+  });
+}

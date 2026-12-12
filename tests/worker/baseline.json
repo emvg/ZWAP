@@ -1,0 +1,1979 @@
+{
+ "routes": {
+  "/api/search?q=cle": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"joueurs\":[{\"id\":1113717,\"nom\":\"CLEVEN Hamilton\"},{\"id\":200,\"nom\":\"N0 P0\"},{\"id\":201,\"nom\":\"N1 P1\"},{\"id\":202,\"nom\":\"N2 P2\"},{\"id\":203,\"nom\":\"N3 P3\"},{\"id\":204,\"nom\":\"N4 P4\"},{\"id\":205,\"nom\":\"N5 P5\"},{\"id\":206,\"nom\":\"N6 P6\"}]}"
+  },
+  "/api/search?q=c": {
+   "status": 400,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Tape au moins 2 lettres.\"}"
+  },
+  "/api/search?q=bad": {
+   "status": 502,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Réponse inattendue de la recherche de joueurs.\"}"
+  },
+  "/api/search?q=down": {
+   "status": 502,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Le site de la fédération a répondu 500.\"}"
+  },
+  "/api/search": {
+   "status": 400,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Tape au moins 2 lettres.\"}"
+  },
+  "/api/player?id=1113717": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"id\":1113717,\"nom\":\"CLEVEN Hamilton\",\"valeur_double\":500,\"doubles\":[14,4],\"saison\":2027,\"premiere_affiliation\":\"19/01/2024\",\"actif_depuis\":\"19/01/2024\",\"club\":{\"id\":1915,\"nom\":\"Tero Padel Waterloo\"},\"points\":{\"md\":{\"pts\":3325,\"rang\":36},\"tournois\":2745,\"interclubs\":580,\"events\":[{\"t\":\"I\",\"nom\":\"Tero A vs Mokko B\",\"date\":\"2026-04-11\",\"cat\":\"Open 500\",\"res\":\"1 2\",\"pts\":125},{\"t\":\"I\",\"nom\":\"Tero A vs Zed\",\"date\":\"2026-09-20\",\"cat\":\"Open 500\",\"res\":\"2 1\",\"pts\":90},{\"t\":\"T\",\"nom\":\"High 5 Padel & Co\",\"date\":\"2026-10-04\",\"cat\":\"MD 500\",\"res\":\"1/2 Finaliste\",\"pts\":405},{\"t\":\"T\",\"nom\":\"ROCH4PADEL CLUB\",\"date\":\"2026-12-05\",\"cat\":\"MD 700\",\"res\":\"Vainqueur\",\"pts\":900},{\"t\":\"T\",\"nom\":\"Tero Padel Waterloo\",\"date\":\"2026-12-06\",\"cat\":\"MD 700\",\"res\":\"Finaliste\",\"pts\":630}]}}"
+  },
+  "/api/player?id=1113717&debug=1": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"id\":1113717,\"nom\":\"CLEVEN Hamilton\",\"valeur_double\":500,\"doubles\":[14,4],\"saison\":2027,\"premiere_affiliation\":\"19/01/2024\",\"actif_depuis\":\"19/01/2024\",\"club\":{\"id\":1915,\"nom\":\"Tero Padel Waterloo\"},\"points\":{\"md\":{\"pts\":3325,\"rang\":36},\"tournois\":2745,\"interclubs\":580,\"events\":[{\"t\":\"I\",\"nom\":\"Tero A vs Mokko B\",\"date\":\"2026-04-11\",\"cat\":\"Open 500\",\"res\":\"1 2\",\"pts\":125},{\"t\":\"I\",\"nom\":\"Tero A vs Zed\",\"date\":\"2026-09-20\",\"cat\":\"Open 500\",\"res\":\"2 1\",\"pts\":90},{\"t\":\"T\",\"nom\":\"High 5 Padel & Co\",\"date\":\"2026-10-04\",\"cat\":\"MD 500\",\"res\":\"1/2 Finaliste\",\"pts\":405},{\"t\":\"T\",\"nom\":\"ROCH4PADEL CLUB\",\"date\":\"2026-12-05\",\"cat\":\"MD 700\",\"res\":\"Vainqueur\",\"pts\":900},{\"t\":\"T\",\"nom\":\"Tero Padel Waterloo\",\"date\":\"2026-12-06\",\"cat\":\"MD 700\",\"res\":\"Finaliste\",\"pts\":630}]},\"debug\":{\"pts\":[],\"motsCles\":[\" Fiche CLEVEN Hamilton (1113717) Club Tero Padel Waterloo (1915) Valeur double 500 Valeur simple \",\"ctif depuis le 19/01/2024 Open Knockout Tournoi à poules doublon \"],\"liensClub\":[\"<a target=\\\"__blank\\\" href=\\\"/Clubs/Detail/1915-Tero%20Padel%20Waterloo\\\">Tero Padel Waterloo (1915)</a></dd></dl>\\n<div>Valeur double 500 Valeur simple 30\"],\"debutTexte\":\" Fiche CLEVEN Hamilton (1113717) Club Tero Padel Waterloo (1915) Valeur double 500 Valeur simple 300 Saison 2027 Doubles 14 4 Première affiliation 19/01/2024 Actif depuis le 19/01/2024 Open Knockout Tournoi à poules doublon \"}}"
+  },
+  "/api/player?id=12": {
+   "status": 400,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Numéro d'affiliation invalide.\"}"
+  },
+  "/api/player?id=404404": {
+   "status": 502,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Le site de la fédération a répondu 404.\"}"
+  },
+  "/api/player?id=7777777": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"id\":7777777,\"nom\":\"CLEVEN Hamilton\",\"valeur_double\":500,\"doubles\":[14,4],\"saison\":2027,\"premiere_affiliation\":\"19/01/2024\",\"actif_depuis\":\"19/01/2024\",\"club\":{\"id\":1915,\"nom\":\"Tero Padel Waterloo\"},\"points\":null}"
+  },
+  "/api/player?id=6666666": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"id\":6666666,\"nom\":\"CLEVEN Hamilton\",\"valeur_double\":500,\"doubles\":[14,4],\"saison\":2027,\"premiere_affiliation\":\"19/01/2024\",\"actif_depuis\":\"19/01/2024\",\"club\":{\"id\":1915,\"nom\":\"Tero Padel Waterloo\"},\"points\":null}"
+  },
+  "/api/player-matches?id=1113717": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"v\":[{\"t\":\"T\",\"nom\":\"ROCH4PADEL CLUB\",\"date\":\"2026-12-05\",\"cat\":\"MD700 Masters\",\"par\":{\"nom\":\"DELVAUX Jordan\",\"p\":1000},\"pts\":1500,\"adv\":[{\"nom\":\"MYLONAS Adonis\",\"p\":700},{\"nom\":\"CLAERHOUDT Maxime\",\"p\":700}],\"ptsAdv\":1400,\"score\":\"6/4-6/0\"},{\"t\":\"T\",\"nom\":\"High 5 Padel\",\"date\":\"2026-10-04\",\"cat\":\"MD500\",\"par\":{\"nom\":\"CASTERMANS Cyril\",\"p\":500},\"pts\":1000,\"adv\":[{\"nom\":\"Edelsztein Ariel\",\"p\":500},{\"nom\":\"Motté Alec\",\"p\":400}],\"ptsAdv\":900,\"score\":\"0/0 WO Exc.\"},{\"t\":\"I\",\"nom\":\"Tero vs Mokko\",\"date\":\"2026-04-11\",\"cat\":\"Open 500\",\"par\":{\"nom\":\"X Y\",\"p\":500},\"pts\":1000,\"adv\":[{\"nom\":\"A B\",\"p\":500},{\"nom\":\"C D\",\"p\":400}],\"ptsAdv\":900,\"score\":\"6/3-6/3\"}],\"d\":[{\"t\":\"T\",\"nom\":\"LA CASA\",\"date\":\"2026-12-02\",\"cat\":\"MD700\",\"par\":{\"nom\":\"X Y\",\"p\":1000},\"pts\":1500,\"adv\":[{\"nom\":\"NEEF DE SAINVAL Quentin\",\"p\":700},{\"nom\":\"AKSOYEK Tom\",\"p\":500}],\"ptsAdv\":1200,\"score\":\"3/6-6/3\"}],\"depuis\":\"2026-06-22\"}"
+  },
+  "/api/player-matches?id=1113717&debug=1": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"v\":[{\"t\":\"T\",\"nom\":\"ROCH4PADEL CLUB\",\"date\":\"2026-12-05\",\"cat\":\"MD700 Masters\",\"par\":{\"nom\":\"DELVAUX Jordan\",\"p\":1000},\"pts\":1500,\"adv\":[{\"nom\":\"MYLONAS Adonis\",\"p\":700},{\"nom\":\"CLAERHOUDT Maxime\",\"p\":700}],\"ptsAdv\":1400,\"score\":\"6/4-6/0\"},{\"t\":\"T\",\"nom\":\"High 5 Padel\",\"date\":\"2026-10-04\",\"cat\":\"MD500\",\"par\":{\"nom\":\"CASTERMANS Cyril\",\"p\":500},\"pts\":1000,\"adv\":[{\"nom\":\"Edelsztein Ariel\",\"p\":500},{\"nom\":\"Motté Alec\",\"p\":400}],\"ptsAdv\":900,\"score\":\"0/0 WO Exc.\"},{\"t\":\"I\",\"nom\":\"Tero vs Mokko\",\"date\":\"2026-04-11\",\"cat\":\"Open 500\",\"par\":{\"nom\":\"X Y\",\"p\":500},\"pts\":1000,\"adv\":[{\"nom\":\"A B\",\"p\":500},{\"nom\":\"C D\",\"p\":400}],\"ptsAdv\":900,\"score\":\"6/3-6/3\"}],\"d\":[{\"t\":\"T\",\"nom\":\"LA CASA\",\"date\":\"2026-12-02\",\"cat\":\"MD700\",\"par\":{\"nom\":\"X Y\",\"p\":1000},\"pts\":1500,\"adv\":[{\"nom\":\"NEEF DE SAINVAL Quentin\",\"p\":700},{\"nom\":\"AKSOYEK Tom\",\"p\":500}],\"ptsAdv\":1200,\"score\":\"3/6-6/3\"}],\"depuis\":\"2026-06-22\",\"texte\":\" Toutes les compétitions Tournois Interclubs Période courante - depuis le 22/06/2026 Victoires Tournoi ROCH4PADEL CLUB le 05/12/2026 MD700 Masters Avec DELVAUX Jordan (P1000) 1500 pts Contre MYLONAS Adonis (P700) / CLAERHOUDT Maxime (P700) 1400 pts 6/4-6/0 Voir tableau Tournoi High 5 Padel le 04/10/2026 MD500 Avec CASTERMANS Cyril (P500) 1000 pts Contre Edelsztein Ariel (P500) / Motté Alec (P400) 900 pts 0/0 WO Exc. Voir tableau Interclubs Tero vs Mokko le 11/04/2026 Open 500 Avec X Y (P500) 1000 pts Contre A B (P500) / C D (P400) 900 pts 6/3-6/3 Voir tableau Défaites Tournoi LA CASA le 02/12/2026 MD700 Avec X Y (P1000) 1500 pts Contre NEEF DE SAINVAL Quentin (P700) / AKSOYEK Tom (P500) 1200 pts 3/6-6/3 Voir tableau \"}"
+  },
+  "/api/player-matches?id=6666666": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "null"
+  },
+  "/api/player-matches?id=6666666&debug=1": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"v\":[],\"d\":[],\"texte\":\" rien \"}"
+  },
+  "/api/player-matches?id=x": {
+   "status": 400,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Numéro d'affiliation invalide.\"}"
+  },
+  "/api/player-tournaments?id=1113717": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"tournois\":[{\"id\":101,\"nom\":\"Open Knockout\"},{\"id\":102,\"nom\":\"Tournoi à poules\"},{\"id\":103,\"nom\":\"Tournoi 103\"}]}"
+  },
+  "/api/player-tournaments?id=abc": {
+   "status": 400,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Numéro d'affiliation invalide.\"}"
+  },
+  "/api/tournaments": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=1800",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"tournois\":[{\"id\":101,\"nom\":\"Open 1\",\"debut\":\"01/12/2026\",\"fin\":\"03/12/2026\"},{\"id\":201,\"nom\":null,\"debut\":\"05/01/2027\",\"fin\":\"06/01/2027\"},{\"id\":301,\"nom\":null,\"debut\":\"10/02/2027\",\"fin\":\"11/02/2027\"},{\"id\":102,\"nom\":\"Open 2\",\"debut\":\"01/12/2026\",\"fin\":\"03/12/2026\"},{\"id\":202,\"nom\":null,\"debut\":\"05/01/2027\",\"fin\":\"06/01/2027\"},{\"id\":302,\"nom\":null,\"debut\":\"10/02/2027\",\"fin\":\"11/02/2027\"}]}"
+  },
+  "/api/tournaments-brief?ids=101,102,103,104,999,500,301": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=3600",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"tournois\":[{\"id\":101,\"nom\":\"OPEN KNOCKOUT\",\"debut\":\"01/11/2026\",\"fin\":\"03/11/2026\",\"club\":\"Padel Limelette\",\"categories\":[\"MD P500 Messieurs\",\"DD P300 Dames\",\"Mixte P700\"],\"club_id\":\"3\"},{\"id\":102,\"nom\":\"TOURNOI À POULES\",\"debut\":\"10/12/2026\",\"fin\":\"14/12/2026\",\"club\":\"Tero Padel Waterloo\",\"categories\":[\"MD P500 Messieurs\",\"DD P300 Dames\",\"Mixte P700\"],\"club_id\":\"1915\"},{\"id\":103,\"nom\":\"Open détail 103\",\"debut\":\"20/12/2026\",\"fin\":\"21/12/2026\",\"club\":\"Roch4Padel\",\"categories\":[\"MD P500 Messieurs\",\"DD P300 Dames\",\"Mixte P700\"],\"club_id\":null},{\"id\":104,\"nom\":\"Open détail 104\",\"debut\":\"01/12/2026\",\"fin\":\"02/12/2026\",\"club\":\"Tournoi détail ${id}\",\"categories\":[\"MD P500 Messieurs\",\"DD P300 Dames\",\"Mixte P700\"],\"club_id\":null},{\"id\":999,\"nom\":\"Open détail 999\",\"debut\":\"01/12/2026\",\"fin\":\"02/12/2026\",\"club\":\"OPEN DETAIL 999\",\"categories\":[\"MD 500\",\"DD 300\",\"MX 700\"],\"club_id\":null},{\"id\":500,\"nom\":\"Open détail 500\",\"debut\":\"01/12/2026\",\"fin\":\"02/12/2026\",\"club\":\"OPEN DETAIL 500\",\"categories\":[\"MD 500\",\"DD 300\",\"MX 700\"]},{\"id\":301,\"nom\":null,\"debut\":null,\"fin\":null,\"club\":null,\"categories\":[\"MD P500 Messieurs\",\"DD P300 Dames\",\"Mixte P700\"],\"club_id\":null}]}"
+  },
+  "/api/tournaments-brief?ids=101&debug=1": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=3600",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"tournois\":[{\"id\":101,\"nom\":\"OPEN KNOCKOUT\",\"debut\":\"01/11/2026\",\"fin\":\"03/11/2026\",\"club\":\"Padel Limelette\",\"categories\":[\"MD P500 Messieurs\",\"DD P300 Dames\",\"Mixte P700\"],\"club_id\":\"3\"}]}"
+  },
+  "/api/tournaments-brief?ids=zz": {
+   "status": 400,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Aucun numéro de tournoi.\"}"
+  },
+  "/api/tournaments-brief": {
+   "status": 400,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Aucun numéro de tournoi.\"}"
+  },
+  "/api/clubs?ids=3~Padel%20Limelette,7~Roch,9,1915": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=86400",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"clubs\":[{\"id\":3,\"adresse\":\"Rue du Padel 12, 1380 Lasne\",\"cp\":\"1380\",\"ville\":\"Lasne\"},{\"id\":7,\"adresse\":\"Rue 5, 1000 Bruxelles\",\"cp\":\"1000\",\"ville\":\"Bruxelles\"},{\"id\":9,\"adresse\":null,\"cp\":null,\"ville\":null},{\"id\":1915,\"adresse\":null,\"cp\":null,\"ville\":null}]}"
+  },
+  "/api/clubs?ids=": {
+   "status": 400,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Aucun club.\"}"
+  },
+  "/api/club-debug?id=101": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"liens\":[{\"texte\":\"Club\",\"href\":\"/Clubs/Detail/3-Padel\"}],\"page\":\"Adresse | Rue du Padel 12 | 1380 Lasne | Téléphone 02\"}"
+  },
+  "/api/club-debug?id=zz": {
+   "status": 400,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Numéro de tournoi invalide.\"}"
+  },
+  "/api/tournament-info?id=101": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=3600",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"id\":101,\"nom\":\"OPEN DETAIL 101\",\"titre\":\"OPEN KNOCKOUT\",\"titre_complet\":\"101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN KNOCKOUT\",\"club\":\"3 - PADEL LIMELETTE\",\"club_id\":\"3\",\"club_nom\":\"Padel Limelette\",\"debut\":\"01/12/2026\",\"fin\":\"02/12/2026\",\"source\":\"h1\"}"
+  },
+  "/api/tournament-info?id=102&debug=1": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=3600",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"id\":102,\"nom\":\"OPEN DETAIL 102\",\"titre\":\"TOURNOI À POULES\",\"titre_complet\":\"102 [1915 - Tero Padel Waterloo] - Du 10/12/2026 au 14/12/2026 - TOURNOI À POULES\",\"club\":\"1915 - Tero Padel Waterloo\",\"club_id\":\"1915\",\"club_nom\":\"Tero Padel Waterloo\",\"debut\":\"01/12/2026\",\"fin\":\"02/12/2026\",\"source\":\"h1\",\"debug\":{\"titres_connus\":1,\"h1\":\"OPEN DETAIL 102\",\"detail\":\"Open détail 102\"}}"
+  },
+  "/api/tournament-info?id=104": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=3600",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"id\":104,\"nom\":\"Tournoi détail ${id}\",\"club\":null,\"club_id\":null,\"club_nom\":null,\"debut\":\"01/12/2026\",\"fin\":\"02/12/2026\",\"source\":\"h1\"}"
+  },
+  "/api/tournament-info?id=x": {
+   "status": 400,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Numéro de tournoi invalide.\"}"
+  },
+  "/api/tournament?id=101&player=1113717": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"id\":101,\"nom\":\"Open Knockout\",\"joueur_recherche\":\"1113717\",\"categorie\":{\"id\":111,\"nom\":\"MD P500 Messieurs\"},\"poule\":\"Poule A\",\"paire\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}],\"club\":\"Club 0\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},\"adversaires\":[{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\"},{\"nom\":\"DUPONT Luc\",\"id\":\"12\"}],\"club\":\"Club 1\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\"},{\"nom\":\"SIMON Tom\",\"id\":\"14\"}],\"club\":\"Club 2\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}}],\"matches\":[{\"equipe\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}]},\"horaire\":\"12/12/2026 10:00\",\"score\":\"6-3-6-4\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\"},{\"nom\":\"DUPONT Luc\",\"id\":\"12\"}]},\"score\":\"3-6\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\"},{\"nom\":\"SIMON Tom\",\"id\":\"14\"}]},\"horaire\":\"12/12/2026 10:00\",\"score\":\"\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}]},\"score\":\"\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"A\",\"id\":\"1\"},{\"nom\":\"B\",\"id\":\"2\"}]},\"horaire\":\"12/12/2026 10:00\",\"score\":\"6-0\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"C\",\"id\":\"3\"},{\"nom\":\"D\",\"id\":\"4\"}]},\"score\":\"0-6\"}],\"type\":\"poule\",\"disponible\":true,\"incomplet\":false,\"poules\":[{\"nom\":\"Poule A\",\"equipes\":[{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}],\"club\":\"Club 0\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\"},{\"nom\":\"DUPONT Luc\",\"id\":\"12\"}],\"club\":\"Club 1\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\"},{\"nom\":\"SIMON Tom\",\"id\":\"14\"}],\"club\":\"Club 2\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}}]}],\"poule_info\":{\"nom\":\"Poule A\",\"equipes\":[{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}],\"club\":\"Club 0\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\"},{\"nom\":\"DUPONT Luc\",\"id\":\"12\"}],\"club\":\"Club 1\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\"},{\"nom\":\"SIMON Tom\",\"id\":\"14\"}],\"club\":\"Club 2\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}}],\"matchs\":[{\"tour\":\"Tour 1\",\"horaire\":\"12/12/2026 10:00\",\"score\":\"6-3-6-4 / 3-6\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\",\"valeur\":500},{\"nom\":\"DUPONT Luc\",\"id\":\"12\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},{\"tour\":\"Tour 2\",\"horaire\":\"12/12/2026 10:00\",\"score\":null,\"vainqueur\":null,\"paire_1\":{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\",\"valeur\":500},{\"nom\":\"SIMON Tom\",\"id\":\"14\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},{\"tour\":\"Tour 3\",\"horaire\":\"12/12/2026 10:00\",\"score\":\"6-0 0-6\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"A\",\"id\":\"1\",\"valeur\":500},{\"nom\":\"B\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"C\",\"id\":\"3\",\"valeur\":500},{\"nom\":\"D\",\"id\":\"4\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}}]},\"tableau_info\":{\"nom\":\"Phase finale\",\"rounds\":[{\"tour\":\"1/4 FINALE\",\"matchs\":[{\"tour\":\"1/4 FINALE\",\"horaire\":null,\"score\":\"6-4-6-3 / 4-3\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\",\"valeur\":500},{\"nom\":\"DUPONT Luc\",\"id\":\"12\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},{\"tour\":\"1/4 FINALE\",\"horaire\":null,\"score\":\"0-6\",\"vainqueur\":2,\"paire_1\":{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\",\"valeur\":500},{\"nom\":\"SIMON Tom\",\"id\":\"14\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"PETIT Jean\",\"id\":\"15\",\"valeur\":500},{\"nom\":\"MOREAU Eric\",\"id\":\"16\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},null,null]},{\"tour\":\"1/2 FINALE\",\"matchs\":[{\"tour\":\"1/2 FINALE\",\"horaire\":null,\"score\":\"7-6-6-3 / 6-4\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"PETIT Jean\",\"id\":\"15\",\"valeur\":500},{\"nom\":\"MOREAU Eric\",\"id\":\"16\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}}]}],\"paire\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}}}"
+  },
+  "/api/tournament?id=101&player=CLEVEN%20hamilton": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"id\":101,\"nom\":\"Open Knockout\",\"joueur_recherche\":\"CLEVEN hamilton\",\"categorie\":{\"id\":111,\"nom\":\"MD P500 Messieurs\"},\"poule\":\"Poule A\",\"paire\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}],\"club\":\"Club 0\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},\"adversaires\":[{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\"},{\"nom\":\"DUPONT Luc\",\"id\":\"12\"}],\"club\":\"Club 1\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\"},{\"nom\":\"SIMON Tom\",\"id\":\"14\"}],\"club\":\"Club 2\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}}],\"matches\":[{\"equipe\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}]},\"horaire\":\"12/12/2026 10:00\",\"score\":\"6-3-6-4\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\"},{\"nom\":\"DUPONT Luc\",\"id\":\"12\"}]},\"score\":\"3-6\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\"},{\"nom\":\"SIMON Tom\",\"id\":\"14\"}]},\"horaire\":\"12/12/2026 10:00\",\"score\":\"\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}]},\"score\":\"\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"A\",\"id\":\"1\"},{\"nom\":\"B\",\"id\":\"2\"}]},\"horaire\":\"12/12/2026 10:00\",\"score\":\"6-0\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"C\",\"id\":\"3\"},{\"nom\":\"D\",\"id\":\"4\"}]},\"score\":\"0-6\"}],\"type\":\"poule\",\"disponible\":true,\"incomplet\":false,\"poules\":[{\"nom\":\"Poule A\",\"equipes\":[{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}],\"club\":\"Club 0\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\"},{\"nom\":\"DUPONT Luc\",\"id\":\"12\"}],\"club\":\"Club 1\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\"},{\"nom\":\"SIMON Tom\",\"id\":\"14\"}],\"club\":\"Club 2\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}}]}],\"poule_info\":{\"nom\":\"Poule A\",\"equipes\":[{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}],\"club\":\"Club 0\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\"},{\"nom\":\"DUPONT Luc\",\"id\":\"12\"}],\"club\":\"Club 1\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\"},{\"nom\":\"SIMON Tom\",\"id\":\"14\"}],\"club\":\"Club 2\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}}],\"matchs\":[{\"tour\":\"Tour 1\",\"horaire\":\"12/12/2026 10:00\",\"score\":\"6-3-6-4 / 3-6\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\",\"valeur\":500},{\"nom\":\"DUPONT Luc\",\"id\":\"12\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},{\"tour\":\"Tour 2\",\"horaire\":\"12/12/2026 10:00\",\"score\":null,\"vainqueur\":null,\"paire_1\":{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\",\"valeur\":500},{\"nom\":\"SIMON Tom\",\"id\":\"14\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},{\"tour\":\"Tour 3\",\"horaire\":\"12/12/2026 10:00\",\"score\":\"6-0 0-6\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"A\",\"id\":\"1\",\"valeur\":500},{\"nom\":\"B\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"C\",\"id\":\"3\",\"valeur\":500},{\"nom\":\"D\",\"id\":\"4\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}}]},\"tableau_info\":{\"nom\":\"Phase finale\",\"rounds\":[{\"tour\":\"1/4 FINALE\",\"matchs\":[{\"tour\":\"1/4 FINALE\",\"horaire\":null,\"score\":\"6-4-6-3 / 4-3\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\",\"valeur\":500},{\"nom\":\"DUPONT Luc\",\"id\":\"12\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},{\"tour\":\"1/4 FINALE\",\"horaire\":null,\"score\":\"0-6\",\"vainqueur\":2,\"paire_1\":{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\",\"valeur\":500},{\"nom\":\"SIMON Tom\",\"id\":\"14\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"PETIT Jean\",\"id\":\"15\",\"valeur\":500},{\"nom\":\"MOREAU Eric\",\"id\":\"16\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},null,null]},{\"tour\":\"1/2 FINALE\",\"matchs\":[{\"tour\":\"1/2 FINALE\",\"horaire\":null,\"score\":\"7-6-6-3 / 6-4\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"PETIT Jean\",\"id\":\"15\",\"valeur\":500},{\"nom\":\"MOREAU Eric\",\"id\":\"16\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}}]}],\"paire\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}}}"
+  },
+  "/api/tournament?id=101&player=1113717&debug=1": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"id\":101,\"nom\":\"Open Knockout\",\"joueur_recherche\":\"1113717\",\"categorie\":{\"id\":111,\"nom\":\"MD P500 Messieurs\"},\"poule\":\"Poule A\",\"paire\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}],\"club\":\"Club 0\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},\"adversaires\":[{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\"},{\"nom\":\"DUPONT Luc\",\"id\":\"12\"}],\"club\":\"Club 1\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\"},{\"nom\":\"SIMON Tom\",\"id\":\"14\"}],\"club\":\"Club 2\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}}],\"matches\":[{\"equipe\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}]},\"horaire\":\"12/12/2026 10:00\",\"score\":\"6-3-6-4\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\"},{\"nom\":\"DUPONT Luc\",\"id\":\"12\"}]},\"score\":\"3-6\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\"},{\"nom\":\"SIMON Tom\",\"id\":\"14\"}]},\"horaire\":\"12/12/2026 10:00\",\"score\":\"\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}]},\"score\":\"\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"A\",\"id\":\"1\"},{\"nom\":\"B\",\"id\":\"2\"}]},\"horaire\":\"12/12/2026 10:00\",\"score\":\"6-0\"},{\"equipe\":{\"joueurs\":[{\"nom\":\"C\",\"id\":\"3\"},{\"nom\":\"D\",\"id\":\"4\"}]},\"score\":\"0-6\"}],\"type\":\"poule\",\"disponible\":true,\"incomplet\":false,\"debug\":[{\"categorie\":\"MD P500 Messieurs\",\"tableaux\":[{\"code\":\"SA\",\"nom\":\"Poule A\",\"equipes\":3},{\"code\":\"SB\",\"nom\":\"Poule B\",\"equipes\":0},{\"code\":\"F\",\"nom\":\"Phase finale\",\"matchs\":3}]}],\"poules\":[{\"nom\":\"Poule A\",\"equipes\":[{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}],\"club\":\"Club 0\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\"},{\"nom\":\"DUPONT Luc\",\"id\":\"12\"}],\"club\":\"Club 1\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\"},{\"nom\":\"SIMON Tom\",\"id\":\"14\"}],\"club\":\"Club 2\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}}]}],\"poule_info\":{\"nom\":\"Poule A\",\"equipes\":[{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}],\"club\":\"Club 0\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\"},{\"nom\":\"DUPONT Luc\",\"id\":\"12\"}],\"club\":\"Club 1\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\"},{\"nom\":\"SIMON Tom\",\"id\":\"14\"}],\"club\":\"Club 2\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}}],\"matchs\":[{\"tour\":\"Tour 1\",\"horaire\":\"12/12/2026 10:00\",\"score\":\"6-3-6-4 / 3-6\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\",\"valeur\":500},{\"nom\":\"DUPONT Luc\",\"id\":\"12\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},{\"tour\":\"Tour 2\",\"horaire\":\"12/12/2026 10:00\",\"score\":null,\"vainqueur\":null,\"paire_1\":{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\",\"valeur\":500},{\"nom\":\"SIMON Tom\",\"id\":\"14\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},{\"tour\":\"Tour 3\",\"horaire\":\"12/12/2026 10:00\",\"score\":\"6-0 0-6\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"A\",\"id\":\"1\",\"valeur\":500},{\"nom\":\"B\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"C\",\"id\":\"3\",\"valeur\":500},{\"nom\":\"D\",\"id\":\"4\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}}]},\"tableau_info\":{\"nom\":\"Phase finale\",\"rounds\":[{\"tour\":\"1/4 FINALE\",\"matchs\":[{\"tour\":\"1/4 FINALE\",\"horaire\":null,\"score\":\"6-4-6-3 / 4-3\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\",\"valeur\":500},{\"nom\":\"DUPONT Luc\",\"id\":\"12\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},{\"tour\":\"1/4 FINALE\",\"horaire\":null,\"score\":\"0-6\",\"vainqueur\":2,\"paire_1\":{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\",\"valeur\":500},{\"nom\":\"SIMON Tom\",\"id\":\"14\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"PETIT Jean\",\"id\":\"15\",\"valeur\":500},{\"nom\":\"MOREAU Eric\",\"id\":\"16\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},null,null]},{\"tour\":\"1/2 FINALE\",\"matchs\":[{\"tour\":\"1/2 FINALE\",\"horaire\":null,\"score\":\"7-6-6-3 / 6-4\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"PETIT Jean\",\"id\":\"15\",\"valeur\":500},{\"nom\":\"MOREAU Eric\",\"id\":\"16\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}}]}],\"paire\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}}}"
+  },
+  "/api/tournament?id=101&player=PETIT": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"id\":101,\"nom\":\"Open Knockout\",\"joueur_recherche\":\"PETIT\",\"categorie\":{\"id\":111,\"nom\":\"MD P500 Messieurs\"},\"poule\":\"Phase finale\",\"paire\":{\"joueurs\":[{\"nom\":\"PETIT Jean\",\"id\":\"15\",\"valeur\":500},{\"nom\":\"MOREAU Eric\",\"id\":\"16\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"adversaires\":[{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\",\"valeur\":500},{\"nom\":\"SIMON Tom\",\"id\":\"14\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{},\"direct\":true,\"tour\":\"1/4 FINALE\"},{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{},\"direct\":true,\"tour\":\"1/2 FINALE\"},{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\",\"valeur\":500},{\"nom\":\"DUPONT Luc\",\"id\":\"12\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{},\"direct\":false}],\"matches\":[{\"tour\":\"1/4 FINALE\",\"horaire\":null,\"score\":\"6-4-6-3 / 4-3\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\",\"valeur\":500},{\"nom\":\"DUPONT Luc\",\"id\":\"12\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},{\"tour\":\"1/4 FINALE\",\"horaire\":null,\"score\":\"0-6\",\"vainqueur\":2,\"paire_1\":{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\",\"valeur\":500},{\"nom\":\"SIMON Tom\",\"id\":\"14\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"PETIT Jean\",\"id\":\"15\",\"valeur\":500},{\"nom\":\"MOREAU Eric\",\"id\":\"16\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},{\"tour\":\"1/2 FINALE\",\"horaire\":null,\"score\":\"7-6-6-3 / 6-4\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"PETIT Jean\",\"id\":\"15\",\"valeur\":500},{\"nom\":\"MOREAU Eric\",\"id\":\"16\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}}],\"type\":\"tableau\",\"disponible\":true,\"incomplet\":false,\"poules\":[{\"nom\":\"Poule A\",\"equipes\":[{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\"},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\"}],\"club\":\"Club 0\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\"},{\"nom\":\"DUPONT Luc\",\"id\":\"12\"}],\"club\":\"Club 1\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}},{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\"},{\"nom\":\"SIMON Tom\",\"id\":\"14\"}],\"club\":\"Club 2\",\"statistiques\":{\"J\":\"3\",\"V\":\"2\",\"D\":\"1\",\"SG\":\"4\",\"SP\":\"2\",\"JG\":\"30\",\"JP\":\"20\",\"LL\":\"0\"}}]}],\"tableau_info\":{\"nom\":\"Phase finale\",\"rounds\":[{\"tour\":\"1/4 FINALE\",\"matchs\":[{\"tour\":\"1/4 FINALE\",\"horaire\":null,\"score\":\"6-4-6-3 / 4-3\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"MARTIN Paul\",\"id\":\"11\",\"valeur\":500},{\"nom\":\"DUPONT Luc\",\"id\":\"12\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},{\"tour\":\"1/4 FINALE\",\"horaire\":null,\"score\":\"0-6\",\"vainqueur\":2,\"paire_1\":{\"joueurs\":[{\"nom\":\"LEROY Marc\",\"id\":\"13\",\"valeur\":500},{\"nom\":\"SIMON Tom\",\"id\":\"14\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"PETIT Jean\",\"id\":\"15\",\"valeur\":500},{\"nom\":\"MOREAU Eric\",\"id\":\"16\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}},null,null]},{\"tour\":\"1/2 FINALE\",\"matchs\":[{\"tour\":\"1/2 FINALE\",\"horaire\":null,\"score\":\"7-6-6-3 / 6-4\",\"vainqueur\":1,\"paire_1\":{\"joueurs\":[{\"nom\":\"CLEVEN Hamilton\",\"id\":\"1113717\",\"valeur\":500},{\"nom\":\"DELVAUX Jordan\",\"id\":\"2\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}},\"paire_2\":{\"joueurs\":[{\"nom\":\"PETIT Jean\",\"id\":\"15\",\"valeur\":500},{\"nom\":\"MOREAU Eric\",\"id\":\"16\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}}]}],\"paire\":{\"joueurs\":[{\"nom\":\"PETIT Jean\",\"id\":\"15\",\"valeur\":500},{\"nom\":\"MOREAU Eric\",\"id\":\"16\",\"valeur\":700}],\"club\":\"Club X\",\"statistiques\":{}}}}"
+  },
+  "/api/tournament?id=101&player=inconnu": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "cache-control": "public, max-age=300",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"id\":101,\"nom\":\"Open Knockout\",\"joueur_recherche\":\"inconnu\",\"categorie\":null,\"poule\":null,\"paire\":null,\"adversaires\":[],\"matches\":[],\"type\":null,\"disponible\":true,\"incomplet\":false}"
+  },
+  "/api/tournament?id=999&player=1113717": {
+   "status": 404,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Tournoi introuvable ou sans catégories.\"}"
+  },
+  "/api/tournament?id=500&player=1113717": {
+   "status": 502,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Le site de la fédération a répondu 500.\"}"
+  },
+  "/api/tournament?id=101": {
+   "status": 400,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Indique le numéro du tournoi et un joueur.\"}"
+  },
+  "/api/tournament?id=zz&player=1": {
+   "status": 400,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Indique le numéro du tournoi et un joueur.\"}"
+  },
+  "/api/inconnue": {
+   "status": 404,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Route inconnue.\"}"
+  },
+  "/": {
+   "status": 404,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "application/json; charset=utf-8"
+   },
+   "body": "{\"error\":\"Route inconnue.\"}"
+  },
+  "__cache": {
+   "appels1": 2,
+   "appels2": 0,
+   "status": 200
+  },
+  "__options": {
+   "status": 200,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*"
+   }
+  },
+  "radio t.mp3 {}": {
+   "status": 200,
+   "headers": {
+    "accept-ranges": "bytes",
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "Content-Range, Content-Length",
+    "cache-control": "public, max-age=86400",
+    "content-length": "100",
+    "content-type": "audio/mpeg"
+   },
+   "len": 100,
+   "head": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "radio t.mp3 {\"range\":\"bytes=10-19\"}": {
+   "status": 206,
+   "headers": {
+    "accept-ranges": "bytes",
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "Content-Range, Content-Length",
+    "cache-control": "public, max-age=86400",
+    "content-length": "10",
+    "content-range": "bytes 10-19/100",
+    "content-type": "audio/mpeg"
+   },
+   "len": 10,
+   "head": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  },
+  "radio t.mp3 {\"range\":\"bytes=90-\"}": {
+   "status": 206,
+   "headers": {
+    "accept-ranges": "bytes",
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "Content-Range, Content-Length",
+    "cache-control": "public, max-age=86400",
+    "content-length": "10",
+    "content-range": "bytes 90-99/100",
+    "content-type": "audio/mpeg"
+   },
+   "len": 10,
+   "head": [
+    90,
+    91,
+    92,
+    93,
+    94,
+    95
+   ]
+  },
+  "radio t.mp3 {\"range\":\"bytes=-5\"}": {
+   "status": 206,
+   "headers": {
+    "accept-ranges": "bytes",
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "Content-Range, Content-Length",
+    "cache-control": "public, max-age=86400",
+    "content-length": "5",
+    "content-range": "bytes 95-99/100",
+    "content-type": "audio/mpeg"
+   },
+   "len": 5,
+   "head": [
+    95,
+    96,
+    97,
+    98,
+    99
+   ]
+  },
+  "radio t.mp3 {\"range\":\"bytes=500-600\"}": {
+   "status": 416,
+   "headers": {
+    "accept-ranges": "bytes",
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "Content-Range, Content-Length",
+    "cache-control": "public, max-age=86400",
+    "content-range": "bytes */100",
+    "content-type": "audio/mpeg"
+   },
+   "len": 0,
+   "head": []
+  },
+  "radio t.mp3 {\"range\":\"bytes=5-2\"}": {
+   "status": 416,
+   "headers": {
+    "accept-ranges": "bytes",
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "Content-Range, Content-Length",
+    "cache-control": "public, max-age=86400",
+    "content-range": "bytes */100",
+    "content-type": "audio/mpeg"
+   },
+   "len": 0,
+   "head": []
+  },
+  "radio tracks.json {}": {
+   "status": 200,
+   "headers": {
+    "accept-ranges": "bytes",
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "Content-Range, Content-Length",
+    "cache-control": "public, max-age=300",
+    "content-length": "15",
+    "content-type": "application/json"
+   },
+   "len": 15,
+   "head": [
+    91,
+    123,
+    34,
+    102,
+    34,
+    58
+   ]
+  },
+  "radio nope.mp3 {}": {
+   "status": 404,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "text/plain;charset=UTF-8"
+   },
+   "len": 9,
+   "head": [
+    78,
+    111,
+    116,
+    32,
+    102,
+    111
+   ]
+  },
+  "radio %E0%A4%A {}": {
+   "status": 404,
+   "headers": {
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "content-type": "text/plain;charset=UTF-8"
+   },
+   "len": 9,
+   "head": [
+    78,
+    111,
+    116,
+    32,
+    102,
+    111
+   ]
+  },
+  "radio sans KV": {
+   "status": 404
+  },
+  "radio HEAD": {
+   "status": 200,
+   "headers": {
+    "accept-ranges": "bytes",
+    "access-control-allow-headers": "Content-Type",
+    "access-control-allow-methods": "GET, OPTIONS",
+    "access-control-allow-origin": "*",
+    "access-control-expose-headers": "Content-Range, Content-Length",
+    "cache-control": "public, max-age=86400",
+    "content-length": "100",
+    "content-type": "audio/mpeg"
+   }
+  }
+ },
+ "fn": {
+  "extractTeams [\"<html><body><table class=\\\"serieTable\\\"><tbody><tr class=\\\"rgRow\\\"><td>1</td><": [
+   {
+    "joueurs": [
+     {
+      "nom": "CLEVEN Hamilton",
+      "id": "1113717"
+     },
+     {
+      "nom": "DELVAUX Jordan",
+      "id": "2"
+     }
+    ],
+    "club": "Club 0",
+    "statistiques": {
+     "J": "3",
+     "V": "2",
+     "D": "1",
+     "SG": "4",
+     "SP": "2",
+     "JG": "30",
+     "JP": "20",
+     "LL": "0"
+    }
+   },
+   {
+    "joueurs": [
+     {
+      "nom": "MARTIN Paul",
+      "id": "11"
+     },
+     {
+      "nom": "DUPONT Luc",
+      "id": "12"
+     }
+    ],
+    "club": "Club 1",
+    "statistiques": {
+     "J": "3",
+     "V": "2",
+     "D": "1",
+     "SG": "4",
+     "SP": "2",
+     "JG": "30",
+     "JP": "20",
+     "LL": "0"
+    }
+   },
+   {
+    "joueurs": [
+     {
+      "nom": "LEROY Marc",
+      "id": "13"
+     },
+     {
+      "nom": "SIMON Tom",
+      "id": "14"
+     }
+    ],
+    "club": "Club 2",
+    "statistiques": {
+     "J": "3",
+     "V": "2",
+     "D": "1",
+     "SG": "4",
+     "SP": "2",
+     "JG": "30",
+     "JP": "20",
+     "LL": "0"
+    }
+   }
+  ],
+  "extractMatches [\"<html><body><table class=\\\"serieTable\\\"><tbody><tr class=\\\"rgRow\\\"><td>1</td><": [
+   {
+    "equipe": {
+     "joueurs": [
+      {
+       "nom": "CLEVEN Hamilton",
+       "id": "1113717"
+      },
+      {
+       "nom": "DELVAUX Jordan",
+       "id": "2"
+      }
+     ]
+    },
+    "horaire": "12/12/2026 10:00",
+    "score": "6-3-6-4"
+   },
+   {
+    "equipe": {
+     "joueurs": [
+      {
+       "nom": "MARTIN Paul",
+       "id": "11"
+      },
+      {
+       "nom": "DUPONT Luc",
+       "id": "12"
+      }
+     ]
+    },
+    "score": "3-6"
+   },
+   {
+    "equipe": {
+     "joueurs": [
+      {
+       "nom": "LEROY Marc",
+       "id": "13"
+      },
+      {
+       "nom": "SIMON Tom",
+       "id": "14"
+      }
+     ]
+    },
+    "horaire": "12/12/2026 10:00",
+    "score": ""
+   },
+   {
+    "equipe": {
+     "joueurs": [
+      {
+       "nom": "CLEVEN Hamilton",
+       "id": "1113717"
+      },
+      {
+       "nom": "DELVAUX Jordan",
+       "id": "2"
+      }
+     ]
+    },
+    "score": ""
+   },
+   {
+    "equipe": {
+     "joueurs": [
+      {
+       "nom": "A",
+       "id": "1"
+      },
+      {
+       "nom": "B",
+       "id": "2"
+      }
+     ]
+    },
+    "horaire": "12/12/2026 10:00",
+    "score": "6-0"
+   },
+   {
+    "equipe": {
+     "joueurs": [
+      {
+       "nom": "C",
+       "id": "3"
+      },
+      {
+       "nom": "D",
+       "id": "4"
+      }
+     ]
+    },
+    "score": "0-6"
+   }
+  ],
+  "parsePoolMatches [\"<html><body><table class=\\\"serieTable\\\"><tbody><tr class=\\\"rgRow\\\"><td>1</td><": [
+   {
+    "tour": "Tour 1",
+    "horaire": "12/12/2026 10:00",
+    "score": "6-3-6-4 / 3-6",
+    "vainqueur": 1,
+    "paire_1": {
+     "joueurs": [
+      {
+       "nom": "CLEVEN Hamilton",
+       "id": "1113717",
+       "valeur": 500
+      },
+      {
+       "nom": "DELVAUX Jordan",
+       "id": "2",
+       "valeur": 700
+      }
+     ],
+     "club": "Club X",
+     "statistiques": {}
+    },
+    "paire_2": {
+     "joueurs": [
+      {
+       "nom": "MARTIN Paul",
+       "id": "11",
+       "valeur": 500
+      },
+      {
+       "nom": "DUPONT Luc",
+       "id": "12",
+       "valeur": 700
+      }
+     ],
+     "club": "Club X",
+     "statistiques": {}
+    }
+   },
+   {
+    "tour": "Tour 2",
+    "horaire": "12/12/2026 10:00",
+    "score": null,
+    "vainqueur": null,
+    "paire_1": {
+     "joueurs": [
+      {
+       "nom": "LEROY Marc",
+       "id": "13",
+       "valeur": 500
+      },
+      {
+       "nom": "SIMON Tom",
+       "id": "14",
+       "valeur": 700
+      }
+     ],
+     "club": "Club X",
+     "statistiques": {}
+    },
+    "paire_2": {
+     "joueurs": [
+      {
+       "nom": "CLEVEN Hamilton",
+       "id": "1113717",
+       "valeur": 500
+      },
+      {
+       "nom": "DELVAUX Jordan",
+       "id": "2",
+       "valeur": 700
+      }
+     ],
+     "club": "Club X",
+     "statistiques": {}
+    }
+   },
+   {
+    "tour": "Tour 3",
+    "horaire": "12/12/2026 10:00",
+    "score": "6-0 0-6",
+    "vainqueur": 1,
+    "paire_1": {
+     "joueurs": [
+      {
+       "nom": "A",
+       "id": "1",
+       "valeur": 500
+      },
+      {
+       "nom": "B",
+       "id": "2",
+       "valeur": 700
+      }
+     ],
+     "club": "Club X",
+     "statistiques": {}
+    },
+    "paire_2": {
+     "joueurs": [
+      {
+       "nom": "C",
+       "id": "3",
+       "valeur": 500
+      },
+      {
+       "nom": "D",
+       "id": "4",
+       "valeur": 700
+      }
+     ],
+     "club": "Club X",
+     "statistiques": {}
+    }
+   }
+  ],
+  "parsePlayer [\"<html><body><table class=\\\"serieTable\\\"><tbody><tr class=\\\"rgRow\\\"><td>1</td><": {
+   "id": 1113717,
+   "nom": null,
+   "valeur_double": null,
+   "doubles": null,
+   "saison": null,
+   "premiere_affiliation": null,
+   "actif_depuis": null,
+   "club": null
+  },
+  "parseMatches [\"<html><body><table class=\\\"serieTable\\\"><tbody><tr class=\\\"rgRow\\\"><td>1</td><": {
+   "v": [],
+   "d": [],
+   "texte": " 1 3 2 1 4 2 30 20 0 CLEVEN Hamilton DELVAUX Jordan 2 3 2 1 4 2 30 20 0 MARTIN Paul DUPONT Luc 3 3 2 1 4 2 30 20 0 LEROY Marc SIMON Tom x "
+  },
+  "parseRanking [\"<html><body><table class=\\\"serieTable\\\"><tbody><tr class=\\\"rgRow\\\"><td>1</td><": null,
+  "parsePlayerTournaments [\"<html><body><table class=\\\"serieTable\\\"><tbody><tr class=\\\"rgRow\\\"><td>1</td><": [],
+  "parseTournamentHeader [\"<html><body><table class=\\\"serieTable\\\"><tbody><tr class=\\\"rgRow\\\"><td>1</td><": null,
+  "detailHeading [\"<html><body><table class=\\\"serieTable\\\"><tbody><tr class=\\\"rgRow\\\"><td>1</td><": {
+   "titre": null,
+   "debut": null,
+   "fin": null
+  },
+  "detailTitle [\"<html><body><table class=\\\"serieTable\\\"><tbody><tr class=\\\"rgRow\\\"><td>1</td><": null,
+  "detailCategories [\"<html><body><table class=\\\"serieTable\\\"><tbody><tr class=\\\"rgRow\\\"><td>1</td><": [],
+  "parseClubAddress [\"<html><body><table class=\\\"serieTable\\\"><tbody><tr class=\\\"rgRow\\\"><td>1</td><": null,
+  "collectTitles team": [],
+  "parseTournamentList team": [],
+  "collectTitles pool": [],
+  "parseTournamentList pool": [],
+  "extractTeams [\"<html></html>\"]": [],
+  "extractMatches [\"<html></html>\"]": [],
+  "parsePoolMatches [\"<html></html>\"]": [],
+  "parsePlayer [\"<html></html>\",1113717]": {
+   "id": 1113717,
+   "nom": null,
+   "valeur_double": null,
+   "doubles": null,
+   "saison": null,
+   "premiere_affiliation": null,
+   "actif_depuis": null,
+   "club": null
+  },
+  "parseMatches [\"<html></html>\"]": null,
+  "parseMatches [\"<html></html>\",true]": {
+   "v": [],
+   "d": [],
+   "texte": " "
+  },
+  "parseRanking [\"<html></html>\"]": null,
+  "parsePlayerTournaments [\"<html></html>\"]": [],
+  "parseTournamentHeader [\"<html></html>\",101]": null,
+  "detailHeading [\"<html></html>\"]": {
+   "titre": null,
+   "debut": null,
+   "fin": null
+  },
+  "detailTitle [\"<html></html>\",101]": null,
+  "detailCategories [\"<html></html>\"]": [],
+  "parseClubAddress [\"<html></html>\"]": null,
+  "collectTitles empty": [],
+  "parseTournamentList empty": [],
+  "extractTeams [\"<html><body><div class=\\\"title\\\"><h1>Fiche</h1></div><h2>CLEVEN Hamilton (1113": [],
+  "extractMatches [\"<html><body><div class=\\\"title\\\"><h1>Fiche</h1></div><h2>CLEVEN Hamilton (1113": [],
+  "parsePoolMatches [\"<html><body><div class=\\\"title\\\"><h1>Fiche</h1></div><h2>CLEVEN Hamilton (1113": [],
+  "parsePlayer [\"<html><body><div class=\\\"title\\\"><h1>Fiche</h1></div><h2>CLEVEN Hamilton (1113": {
+   "id": 1113717,
+   "nom": "CLEVEN Hamilton",
+   "valeur_double": 500,
+   "doubles": [
+    14,
+    4
+   ],
+   "saison": 2027,
+   "premiere_affiliation": "19/01/2024",
+   "actif_depuis": "19/01/2024",
+   "club": {
+    "id": 1915,
+    "nom": "Tero Padel Waterloo"
+   }
+  },
+  "parseMatches [\"<html><body><div class=\\\"title\\\"><h1>Fiche</h1></div><h2>CLEVEN Hamilton (1113": {
+   "v": [],
+   "d": [],
+   "texte": " Fiche CLEVEN Hamilton (1113717) Club Tero Padel Waterloo (1915) Valeur double 500 Valeur simple 300 Saison 2027 Doubles 14 4 Première affiliation 19/01/2024 Actif depuis le 19/01/2024 Open Knockout Tournoi à poules doublon "
+  },
+  "parseRanking [\"<html><body><div class=\\\"title\\\"><h1>Fiche</h1></div><h2>CLEVEN Hamilton (1113": null,
+  "parsePlayerTournaments [\"<html><body><div class=\\\"title\\\"><h1>Fiche</h1></div><h2>CLEVEN Hamilton (1113": [
+   {
+    "id": 101,
+    "nom": "Open Knockout"
+   },
+   {
+    "id": 102,
+    "nom": "Tournoi à poules"
+   },
+   {
+    "id": 103,
+    "nom": "Tournoi 103"
+   }
+  ],
+  "parseTournamentHeader [\"<html><body><div class=\\\"title\\\"><h1>Fiche</h1></div><h2>CLEVEN Hamilton (1113": null,
+  "detailHeading [\"<html><body><div class=\\\"title\\\"><h1>Fiche</h1></div><h2>CLEVEN Hamilton (1113": {
+   "titre": "Fiche",
+   "debut": null,
+   "fin": null
+  },
+  "detailTitle [\"<html><body><div class=\\\"title\\\"><h1>Fiche</h1></div><h2>CLEVEN Hamilton (1113": null,
+  "detailCategories [\"<html><body><div class=\\\"title\\\"><h1>Fiche</h1></div><h2>CLEVEN Hamilton (1113": [],
+  "parseClubAddress [\"<html><body><div class=\\\"title\\\"><h1>Fiche</h1></div><h2>CLEVEN Hamilton (1113": null,
+  "collectTitles player": [],
+  "parseTournamentList player": [
+   [
+    101,
+    {
+     "id": 101,
+     "nom": "Open Knockout",
+     "debut": null,
+     "fin": null
+    }
+   ],
+   [
+    102,
+    {
+     "id": 102,
+     "nom": "Tournoi à poules",
+     "debut": null,
+     "fin": null
+    }
+   ],
+   [
+    103,
+    {
+     "id": 103,
+     "nom": null,
+     "debut": null,
+     "fin": null
+    }
+   ]
+  ],
+  "extractTeams [\"<div>MD : 3 325 pts #36 Tournois : 2745 pts Tero Padel Waterloo 06/12/2026 MD ": [],
+  "extractMatches [\"<div>MD : 3 325 pts #36 Tournois : 2745 pts Tero Padel Waterloo 06/12/2026 MD ": [],
+  "parsePoolMatches [\"<div>MD : 3 325 pts #36 Tournois : 2745 pts Tero Padel Waterloo 06/12/2026 MD ": [],
+  "parsePlayer [\"<div>MD : 3 325 pts #36 Tournois : 2745 pts Tero Padel Waterloo 06/12/2026 MD ": {
+   "id": 1113717,
+   "nom": null,
+   "valeur_double": null,
+   "doubles": null,
+   "saison": null,
+   "premiere_affiliation": null,
+   "actif_depuis": null,
+   "club": null
+  },
+  "parseMatches [\"<div>MD : 3 325 pts #36 Tournois : 2745 pts Tero Padel Waterloo 06/12/2026 MD ": {
+   "v": [],
+   "d": [],
+   "texte": " MD : 3 325 pts #36 Tournois : 2745 pts Tero Padel Waterloo 06/12/2026 MD 700 Finaliste 630 pts ROCH4PADEL CLUB 05/12/2026 MD 700 Vainqueur 900 pts High 5 Padel & Co 04/10/2026 MD 500 1/2 Finaliste 405 pts Interclubs : 580 pts Tero A vs Mokko B 11/04/2026 Open 500 1 2 125 pts Tero A vs Zed 20/09/2026 Open 500 2 1 90 pts "
+  },
+  "parseRanking [\"<div>MD : 3 325 pts #36 Tournois : 2745 pts Tero Padel Waterloo 06/12/2026 MD ": {
+   "md": {
+    "pts": 3325,
+    "rang": 36
+   },
+   "tournois": 2745,
+   "interclubs": 580,
+   "events": [
+    {
+     "t": "I",
+     "nom": "Tero A vs Mokko B",
+     "date": "2026-04-11",
+     "cat": "Open 500",
+     "res": "1 2",
+     "pts": 125
+    },
+    {
+     "t": "I",
+     "nom": "Tero A vs Zed",
+     "date": "2026-09-20",
+     "cat": "Open 500",
+     "res": "2 1",
+     "pts": 90
+    },
+    {
+     "t": "T",
+     "nom": "High 5 Padel & Co",
+     "date": "2026-10-04",
+     "cat": "MD 500",
+     "res": "1/2 Finaliste",
+     "pts": 405
+    },
+    {
+     "t": "T",
+     "nom": "ROCH4PADEL CLUB",
+     "date": "2026-12-05",
+     "cat": "MD 700",
+     "res": "Vainqueur",
+     "pts": 900
+    },
+    {
+     "t": "T",
+     "nom": "Tero Padel Waterloo",
+     "date": "2026-12-06",
+     "cat": "MD 700",
+     "res": "Finaliste",
+     "pts": 630
+    }
+   ]
+  },
+  "parsePlayerTournaments [\"<div>MD : 3 325 pts #36 Tournois : 2745 pts Tero Padel Waterloo 06/12/2026 MD ": [],
+  "parseTournamentHeader [\"<div>MD : 3 325 pts #36 Tournois : 2745 pts Tero Padel Waterloo 06/12/2026 MD ": null,
+  "detailHeading [\"<div>MD : 3 325 pts #36 Tournois : 2745 pts Tero Padel Waterloo 06/12/2026 MD ": {
+   "titre": null,
+   "debut": null,
+   "fin": null
+  },
+  "detailTitle [\"<div>MD : 3 325 pts #36 Tournois : 2745 pts Tero Padel Waterloo 06/12/2026 MD ": null,
+  "detailCategories [\"<div>MD : 3 325 pts #36 Tournois : 2745 pts Tero Padel Waterloo 06/12/2026 MD ": [],
+  "parseClubAddress [\"<div>MD : 3 325 pts #36 Tournois : 2745 pts Tero Padel Waterloo 06/12/2026 MD ": null,
+  "collectTitles rank": [],
+  "parseTournamentList rank": [],
+  "extractTeams [\"<div>Toutes les compétitions Tournois Interclubs Période courante - depuis le ": [],
+  "extractMatches [\"<div>Toutes les compétitions Tournois Interclubs Période courante - depuis le ": [],
+  "parsePoolMatches [\"<div>Toutes les compétitions Tournois Interclubs Période courante - depuis le ": [],
+  "parsePlayer [\"<div>Toutes les compétitions Tournois Interclubs Période courante - depuis le ": {
+   "id": 1113717,
+   "nom": null,
+   "valeur_double": null,
+   "doubles": null,
+   "saison": null,
+   "premiere_affiliation": null,
+   "actif_depuis": null,
+   "club": null
+  },
+  "parseMatches [\"<div>Toutes les compétitions Tournois Interclubs Période courante - depuis le ": {
+   "v": [
+    {
+     "t": "T",
+     "nom": "ROCH4PADEL CLUB",
+     "date": "2026-12-05",
+     "cat": "MD700 Masters",
+     "par": {
+      "nom": "DELVAUX Jordan",
+      "p": 1000
+     },
+     "pts": 1500,
+     "adv": [
+      {
+       "nom": "MYLONAS Adonis",
+       "p": 700
+      },
+      {
+       "nom": "CLAERHOUDT Maxime",
+       "p": 700
+      }
+     ],
+     "ptsAdv": 1400,
+     "score": "6/4-6/0"
+    },
+    {
+     "t": "T",
+     "nom": "High 5 Padel",
+     "date": "2026-10-04",
+     "cat": "MD500",
+     "par": {
+      "nom": "CASTERMANS Cyril",
+      "p": 500
+     },
+     "pts": 1000,
+     "adv": [
+      {
+       "nom": "Edelsztein Ariel",
+       "p": 500
+      },
+      {
+       "nom": "Motté Alec",
+       "p": 400
+      }
+     ],
+     "ptsAdv": 900,
+     "score": "0/0 WO Exc."
+    },
+    {
+     "t": "I",
+     "nom": "Tero vs Mokko",
+     "date": "2026-04-11",
+     "cat": "Open 500",
+     "par": {
+      "nom": "X Y",
+      "p": 500
+     },
+     "pts": 1000,
+     "adv": [
+      {
+       "nom": "A B",
+       "p": 500
+      },
+      {
+       "nom": "C D",
+       "p": 400
+      }
+     ],
+     "ptsAdv": 900,
+     "score": "6/3-6/3"
+    }
+   ],
+   "d": [
+    {
+     "t": "T",
+     "nom": "LA CASA",
+     "date": "2026-12-02",
+     "cat": "MD700",
+     "par": {
+      "nom": "X Y",
+      "p": 1000
+     },
+     "pts": 1500,
+     "adv": [
+      {
+       "nom": "NEEF DE SAINVAL Quentin",
+       "p": 700
+      },
+      {
+       "nom": "AKSOYEK Tom",
+       "p": 500
+      }
+     ],
+     "ptsAdv": 1200,
+     "score": "3/6-6/3"
+    }
+   ],
+   "depuis": "2026-06-22",
+   "texte": " Toutes les compétitions Tournois Interclubs Période courante - depuis le 22/06/2026 Victoires Tournoi ROCH4PADEL CLUB le 05/12/2026 MD700 Masters Avec DELVAUX Jordan (P1000) 1500 pts Contre MYLONAS Adonis (P700) / CLAERHOUDT Maxime (P700) 1400 pts 6/4-6/0 Voir tableau Tournoi High 5 Padel le 04/10/2026 MD500 Avec CASTERMANS Cyril (P500) 1000 pts Contre Edelsztein Ariel (P500) / Motté Alec (P400) 900 pts 0/0 WO Exc. Voir tableau Interclubs Tero vs Mokko le 11/04/2026 Open 500 Avec X Y (P500) 1000 pts Contre A B (P500) / C D (P400) 900 pts 6/3-6/3 Voir tableau Défaites Tournoi LA CASA le 02/12/2026 MD700 Avec X Y (P1000) 1500 pts Contre NEEF DE SAINVAL Quentin (P700) / AKSOYEK Tom (P500) 1200 pts 3/6-6/3 Voir tableau "
+  },
+  "parseRanking [\"<div>Toutes les compétitions Tournois Interclubs Période courante - depuis le ": null,
+  "parsePlayerTournaments [\"<div>Toutes les compétitions Tournois Interclubs Période courante - depuis le ": [],
+  "parseTournamentHeader [\"<div>Toutes les compétitions Tournois Interclubs Période courante - depuis le ": null,
+  "detailHeading [\"<div>Toutes les compétitions Tournois Interclubs Période courante - depuis le ": {
+   "titre": null,
+   "debut": null,
+   "fin": null
+  },
+  "detailTitle [\"<div>Toutes les compétitions Tournois Interclubs Période courante - depuis le ": null,
+  "detailCategories [\"<div>Toutes les compétitions Tournois Interclubs Période courante - depuis le ": [],
+  "parseClubAddress [\"<div>Toutes les compétitions Tournois Interclubs Période courante - depuis le ": null,
+  "collectTitles vd": [],
+  "parseTournamentList vd": [],
+  "extractTeams [\"<html><body><ul>\\n<li><a href=\\\"/Competitions/TournamentDetail/101\\\">Open 1</a": [],
+  "extractMatches [\"<html><body><ul>\\n<li><a href=\\\"/Competitions/TournamentDetail/101\\\">Open 1</a": [],
+  "parsePoolMatches [\"<html><body><ul>\\n<li><a href=\\\"/Competitions/TournamentDetail/101\\\">Open 1</a": [],
+  "parsePlayer [\"<html><body><ul>\\n<li><a href=\\\"/Competitions/TournamentDetail/101\\\">Open 1</a": {
+   "id": 1113717,
+   "nom": null,
+   "valeur_double": null,
+   "doubles": null,
+   "saison": null,
+   "premiere_affiliation": null,
+   "actif_depuis": null,
+   "club": null
+  },
+  "parseMatches [\"<html><body><ul>\\n<li><a href=\\\"/Competitions/TournamentDetail/101\\\">Open 1</a": {
+   "v": [],
+   "d": [],
+   "texte": " Open 1 Du 01/12/2026 au 03/12/2026 Voir 05/01/2027 - 06/01/2027 Padel Cup 31 10/02/2027 au 11/02/2027 2 x y 1 "
+  },
+  "parseRanking [\"<html><body><ul>\\n<li><a href=\\\"/Competitions/TournamentDetail/101\\\">Open 1</a": null,
+  "parsePlayerTournaments [\"<html><body><ul>\\n<li><a href=\\\"/Competitions/TournamentDetail/101\\\">Open 1</a": [
+   {
+    "id": 301,
+    "nom": "31"
+   }
+  ],
+  "parseTournamentHeader [\"<html><body><ul>\\n<li><a href=\\\"/Competitions/TournamentDetail/101\\\">Open 1</a": null,
+  "detailHeading [\"<html><body><ul>\\n<li><a href=\\\"/Competitions/TournamentDetail/101\\\">Open 1</a": {
+   "titre": null,
+   "debut": null,
+   "fin": null
+  },
+  "detailTitle [\"<html><body><ul>\\n<li><a href=\\\"/Competitions/TournamentDetail/101\\\">Open 1</a": null,
+  "detailCategories [\"<html><body><ul>\\n<li><a href=\\\"/Competitions/TournamentDetail/101\\\">Open 1</a": [],
+  "parseClubAddress [\"<html><body><ul>\\n<li><a href=\\\"/Competitions/TournamentDetail/101\\\">Open 1</a": null,
+  "collectTitles list": [
+   [
+    "101",
+    "Open 1"
+   ]
+  ],
+  "parseTournamentList list": [
+   [
+    101,
+    {
+     "id": 101,
+     "nom": "Open 1",
+     "debut": "01/12/2026",
+     "fin": "03/12/2026"
+    }
+   ],
+   [
+    201,
+    {
+     "id": 201,
+     "nom": null,
+     "debut": "05/01/2027",
+     "fin": "06/01/2027"
+    }
+   ],
+   [
+    301,
+    {
+     "id": 301,
+     "nom": null,
+     "debut": "10/02/2027",
+     "fin": "11/02/2027"
+    }
+   ]
+  ],
+  "extractTeams [\"<html><body><h3><a href=\\\"/Competitions/TournamentDetail/101\\\">OPEN DE LA CASA": [],
+  "extractMatches [\"<html><body><h3><a href=\\\"/Competitions/TournamentDetail/101\\\">OPEN DE LA CASA": [],
+  "parsePoolMatches [\"<html><body><h3><a href=\\\"/Competitions/TournamentDetail/101\\\">OPEN DE LA CASA": [],
+  "parsePlayer [\"<html><body><h3><a href=\\\"/Competitions/TournamentDetail/101\\\">OPEN DE LA CASA": {
+   "id": 1113717,
+   "nom": null,
+   "valeur_double": null,
+   "doubles": null,
+   "saison": null,
+   "premiere_affiliation": null,
+   "actif_depuis": null,
+   "club": null
+  },
+  "parseMatches [\"<html><body><h3><a href=\\\"/Competitions/TournamentDetail/101\\\">OPEN DE LA CASA": {
+   "v": [],
+   "d": [],
+   "texte": " OPEN DE LA CASA Voir "
+  },
+  "parseRanking [\"<html><body><h3><a href=\\\"/Competitions/TournamentDetail/101\\\">OPEN DE LA CASA": null,
+  "parsePlayerTournaments [\"<html><body><h3><a href=\\\"/Competitions/TournamentDetail/101\\\">OPEN DE LA CASA": [],
+  "parseTournamentHeader [\"<html><body><h3><a href=\\\"/Competitions/TournamentDetail/101\\\">OPEN DE LA CASA": null,
+  "detailHeading [\"<html><body><h3><a href=\\\"/Competitions/TournamentDetail/101\\\">OPEN DE LA CASA": {
+   "titre": null,
+   "debut": null,
+   "fin": null
+  },
+  "detailTitle [\"<html><body><h3><a href=\\\"/Competitions/TournamentDetail/101\\\">OPEN DE LA CASA": null,
+  "detailCategories [\"<html><body><h3><a href=\\\"/Competitions/TournamentDetail/101\\\">OPEN DE LA CASA": [],
+  "parseClubAddress [\"<html><body><h3><a href=\\\"/Competitions/TournamentDetail/101\\\">OPEN DE LA CASA": null,
+  "collectTitles home": [
+   [
+    "101",
+    "OPEN DE LA CASA"
+   ]
+  ],
+  "parseTournamentList home": [
+   [
+    101,
+    {
+     "id": 101,
+     "nom": "OPEN DE LA CASA",
+     "debut": null,
+     "fin": null
+    }
+   ],
+   [
+    102,
+    {
+     "id": 102,
+     "nom": null,
+     "debut": null,
+     "fin": null
+    }
+   ]
+  ],
+  "extractTeams [\"<html><body><h1>101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN": [],
+  "extractMatches [\"<html><body><h1>101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN": [],
+  "parsePoolMatches [\"<html><body><h1>101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN": [],
+  "parsePlayer [\"<html><body><h1>101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN": {
+   "id": 1113717,
+   "nom": null,
+   "valeur_double": null,
+   "doubles": null,
+   "saison": null,
+   "premiere_affiliation": null,
+   "actif_depuis": null,
+   "club": null
+  },
+  "parseMatches [\"<html><body><h1>101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN": {
+   "v": [],
+   "d": [],
+   "texte": " 101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN KNOCKOUT MD P500 Messieurs DD P300 Dames Mixte P700 ignore "
+  },
+  "parseRanking [\"<html><body><h1>101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN": null,
+  "parsePlayerTournaments [\"<html><body><h1>101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN": [],
+  "parseTournamentHeader [\"<html><body><h1>101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN": {
+   "id": 101,
+   "nom": "Open Knockout",
+   "titre": "OPEN KNOCKOUT",
+   "titre_complet": "101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN KNOCKOUT",
+   "club": "3 - PADEL LIMELETTE",
+   "club_id": "3",
+   "club_nom": "Padel Limelette",
+   "debut": "01/11/2026",
+   "fin": "03/11/2026"
+  },
+  "detailHeading [\"<html><body><h1>101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN": {
+   "titre": null,
+   "debut": null,
+   "fin": null
+  },
+  "detailTitle [\"<html><body><h1>101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN": null,
+  "detailCategories [\"<html><body><h1>101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN": [],
+  "parseClubAddress [\"<html><body><h1>101 [3 - PADEL LIMELETTE] - Du 01/11/2026 au 03/11/2026 - OPEN": null,
+  "collectTitles head": [],
+  "parseTournamentList head": [],
+  "extractTeams [\"<html><body><div class=\\\"title\\\"><h1>OPEN DETAIL 101</h1><span>Du 01/12/2026 a": [],
+  "extractMatches [\"<html><body><div class=\\\"title\\\"><h1>OPEN DETAIL 101</h1><span>Du 01/12/2026 a": [],
+  "parsePoolMatches [\"<html><body><div class=\\\"title\\\"><h1>OPEN DETAIL 101</h1><span>Du 01/12/2026 a": [],
+  "parsePlayer [\"<html><body><div class=\\\"title\\\"><h1>OPEN DETAIL 101</h1><span>Du 01/12/2026 a": {
+   "id": 1113717,
+   "nom": null,
+   "valeur_double": null,
+   "doubles": null,
+   "saison": null,
+   "premiere_affiliation": null,
+   "actif_depuis": null,
+   "club": {
+    "id": 3,
+    "nom": "Club"
+   }
+  },
+  "parseMatches [\"<html><body><div class=\\\"title\\\"><h1>OPEN DETAIL 101</h1><span>Du 01/12/2026 a": {
+   "v": [],
+   "d": [],
+   "texte": " OPEN DETAIL 101 Du 01/12/2026 au 02/12/2026 Code tournoi : 101 Open détail 101 Contact x MD 500 DD300 MX 700 Cat Club "
+  },
+  "parseRanking [\"<html><body><div class=\\\"title\\\"><h1>OPEN DETAIL 101</h1><span>Du 01/12/2026 a": null,
+  "parsePlayerTournaments [\"<html><body><div class=\\\"title\\\"><h1>OPEN DETAIL 101</h1><span>Du 01/12/2026 a": [],
+  "parseTournamentHeader [\"<html><body><div class=\\\"title\\\"><h1>OPEN DETAIL 101</h1><span>Du 01/12/2026 a": null,
+  "detailHeading [\"<html><body><div class=\\\"title\\\"><h1>OPEN DETAIL 101</h1><span>Du 01/12/2026 a": {
+   "titre": "OPEN DETAIL 101",
+   "debut": "01/12/2026",
+   "fin": "02/12/2026"
+  },
+  "detailTitle [\"<html><body><div class=\\\"title\\\"><h1>OPEN DETAIL 101</h1><span>Du 01/12/2026 a": "Open détail 101",
+  "detailCategories [\"<html><body><div class=\\\"title\\\"><h1>OPEN DETAIL 101</h1><span>Du 01/12/2026 a": [
+   "MD 500",
+   "DD 300",
+   "MX 700"
+  ],
+  "parseClubAddress [\"<html><body><div class=\\\"title\\\"><h1>OPEN DETAIL 101</h1><span>Du 01/12/2026 a": null,
+  "collectTitles detail": [],
+  "parseTournamentList detail": [],
+  "extractTeams [\"<dl><dt>Adresse </dt><dd>Rue du Padel 12<br>1380 Lasne</dd> Téléphone 02</dl>\"": [],
+  "extractMatches [\"<dl><dt>Adresse </dt><dd>Rue du Padel 12<br>1380 Lasne</dd> Téléphone 02</dl>\"": [],
+  "parsePoolMatches [\"<dl><dt>Adresse </dt><dd>Rue du Padel 12<br>1380 Lasne</dd> Téléphone 02</dl>\"": [],
+  "parsePlayer [\"<dl><dt>Adresse </dt><dd>Rue du Padel 12<br>1380 Lasne</dd> Téléphone 02</dl>\"": {
+   "id": 1113717,
+   "nom": null,
+   "valeur_double": null,
+   "doubles": null,
+   "saison": null,
+   "premiere_affiliation": null,
+   "actif_depuis": null,
+   "club": null
+  },
+  "parseMatches [\"<dl><dt>Adresse </dt><dd>Rue du Padel 12<br>1380 Lasne</dd> Téléphone 02</dl>\"": {
+   "v": [],
+   "d": [],
+   "texte": " Adresse Rue du Padel 12 1380 Lasne Téléphone 02 "
+  },
+  "parseRanking [\"<dl><dt>Adresse </dt><dd>Rue du Padel 12<br>1380 Lasne</dd> Téléphone 02</dl>\"": null,
+  "parsePlayerTournaments [\"<dl><dt>Adresse </dt><dd>Rue du Padel 12<br>1380 Lasne</dd> Téléphone 02</dl>\"": [],
+  "parseTournamentHeader [\"<dl><dt>Adresse </dt><dd>Rue du Padel 12<br>1380 Lasne</dd> Téléphone 02</dl>\"": null,
+  "detailHeading [\"<dl><dt>Adresse </dt><dd>Rue du Padel 12<br>1380 Lasne</dd> Téléphone 02</dl>\"": {
+   "titre": null,
+   "debut": null,
+   "fin": null
+  },
+  "detailTitle [\"<dl><dt>Adresse </dt><dd>Rue du Padel 12<br>1380 Lasne</dd> Téléphone 02</dl>\"": null,
+  "detailCategories [\"<dl><dt>Adresse </dt><dd>Rue du Padel 12<br>1380 Lasne</dd> Téléphone 02</dl>\"": [],
+  "parseClubAddress [\"<dl><dt>Adresse </dt><dd>Rue du Padel 12<br>1380 Lasne</dd> Téléphone 02</dl>\"": {
+   "adresse": "Rue du Padel 12, 1380 Lasne",
+   "cp": "1380",
+   "ville": "Lasne"
+  },
+  "collectTitles club3": [],
+  "parseTournamentList club3": [],
+  "extractTeams [\"<div>x</div><ul><li>Adresse</li><li>Rue 5</li><li>1000 Bruxelles</li><li>Télép": [],
+  "extractMatches [\"<div>x</div><ul><li>Adresse</li><li>Rue 5</li><li>1000 Bruxelles</li><li>Télép": [],
+  "parsePoolMatches [\"<div>x</div><ul><li>Adresse</li><li>Rue 5</li><li>1000 Bruxelles</li><li>Télép": [],
+  "parsePlayer [\"<div>x</div><ul><li>Adresse</li><li>Rue 5</li><li>1000 Bruxelles</li><li>Télép": {
+   "id": 1113717,
+   "nom": null,
+   "valeur_double": null,
+   "doubles": null,
+   "saison": null,
+   "premiere_affiliation": null,
+   "actif_depuis": null,
+   "club": null
+  },
+  "parseMatches [\"<div>x</div><ul><li>Adresse</li><li>Rue 5</li><li>1000 Bruxelles</li><li>Télép": {
+   "v": [],
+   "d": [],
+   "texte": " x Adresse Rue 5 1000 Bruxelles Téléphone "
+  },
+  "parseRanking [\"<div>x</div><ul><li>Adresse</li><li>Rue 5</li><li>1000 Bruxelles</li><li>Télép": null,
+  "parsePlayerTournaments [\"<div>x</div><ul><li>Adresse</li><li>Rue 5</li><li>1000 Bruxelles</li><li>Télép": [],
+  "parseTournamentHeader [\"<div>x</div><ul><li>Adresse</li><li>Rue 5</li><li>1000 Bruxelles</li><li>Télép": null,
+  "detailHeading [\"<div>x</div><ul><li>Adresse</li><li>Rue 5</li><li>1000 Bruxelles</li><li>Télép": {
+   "titre": null,
+   "debut": null,
+   "fin": null
+  },
+  "detailTitle [\"<div>x</div><ul><li>Adresse</li><li>Rue 5</li><li>1000 Bruxelles</li><li>Télép": null,
+  "detailCategories [\"<div>x</div><ul><li>Adresse</li><li>Rue 5</li><li>1000 Bruxelles</li><li>Télép": [],
+  "parseClubAddress [\"<div>x</div><ul><li>Adresse</li><li>Rue 5</li><li>1000 Bruxelles</li><li>Télép": {
+   "adresse": "Rue 5, 1000 Bruxelles",
+   "cp": "1000",
+   "ville": "Bruxelles"
+  },
+  "collectTitles club7": [],
+  "parseTournamentList club7": [],
+  "extractTeams [\"<p>sans adresse</p>\"]": [],
+  "extractMatches [\"<p>sans adresse</p>\"]": [],
+  "parsePoolMatches [\"<p>sans adresse</p>\"]": [],
+  "parsePlayer [\"<p>sans adresse</p>\",1113717]": {
+   "id": 1113717,
+   "nom": null,
+   "valeur_double": null,
+   "doubles": null,
+   "saison": null,
+   "premiere_affiliation": null,
+   "actif_depuis": null,
+   "club": null
+  },
+  "parseMatches [\"<p>sans adresse</p>\"]": null,
+  "parseMatches [\"<p>sans adresse</p>\",true]": {
+   "v": [],
+   "d": [],
+   "texte": " sans adresse "
+  },
+  "parseRanking [\"<p>sans adresse</p>\"]": null,
+  "parsePlayerTournaments [\"<p>sans adresse</p>\"]": [],
+  "parseTournamentHeader [\"<p>sans adresse</p>\",101]": null,
+  "detailHeading [\"<p>sans adresse</p>\"]": {
+   "titre": null,
+   "debut": null,
+   "fin": null
+  },
+  "detailTitle [\"<p>sans adresse</p>\",101]": null,
+  "detailCategories [\"<p>sans adresse</p>\"]": [],
+  "parseClubAddress [\"<p>sans adresse</p>\"]": null,
+  "collectTitles club9": [],
+  "parseTournamentList club9": [],
+  "tidy [\"\"]": "",
+  "tidy [\"  - Open DE la casa -\"]": "Open DE la casa",
+  "tidy [\"ALL CAPS BY THE BBC\"]": "ALL Caps by the BBC",
+  "tidy [\"LLN open de lasne\"]": "LLN open de lasne",
+  "tidy [\"déjà Vu\"]": "Déjà Vu",
+  "tidy [\"x\"]": "X",
+  "tidy [null]": "",
+  "tidy [\"A-B C'D (e)\"]": "A-B C'D (e)",
+  "matches [{\"id\":\"5\",\"nom\":\"A B\"},\"5\"]": true,
+  "matches [{\"id\":null,\"nom\":\"Alice Martin\"},\"martin alice\"]": true,
+  "matches [{\"nom\":\"Alice\"},\"\"]": false,
+  "matches [{\"nom\":null},\"x\"]": false,
+  "rankCategories [[{\"nom\":\"DD P300 Dames\"},{\"nom\":\"MD P500 Messieurs\"},{\"nom\":\"Mixte P700\"},{\"nom": [
+   {
+    "nom": "DD P300 Dames"
+   },
+   {
+    "nom": "MD P500 Messieurs"
+   },
+   {
+    "nom": "Mixte P700"
+   },
+   {
+    "nom": "MD P5000"
+   },
+   {
+    "nom": "Open"
+   }
+  ],
+  "parseKnockout [{\"drawData\":\"[[[{\\\"name\\\":\\\"CLEVEN Hamilton\\\",\\\"id\\\":\\\"1113717\\\",\\\"nameB\\\":\\\"DE": [
+   {
+    "tour": "1/4 FINALE",
+    "horaire": null,
+    "score": "6-4-6-3 / 4-3",
+    "vainqueur": 1,
+    "paire_1": {
+     "joueurs": [
+      {
+       "nom": "CLEVEN Hamilton",
+       "id": "1113717",
+       "valeur": 500
+      },
+      {
+       "nom": "DELVAUX Jordan",
+       "id": "2",
+       "valeur": 700
+      }
+     ],
+     "club": "Club X",
+     "statistiques": {}
+    },
+    "paire_2": {
+     "joueurs": [
+      {
+       "nom": "MARTIN Paul",
+       "id": "11",
+       "valeur": 500
+      },
+      {
+       "nom": "DUPONT Luc",
+       "id": "12",
+       "valeur": 700
+      }
+     ],
+     "club": "Club X",
+     "statistiques": {}
+    }
+   },
+   {
+    "tour": "1/4 FINALE",
+    "horaire": null,
+    "score": "0-6",
+    "vainqueur": 2,
+    "paire_1": {
+     "joueurs": [
+      {
+       "nom": "LEROY Marc",
+       "id": "13",
+       "valeur": 500
+      },
+      {
+       "nom": "SIMON Tom",
+       "id": "14",
+       "valeur": 700
+      }
+     ],
+     "club": "Club X",
+     "statistiques": {}
+    },
+    "paire_2": {
+     "joueurs": [
+      {
+       "nom": "PETIT Jean",
+       "id": "15",
+       "valeur": 500
+      },
+      {
+       "nom": "MOREAU Eric",
+       "id": "16",
+       "valeur": 700
+      }
+     ],
+     "club": "Club X",
+     "statistiques": {}
+    }
+   },
+   {
+    "tour": "1/2 FINALE",
+    "horaire": null,
+    "score": "7-6-6-3 / 6-4",
+    "vainqueur": 1,
+    "paire_1": {
+     "joueurs": [
+      {
+       "nom": "CLEVEN Hamilton",
+       "id": "1113717",
+       "valeur": 500
+      },
+      {
+       "nom": "DELVAUX Jordan",
+       "id": "2",
+       "valeur": 700
+      }
+     ],
+     "club": "Club X",
+     "statistiques": {}
+    },
+    "paire_2": {
+     "joueurs": [
+      {
+       "nom": "PETIT Jean",
+       "id": "15",
+       "valeur": 500
+      },
+      {
+       "nom": "MOREAU Eric",
+       "id": "16",
+       "valeur": 700
+      }
+     ],
+     "club": "Club X",
+     "statistiques": {}
+    }
+   }
+  ],
+  "knockoutRounds [{\"drawData\":\"[[[{\\\"name\\\":\\\"CLEVEN Hamilton\\\",\\\"id\\\":\\\"1113717\\\",\\\"nameB\\\":\\\"DE": [
+   {
+    "tour": "1/4 FINALE",
+    "matchs": [
+     {
+      "tour": "1/4 FINALE",
+      "horaire": null,
+      "score": "6-4-6-3 / 4-3",
+      "vainqueur": 1,
+      "paire_1": {
+       "joueurs": [
+        {
+         "nom": "CLEVEN Hamilton",
+         "id": "1113717",
+         "valeur": 500
+        },
+        {
+         "nom": "DELVAUX Jordan",
+         "id": "2",
+         "valeur": 700
+        }
+       ],
+       "club": "Club X",
+       "statistiques": {}
+      },
+      "paire_2": {
+       "joueurs": [
+        {
+         "nom": "MARTIN Paul",
+         "id": "11",
+         "valeur": 500
+        },
+        {
+         "nom": "DUPONT Luc",
+         "id": "12",
+         "valeur": 700
+        }
+       ],
+       "club": "Club X",
+       "statistiques": {}
+      }
+     },
+     {
+      "tour": "1/4 FINALE",
+      "horaire": null,
+      "score": "0-6",
+      "vainqueur": 2,
+      "paire_1": {
+       "joueurs": [
+        {
+         "nom": "LEROY Marc",
+         "id": "13",
+         "valeur": 500
+        },
+        {
+         "nom": "SIMON Tom",
+         "id": "14",
+         "valeur": 700
+        }
+       ],
+       "club": "Club X",
+       "statistiques": {}
+      },
+      "paire_2": {
+       "joueurs": [
+        {
+         "nom": "PETIT Jean",
+         "id": "15",
+         "valeur": 500
+        },
+        {
+         "nom": "MOREAU Eric",
+         "id": "16",
+         "valeur": 700
+        }
+       ],
+       "club": "Club X",
+       "statistiques": {}
+      }
+     },
+     null,
+     null
+    ]
+   },
+   {
+    "tour": "1/2 FINALE",
+    "matchs": [
+     {
+      "tour": "1/2 FINALE",
+      "horaire": null,
+      "score": "7-6-6-3 / 6-4",
+      "vainqueur": 1,
+      "paire_1": {
+       "joueurs": [
+        {
+         "nom": "CLEVEN Hamilton",
+         "id": "1113717",
+         "valeur": 500
+        },
+        {
+         "nom": "DELVAUX Jordan",
+         "id": "2",
+         "valeur": 700
+        }
+       ],
+       "club": "Club X",
+       "statistiques": {}
+      },
+      "paire_2": {
+       "joueurs": [
+        {
+         "nom": "PETIT Jean",
+         "id": "15",
+         "valeur": 500
+        },
+        {
+         "nom": "MOREAU Eric",
+         "id": "16",
+         "valeur": 700
+        }
+       ],
+       "club": "Club X",
+       "statistiques": {}
+      }
+     }
+    ]
+   }
+  ],
+  "parseKnockout [{\"drawData\":\"bad\"}]": [],
+  "knockoutRounds [{\"drawData\":\"bad\"}]": [],
+  "parseKnockout [{}]": [],
+  "knockoutRounds [{}]": [],
+  "findInMatches [[{\"tour\":\"1/4 FINALE\",\"horaire\":null,\"score\":\"6-4-6-3 / 4-3\",\"vainqueur\":1,\"pai": null,
+  "findInMatches [[],\"x\"]": null
+ },
+ "exports": [
+  "collectTitles",
+  "default",
+  "detailCategories",
+  "detailHeading",
+  "detailTitle",
+  "extractMatches",
+  "extractTeams",
+  "findInMatches",
+  "knockoutRounds",
+  "matches",
+  "parseClubAddress",
+  "parseKnockout",
+  "parseMatches",
+  "parsePlayer",
+  "parsePlayerTournaments",
+  "parsePoolMatches",
+  "parseRanking",
+  "parseTournamentHeader",
+  "parseTournamentList",
+  "rankCategories",
+  "tidy"
+ ],
+ "calls": [
+  "/api/club-debug?id=101 :: GET player-padel.tppwb.be/Clubs/Detail/3-Padel",
+  "/api/club-debug?id=101 :: GET player-padel.tppwb.be/Competitions/TournamentDetail/101",
+  "/api/clubs?ids=3~Padel%20Limelette,7~Roch,9,1915 :: GET player-padel.tppwb.be/Clubs/Detail/1915",
+  "/api/clubs?ids=3~Padel%20Limelette,7~Roch,9,1915 :: GET player-padel.tppwb.be/Clubs/Detail/3-Padel%20Limelette",
+  "/api/clubs?ids=3~Padel%20Limelette,7~Roch,9,1915 :: GET player-padel.tppwb.be/Clubs/Detail/7-Roch",
+  "/api/clubs?ids=3~Padel%20Limelette,7~Roch,9,1915 :: GET player-padel.tppwb.be/Clubs/Detail/9",
+  "/api/player-matches?id=1113717 :: GET player-padel.tppwb.be/Players/VictoryDefeat?numFed=1113717",
+  "/api/player-matches?id=1113717&debug=1 :: GET player-padel.tppwb.be/Players/VictoryDefeat?numFed=1113717",
+  "/api/player-matches?id=6666666 :: GET player-padel.tppwb.be/Players/VictoryDefeat?numFed=6666666",
+  "/api/player-matches?id=6666666&debug=1 :: GET player-padel.tppwb.be/Players/VictoryDefeat?numFed=6666666",
+  "/api/player-tournaments?id=1113717 :: GET player-padel.tppwb.be/Players/Detail/1113717",
+  "/api/player?id=1113717 :: GET player-padel.tppwb.be/Players/Detail/1113717",
+  "/api/player?id=1113717 :: GET player-padel.tppwb.be/Players/Ranking?numFed=1113717",
+  "/api/player?id=1113717&debug=1 :: GET player-padel.tppwb.be/Players/Detail/1113717",
+  "/api/player?id=1113717&debug=1 :: GET player-padel.tppwb.be/Players/Ranking?numFed=1113717",
+  "/api/player?id=404404 :: GET player-padel.tppwb.be/Players/Detail/404404",
+  "/api/player?id=6666666 :: GET player-padel.tppwb.be/Players/Detail/6666666",
+  "/api/player?id=6666666 :: GET player-padel.tppwb.be/Players/Ranking?numFed=6666666",
+  "/api/player?id=7777777 :: GET player-padel.tppwb.be/Players/Detail/7777777",
+  "/api/player?id=7777777 :: GET player-padel.tppwb.be/Players/Ranking?numFed=7777777",
+  "/api/search?q=bad :: POST player-padel.tppwb.be/Players/GetPlayersAutocomplete text=bad",
+  "/api/search?q=cle :: POST player-padel.tppwb.be/Players/GetPlayersAutocomplete text=cle",
+  "/api/search?q=down :: POST player-padel.tppwb.be/Players/GetPlayersAutocomplete text=down",
+  "/api/tournament-info?id=101 :: GET padel.tppwb.be/",
+  "/api/tournament-info?id=101 :: GET player-padel.tppwb.be/Competitions/TournamentDetail/101",
+  "/api/tournament-info?id=101 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=101",
+  "/api/tournament-info?id=101 :: GET player-padel.tppwb.be/Competitions/Tournaments",
+  "/api/tournament-info?id=102&debug=1 :: GET padel.tppwb.be/",
+  "/api/tournament-info?id=102&debug=1 :: GET player-padel.tppwb.be/Competitions/TournamentDetail/102",
+  "/api/tournament-info?id=102&debug=1 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=102",
+  "/api/tournament-info?id=102&debug=1 :: GET player-padel.tppwb.be/Competitions/Tournaments",
+  "/api/tournament-info?id=104 :: GET padel.tppwb.be/",
+  "/api/tournament-info?id=104 :: GET player-padel.tppwb.be/Competitions/TournamentDetail/104",
+  "/api/tournament-info?id=104 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=104",
+  "/api/tournament-info?id=104 :: GET player-padel.tppwb.be/Competitions/Tournaments",
+  "/api/tournament?id=101&player=1113717 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=101",
+  "/api/tournament?id=101&player=1113717 :: GET player-padel.tppwb.be/Players/Detail/1113717",
+  "/api/tournament?id=101&player=1113717 :: POST player-padel.tppwb.be/Competitions/GetDrawTypesDdl idCategory=111&drawTypes=SA%2CSB%2CSeries&funcName=changeDraw%28%29",
+  "/api/tournament?id=101&player=1113717 :: POST player-padel.tppwb.be/Competitions/GetTournamentDrawData idTournoi=101&idCategory=111&drawType=F&selectedRoundIndex=&selectedRowIndex=",
+  "/api/tournament?id=101&player=1113717 :: POST player-padel.tppwb.be/Competitions/TournamentSerieContent idTournoi=101&idCategory=111&drawType=SA",
+  "/api/tournament?id=101&player=1113717 :: POST player-padel.tppwb.be/Competitions/TournamentSerieContent idTournoi=101&idCategory=111&drawType=SB",
+  "/api/tournament?id=101&player=1113717&debug=1 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=101",
+  "/api/tournament?id=101&player=1113717&debug=1 :: GET player-padel.tppwb.be/Players/Detail/1113717",
+  "/api/tournament?id=101&player=1113717&debug=1 :: POST player-padel.tppwb.be/Competitions/GetDrawTypesDdl idCategory=111&drawTypes=SA%2CSB%2CSeries&funcName=changeDraw%28%29",
+  "/api/tournament?id=101&player=1113717&debug=1 :: POST player-padel.tppwb.be/Competitions/GetTournamentDrawData idTournoi=101&idCategory=111&drawType=F&selectedRoundIndex=&selectedRowIndex=",
+  "/api/tournament?id=101&player=1113717&debug=1 :: POST player-padel.tppwb.be/Competitions/TournamentSerieContent idTournoi=101&idCategory=111&drawType=SA",
+  "/api/tournament?id=101&player=1113717&debug=1 :: POST player-padel.tppwb.be/Competitions/TournamentSerieContent idTournoi=101&idCategory=111&drawType=SB",
+  "/api/tournament?id=101&player=CLEVEN%20hamilton :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=101",
+  "/api/tournament?id=101&player=CLEVEN%20hamilton :: POST player-padel.tppwb.be/Competitions/GetDrawTypesDdl idCategory=111&drawTypes=SA%2CSB%2CSeries&funcName=changeDraw%28%29",
+  "/api/tournament?id=101&player=CLEVEN%20hamilton :: POST player-padel.tppwb.be/Competitions/GetTournamentDrawData idTournoi=101&idCategory=111&drawType=F&selectedRoundIndex=&selectedRowIndex=",
+  "/api/tournament?id=101&player=CLEVEN%20hamilton :: POST player-padel.tppwb.be/Competitions/TournamentSerieContent idTournoi=101&idCategory=111&drawType=SA",
+  "/api/tournament?id=101&player=CLEVEN%20hamilton :: POST player-padel.tppwb.be/Competitions/TournamentSerieContent idTournoi=101&idCategory=111&drawType=SB",
+  "/api/tournament?id=101&player=PETIT :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=101",
+  "/api/tournament?id=101&player=PETIT :: POST player-padel.tppwb.be/Competitions/GetDrawTypesDdl idCategory=111&drawTypes=SA%2CSB%2CSeries&funcName=changeDraw%28%29",
+  "/api/tournament?id=101&player=PETIT :: POST player-padel.tppwb.be/Competitions/GetTournamentDrawData idTournoi=101&idCategory=111&drawType=F&selectedRoundIndex=&selectedRowIndex=",
+  "/api/tournament?id=101&player=PETIT :: POST player-padel.tppwb.be/Competitions/TournamentSerieContent idTournoi=101&idCategory=111&drawType=SA",
+  "/api/tournament?id=101&player=PETIT :: POST player-padel.tppwb.be/Competitions/TournamentSerieContent idTournoi=101&idCategory=111&drawType=SB",
+  "/api/tournament?id=101&player=inconnu :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=101",
+  "/api/tournament?id=101&player=inconnu :: POST player-padel.tppwb.be/Competitions/GetDrawTypesDdl idCategory=111&drawTypes=SA%2CSB%2CSeries&funcName=changeDraw%28%29",
+  "/api/tournament?id=101&player=inconnu :: POST player-padel.tppwb.be/Competitions/GetDrawTypesDdl idCategory=112&drawTypes=F%2CC01%2CSeries&funcName=changeDraw%28%29",
+  "/api/tournament?id=101&player=inconnu :: POST player-padel.tppwb.be/Competitions/GetDrawTypesDdl idCategory=113&drawTypes=F%2CClassement&funcName=changeDraw%28%29",
+  "/api/tournament?id=101&player=inconnu :: POST player-padel.tppwb.be/Competitions/GetTournamentDrawData idTournoi=101&idCategory=111&drawType=F&selectedRoundIndex=&selectedRowIndex=",
+  "/api/tournament?id=101&player=inconnu :: POST player-padel.tppwb.be/Competitions/GetTournamentDrawData idTournoi=101&idCategory=112&drawType=C01&selectedRoundIndex=&selectedRowIndex=",
+  "/api/tournament?id=101&player=inconnu :: POST player-padel.tppwb.be/Competitions/GetTournamentDrawData idTournoi=101&idCategory=112&drawType=F&selectedRoundIndex=&selectedRowIndex=",
+  "/api/tournament?id=101&player=inconnu :: POST player-padel.tppwb.be/Competitions/TournamentSerieContent idTournoi=101&idCategory=111&drawType=SA",
+  "/api/tournament?id=101&player=inconnu :: POST player-padel.tppwb.be/Competitions/TournamentSerieContent idTournoi=101&idCategory=111&drawType=SB",
+  "/api/tournament?id=500&player=1113717 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=500",
+  "/api/tournament?id=999&player=1113717 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=999",
+  "/api/tournaments :: GET player-padel.tppwb.be/Competitions/Tournaments",
+  "/api/tournaments :: GET player-padel.tppwb.be/Competitions/Tournaments?page=1",
+  "/api/tournaments :: GET player-padel.tppwb.be/Competitions/Tournaments?page=2",
+  "/api/tournaments-brief?ids=101&debug=1 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=101",
+  "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDetail/103",
+  "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDetail/104",
+  "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDetail/301",
+  "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDetail/500",
+  "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDetail/999",
+  "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=101",
+  "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=102",
+  "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=103",
+  "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=104",
+  "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=301",
+  "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=500",
+  "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=999",
+  "cache :: GET player-padel.tppwb.be/Players/Detail/1113717",
+  "cache :: GET player-padel.tppwb.be/Players/Ranking?numFed=1113717"
+ ]
+}

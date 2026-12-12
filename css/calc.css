@@ -1,0 +1,204 @@
+/* Onglet Calcul : résultat, barre de probabilité, formule et tableau d'exemple. */
+.res {
+  background: var(--court);
+  color: #fff;
+  border-radius: 22px;
+  padding: 18px;
+  margin: 16px 0;
+}
+:root[data-theme="dark"] .res {
+  color: #0a1426;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .res {
+    color: #0a1426;
+  }
+}
+.prob {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.prob b {
+  font-size: 40px;
+  font-weight: 800;
+}
+.bar {
+  height: 10px;
+  border-radius: 9px;
+  background: #fff4;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--ball);
+  transition: width 0.25s;
+}
+.pts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pts div {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+:root[data-theme="dark"] .pts div,
+:root[data-theme="dark"] .pts div b {
+  background: #0a1426;
+}
+.pts span {
+  font-size: 14px;
+  color: var(--mute);
+}
+.pts b {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+}
+.w {
+  color: var(--win);
+}
+.l {
+  color: var(--loss);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pts div {
+    background: #0a1426;
+    color: #eaf0fb;
+  }
+}
+.cfg {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  align-items: center;
+  padding-bottom: 12px;
+}
+.cfg input {
+  width: 100%;
+  font: inherit;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+.note {
+  font-size: 13px;
+  color: var(--mute);
+  margin: 0 0 12px;
+}
+.math math {
+  font-size: 1.25em;
+  margin: 10px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}
+.soon {
+  text-align: center;
+  padding: 48px 16px;
+  background: var(--card);
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+  color: var(--mute);
+}
+.soon h2 {
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+#cfg:empty {
+  display: none;
+}
+.cas {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 2px 0 10px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.cas th,
+.cas td {
+  padding: 8px 10px;
+  text-align: center;
+  border-top: 1px solid var(--line);
+}
+.cas thead th {
+  border-top: 0;
+  color: var(--mute);
+  font-weight: 700;
+}
+.cas tbody th {
+  text-align: left;
+  color: var(--ink);
+  font-weight: 700;
+}
+.cas td + td,
+.cas th + th,
+.cas th + td {
+  border-left: 1px solid var(--line);
+}
+.cas th.g {
+  background: rgba(31, 78, 156, 0.08);
+  color: var(--court);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cas tbody th {
+  background: rgba(31, 78, 156, 0.05);
+}
+.cas td {
+  padding: 10px 10px;
+}
+.cas .gg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cas td b {
+  font-size: 15px;
+  line-height: 1;
+  min-width: 30px;
+  text-align: right;
+}
+.cas td b i {
+  font-style: italic;
+  font-weight: 700;
+}
+.cas td .zbr {
+  display: block;
+  height: 10px;
+  width: calc(var(--n) * 0.7px);
+  max-width: 100%;
+  border-radius: 5px;
+  background: currentColor;
+}
+.cas td.big {
+  font-size: 22px;
+  font-weight: 800;
+}
+.cas tbody th small {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--mute);
+  font-style: italic;
+}
+.cas td.w {
+  color: #1f7a4a;
+  font-weight: 700;
+}
+.cas td.l {
+  color: #c2321f;
+  font-weight: 700;
+}

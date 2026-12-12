@@ -1,0 +1,8 @@
+node_modules
+worker/node_modules
+worker/musique
+worker/.wrangler
+package-lock.json
+worker/package-lock.json
+tests/**/baseline.json
+*.html

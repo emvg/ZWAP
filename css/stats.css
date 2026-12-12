@@ -1,0 +1,333 @@
+/* Fenêtre des statistiques d'un joueur (graphique, matchs). */
+#pstats {
+  display: none !important;
+}
+#sheetbox.tall {
+  min-height: 0;
+}
+#sheetbox .shd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 44px 0 0;
+  flex-wrap: wrap;
+}
+#sheetbox .shd h3 {
+  margin: 0;
+}
+#sheetbox .shd .lvp {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #d9f23c;
+  color: #1b2a00;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.4;
+}
+#pstats2 {
+  margin-top: 8px;
+}
+#pstats2 > * + * {
+  margin-top: 18px;
+}
+#pstats2 .zpb .sm {
+  margin-bottom: 2px;
+}
+#pstats2 .zbig b {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--ink);
+}
+#pstats2 .zbig {
+  font-size: 15px;
+  color: var(--mute);
+  font-weight: 600;
+}
+#pstats2 .zrk {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 14px;
+}
+#pstats2 .zstk {
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 10px;
+  background: var(--line);
+}
+#pstats2 .zstk i {
+  display: block;
+  height: 100%;
+}
+#pstats2 .zA {
+  background: var(--court);
+}
+#pstats2 .zB {
+  background: #d9f23c;
+}
+#pstats2 .zsc {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 6px;
+  scrollbar-width: thin;
+}
+#pstats2 .zch svg {
+  display: block;
+  height: auto;
+  color: var(--ink);
+}
+#pstats2 .zch .zbt {
+  fill: var(--court);
+}
+#pstats2 .zch .zbi {
+  fill: #d9f23c;
+  stroke: #9fb51a;
+  stroke-width: 0.5;
+}
+#pstats2 .zch rect.zsel {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+#pstats2 .zch .zbe {
+  fill: var(--line);
+}
+#pstats2 .zit {
+  margin-top: 3px;
+}
+#pstats2 .zdet {
+  margin-top: 6px;
+  min-height: 2.7em;
+}
+#pstats2 .zdet b {
+  color: var(--ink);
+}
+#pstats2 .zlg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+#pstats2 .zlg u {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  vertical-align: -1px;
+  text-decoration: none;
+}
+#pstats2 .sl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#pstats2 .lvp {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #d9f23c;
+  color: #1b2a00;
+  font-weight: 800;
+  font-size: 18px;
+}
+#pstats2 .sm {
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.35;
+}
+#pstats2 .sm b {
+  color: var(--ink);
+}
+#pstats2 .sm b.zv {
+  color: #1f9d55;
+}
+#pstats2 .sm b.zd {
+  color: #e5484d;
+}
+#pstats2 .wl {
+  height: 8px;
+  border-radius: 4px;
+  background: #e5484d;
+  overflow: hidden;
+  margin: 6px 0 10px;
+}
+#pstats2 .wl i {
+  display: block;
+  height: 100%;
+  background: #1f9d55;
+}
+#pstats2 .zmh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+#pstats2 .zmh .sm {
+  font-weight: 700;
+  color: var(--ink);
+}
+#pstats2 .zmc {
+  display: flex;
+  gap: 6px;
+}
+#pstats2 .zmc button {
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+#pstats2 .zmc button[aria-pressed="true"] {
+  background: var(--court);
+  border-color: var(--court);
+  color: #fff;
+}
+#pstats2 .zg {
+  border-top: 1px solid var(--line);
+}
+#pstats2 .zgh {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  padding: 10px 0;
+  cursor: pointer;
+  color: var(--mute);
+}
+#pstats2 .zgh .zmb {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+#pstats2 .zgh .zmb b {
+  color: var(--ink);
+}
+#pstats2 .zgd2 {
+  font-size: 12px;
+}
+#pstats2 .zgd2::before {
+  content: " · ";
+}
+#pstats2 .zgr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+#pstats2 .zrs {
+  font-size: 13px;
+}
+#pstats2 .zrs b.zv {
+  color: #1f9d55;
+}
+#pstats2 .zrs b.zd {
+  color: #e5484d;
+}
+#pstats2 .zdots {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 70px;
+}
+#pstats2 .zdots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1f9d55;
+}
+#pstats2 .zdots i.l {
+  background: #e5484d;
+}
+#pstats2 .zgh::after {
+  content: "";
+  display: none;
+}
+#pstats2 .zgd {
+  padding: 0 0 8px 6px;
+}
+#pstats2 .zgd .zmi {
+  border-top: 0;
+  padding: 6px 0 6px 10px;
+}
+#pstats2 .zmi {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 0 9px 10px;
+  border-left: 4px solid #1f9d55;
+  border-top: 1px solid var(--line);
+  margin-left: 0;
+}
+#pstats2 .zmi.zl {
+  border-left-color: #e5484d;
+}
+#pstats2 .zmi .zmb {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--mute);
+}
+#pstats2 .zmi .zmb b {
+  color: var(--ink);
+}
+#pstats2 .zmi .zms {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+  white-space: nowrap;
+  text-align: right;
+}
+#pstats2 .zsg {
+  display: inline-grid;
+  gap: 1px 10px;
+  justify-items: center;
+  line-height: 1.35;
+}
+#pstats2 .zsg .w {
+  font-weight: 800;
+  color: var(--ink);
+}
+#pstats2 .zsg span {
+  font-weight: 400;
+  color: var(--mute);
+}
+#pstats2 .zsg span.w {
+  font-weight: 800;
+  color: var(--ink);
+}
+#pstats2 .zmi .zms small {
+  display: block;
+  font-weight: 400;
+  color: var(--mute);
+  font-size: 11px;
+}
+#pstats2 .zmm {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--court);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px;
+  cursor: pointer;
+}

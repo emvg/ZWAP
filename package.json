@@ -1,0 +1,25 @@
+{
+  "name": "zwap",
+  "private": true,
+  "type": "module",
+  "description": "ZWAP : application web (PWA) pour les joueurs de padel de la fédération belge.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "test:e2e:update": "node tests/e2e/run.mjs --update",
+    "check": "npm run lint && npm run format:check && npm test",
+    "bump": "node scripts/bump-build.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.0.0",
+    "globals": "^17.0.0",
+    "node-html-parser": "^6.1.13",
+    "playwright": "^1.50.0",
+    "prettier": "^3.0.0"
+  }
+}

@@ -1,0 +1,376 @@
+/* Résultat d'un tournoi : adversaires, classement de poule, matchs, arbre. */
+.opp {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.opp b {
+  font-size: 26px;
+}
+.opp small {
+  color: var(--mute);
+}
+.mini {
+  font-size: 15px;
+  font-weight: 700;
+}
+.tl {
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+.chips2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.chp {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.bar2 {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 4px 0 8px;
+}
+.bar2 i {
+  display: block;
+  height: 100%;
+  background: var(--win);
+}
+.ghost {
+  opacity: 0.65;
+  border-style: dashed;
+}
+.team h2.pp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pill {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.rk {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 8px;
+  border-radius: 12px;
+}
+.rk.me {
+  background: color-mix(in srgb, var(--court) 14%, transparent);
+}
+.rk .n {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--line);
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.rk.me .n {
+  background: var(--court);
+  color: #fff;
+}
+:root[data-theme="dark"] .rk.me .n {
+  color: #0a1426;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rk.me .n {
+    color: #0a1426;
+  }
+}
+.rk .vd {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--mute);
+}
+.mc {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 8px;
+  background: var(--bg);
+}
+.mc .stp {
+  width: 5px;
+  background: var(--ball);
+  flex: none;
+}
+.mc .stp.win {
+  background: var(--win);
+}
+.mc .stp.loss {
+  background: var(--loss);
+}
+.mc .mb {
+  flex: 1;
+  padding: 8px 10px;
+  min-width: 0;
+}
+.mc .mb small {
+  display: block;
+  color: var(--mute);
+  margin-top: 2px;
+}
+.res2 {
+  align-self: center;
+  padding: 0 12px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.res2.win {
+  color: var(--win);
+}
+.res2.loss {
+  color: var(--loss);
+}
+.mc.tap,
+.row.tap2 {
+  cursor: pointer;
+}
+.mc.tap:active {
+  transform: scale(0.99);
+}
+.chev {
+  align-self: center;
+  padding: 0 12px;
+  font-size: 22px;
+  color: var(--mute);
+}
+.tg {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 8px;
+  border: 0;
+  background: none;
+  color: var(--court);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+.tg[aria-expanded="true"] {
+  margin-bottom: 12px;
+}
+.chp.lk {
+  margin-left: auto;
+  text-decoration: none;
+  color: var(--mute);
+}
+.chp.cat {
+  background: var(--court);
+  border-color: var(--court);
+  color: #fff;
+}
+:root[data-theme="dark"] .chp.cat {
+  color: #0a1426;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chp.cat {
+    color: #0a1426;
+  }
+}
+.duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.pl2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+.pl2 span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 14px;
+}
+.pl2 b {
+  background: var(--ball);
+  color: var(--ballink);
+  border-radius: 8px;
+  padding: 2px 7px;
+  font-size: 13px;
+}
+.tl a {
+  color: var(--court);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.big {
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.sub {
+  color: var(--mute);
+  font-weight: 700;
+  font-size: 14px;
+  margin: 14px 0 6px;
+}
+.row {
+  padding: 6px 0;
+  border-top: 1px dashed var(--line);
+  font-size: 15px;
+}
+.row.me {
+  font-weight: 800;
+  color: var(--court);
+}
+.row.next {
+  font-weight: 700;
+}
+.tree {
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.mc + .tree {
+  margin-top: 20px;
+}
+.tin {
+  position: relative;
+}
+.tin svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.ln {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.ln.me {
+  stroke: var(--court);
+}
+.rh {
+  position: absolute;
+  top: 0;
+  width: 210px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.mt {
+  position: absolute;
+  width: 210px;
+  height: 84px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.pr {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  column-gap: 8px;
+  align-items: center;
+  padding: 3px 8px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.pr + .pr {
+  border-top: 1px solid var(--line);
+}
+.pn,
+.pv,
+.sc {
+  white-space: nowrap;
+}
+.pn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pv {
+  color: var(--mute);
+  text-align: right;
+}
+.sc {
+  font-weight: 800;
+  text-align: right;
+  min-width: 14px;
+}
+.pr.win {
+  font-weight: 800;
+  box-shadow: inset 4px 0 0 var(--win);
+}
+.pr.out {
+  opacity: 0.55;
+}
+.pr.me {
+  background: color-mix(in srgb, var(--court) 16%, transparent);
+}
+.pr.me .pn {
+  color: var(--court);
+}
+#tres > p {
+  color: var(--mute);
+}
+#tsel-box {
+  margin-top: 10px;
+}
+#tcards {
+  margin-top: 12px;
+}
+.tcard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 10px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.tcard > div {
+  flex: 1;
+  min-width: 0;
+}
+.tcard > div > div {
+  font-weight: 600;
+}
+.tcard small {
+  display: block;
+  margin-top: 2px;
+  color: var(--mute);
+}
+.tcard .tgo {
+  color: var(--mute);
+  font-size: 22px;
+  line-height: 1;
+}

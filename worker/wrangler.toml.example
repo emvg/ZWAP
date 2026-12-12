@@ -1,0 +1,10 @@
+# Modèle : copier en « wrangler.toml » et remplacer l'identifiant par celui de VOTRE espace KV
+# (Cloudflare → Workers & Pages → KV, ou « npx wrangler kv namespace create RADIO »).
+# Le vrai wrangler.toml n'est pas modifié par la restructuration.
+name = "zwap-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "RADIO"
+id = "REMPLACER_PAR_L_IDENTIFIANT_KV"

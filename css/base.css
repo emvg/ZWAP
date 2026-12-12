@@ -1,0 +1,66 @@
+/* Variables (couleurs, thème clair/sombre), réinitialisation et mise en page générale. */
+:root {
+  --bg: #eef3fa;
+  --card: #fff;
+  --ink: #0e1b33;
+  --mute: #5b6b88;
+  --line: #d5deec;
+  --court: #1f4e9c;
+  --ball: #d7f23a;
+  --ballink: #1b2400;
+  --win: #0b7a4b;
+  --loss: #b42318;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1426;
+    --card: #122140;
+    --ink: #eaf0fb;
+    --mute: #9aabc9;
+    --line: #243759;
+    --court: #6fa0f0;
+    --win: #4ade9c;
+    --loss: #ff8a80;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1426;
+  --card: #122140;
+  --ink: #eaf0fb;
+  --mute: #9aabc9;
+  --line: #243759;
+  --court: #6fa0f0;
+  --win: #4ade9c;
+  --loss: #ff8a80;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  overscroll-behavior-y: contain;
+}
+/* empêche le « tirer pour recharger » (qui coupait la musique) */
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    500 16px/1.4 "Bricolage Grotesque",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  min-height: 100%;
+}
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 16px 110px;
+}
+[hidden] {
+  display: none !important;
+}

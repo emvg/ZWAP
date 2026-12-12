@@ -1,0 +1,196 @@
+/* Onglet Joueur : barre du joueur, profils enregistrés, fiche joueur / adverse. */
+.pls {
+  min-width: 0;
+}
+.pn2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pn2 span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lv {
+  background: var(--ball);
+  color: var(--ballink);
+  border-radius: 7px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.fp {
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-top: 8px;
+}
+.fpt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+}
+.fps {
+  color: var(--mute);
+  font-size: 13px;
+  margin-top: 2px;
+  min-height: 1em;
+}
+.fps div {
+  margin-top: 1px;
+}
+.ic {
+  margin-left: 10px;
+  white-space: nowrap;
+}
+.ic svg {
+  width: 14px;
+  height: 14px;
+  margin-right: 3px;
+  vertical-align: -2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fpr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fpr a {
+  color: var(--mute);
+  text-decoration: none;
+  font-size: 16px;
+  padding: 0 2px;
+}
+.kvs {
+  margin-top: 12px;
+}
+.kv {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 2px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.kv span {
+  color: var(--mute);
+}
+.pbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.pbar h2 {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.pbar h2 .tl,
+.pbar h2 .tn {
+  font-weight: inherit;
+  color: inherit;
+}
+#pfavs {
+  margin-top: 14px;
+}
+#pfavs small {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--mute);
+  font-weight: 600;
+}
+#pfavs .fr {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 6px;
+}
+#pfavs .fr .fm {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line, #d8e0ee);
+  border-radius: 12px;
+  background: var(--card, #fff);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#pfavs .fr .fm span.n {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#pfavs .fr .fm small {
+  display: inline-block;
+  margin: 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #d9f23c;
+  color: #1b2a00;
+  font-weight: 800;
+  font-size: 12px;
+}
+#pfavs .fr .fi {
+  flex: none;
+  width: 44px;
+  margin: 0;
+  border: 1px solid var(--line, #d8e0ee);
+  border-radius: 12px;
+  background: var(--card, #fff);
+  color: var(--court);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+#pfiche h2 {
+  margin: 0 0 2px;
+  font-size: 21px;
+  color: var(--ink);
+}
+#pfiche .fk {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line, #e3e9f4);
+  font-size: 14px;
+}
+#pfiche .fk span:first-child {
+  color: var(--mute);
+}
+#pfiche .fk b {
+  text-align: right;
+}
+#pfiche .fbig {
+  display: inline-block;
+  margin: 8px 0 6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #d9f23c;
+  color: #1b2a00;
+  font-weight: 800;
+  font-size: 20px;
+}
+#mebtn[aria-pressed="true"] svg path {
+  fill: currentColor;
+}
