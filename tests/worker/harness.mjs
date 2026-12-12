@@ -443,5 +443,40 @@ Défaites Tournoi LA CASA le 02/12/2026 MD700 Avec X Y (P1000) 1500 pts Contre N
     const res = await mod.default.fetch(new Request("https://w.example" + r), { RADIO: KV }, ctx);
     added[r] = { status: res.status, body: await res.json(), appelsFederation: calls.length - before };
   }
+
+  // Accès réservé à nos sites (en-tête Origin) et mémorisation courte de « introuvable ».
+  const req = async (path, headers = {}, method = "GET") => {
+    const before = calls.length;
+    const res = await mod.default.fetch(
+      new Request("https://w.example" + path, { method, headers }),
+      { RADIO: KV },
+      ctx
+    );
+    return { status: res.status, appels: calls.length - before };
+  };
+  currentRoute = "origin";
+  store.clear();
+  added.origin = {
+    github: await req("/api/player?id=1113717", { Origin: "https://emvg.github.io" }),
+    local: await req("/api/player?id=1113718", { Origin: "http://localhost:8080" }),
+    sansOrigin: await req("/api/player?id=1113719"),
+    autreSite: await req("/api/player?id=1113720", { Origin: "https://evil.example" }),
+    autreSiteOptions: await req("/api/player?id=1113720", { Origin: "https://evil.example" }, "OPTIONS"),
+    autreSiteRadio: await req("/radio/t.mp3", { Origin: "https://evil.example" }),
+    autreSiteCache: await req("/api/player?id=1113717", { Origin: "https://evil.example" }),
+    githubOptions: await req("/api/player?id=1113717", { Origin: "https://emvg.github.io" }, "OPTIONS"),
+  };
+  currentRoute = "introuvable";
+  store.clear();
+  added.introuvable = {
+    premier: await req("/api/tournament?id=999&player=1113717"),
+    second: await req("/api/tournament?id=999&player=1113717"),
+    erreurFederation1: await req("/api/tournament?id=500&player=1113717"),
+    erreurFederation2: await req("/api/tournament?id=500&player=1113717"),
+    requeteInvalide1: await req("/api/player?id=12"),
+    requeteInvalide2: await req("/api/player?id=12"),
+    routeInconnue1: await req("/api/inconnue"),
+    routeInconnue2: await req("/api/inconnue"),
+  };
   return JSON.parse(JSON.stringify({ ...out, added, calls: baselineCalls }));
 }

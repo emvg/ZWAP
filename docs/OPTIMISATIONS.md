@@ -18,9 +18,9 @@ Le plan gratuit permet 100 000 requêtes Worker par jour, et **une réponse serv
   mémoire puis en découpe un morceau). Une écoute = plusieurs lectures KV (limite : 100 000 par jour) et de la mémoire
   Worker. Pistes : mettre la réponse complète dans le cache Cloudflare (`caches.default`) ; ou découper chaque morceau
   en blocs de ~1 Mo dans KV.
-- 🟠 **Erreurs non mises en cache.** Un identifiant invalide ou un tournoi introuvable retourne la fédération à chaque
+- ✅ **FAIT (« introuvable » seulement)** — _Erreurs non mises en cache._ Un tournoi introuvable (404) est retenu 60 s (`TTL_NOT_FOUND`, `worker/src/config.js`). Les erreurs 502 de la fédération ne sont volontairement pas retenues : le site refait un essai immédiat qui doit pouvoir réussir. Ancien constat : Un identifiant invalide ou un tournoi introuvable retourne la fédération à chaque
   essai. Un « cache négatif » de 30 à 60 s protégerait la fédération (et le quota) contre les rafales.
-- 🟠 **CORS ouvert à tous (`*`).** N'importe quel site peut appeler le Worker et consommer le quota. Restreindre à
+- ✅ **FAIT (partiellement)** — _CORS ouvert à tous._ Un navigateur qui appelle depuis un autre site que `ALLOWED_ORIGINS` (`worker/src/config.js`) reçoit 403 sans aucun appel à la fédération. Limites : la requête compte quand même dans le quota Cloudflare, et `curl` (sans en-tête Origin) passe encore. Pour aller plus loin : règle de limitation de débit gratuite dans le tableau de bord Cloudflare. Ancien constat : N'importe quel site peut appeler le Worker et consommer le quota. Restreindre à
   `https://emvg.github.io` (et `http://localhost:8080` pour le développement) ; ajouter éventuellement une règle de
   limitation de débit Cloudflare (gratuite).
 - 🟢 Les routes de diagnostic (`/api/club-debug`, `?debug=1`) sont publiques : à retirer ou protéger une fois le site

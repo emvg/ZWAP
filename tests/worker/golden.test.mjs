@@ -51,4 +51,33 @@ function assertAddedRoutes(added) {
   const big = added["/api/players?ids=" + Array.from({ length: 14 }, (_, i) => 1000000 + i).join(",")];
   assert.equal(Object.keys(big.body.joueurs).length, 10, "10 fiches au maximum par requête");
   assert.ok(big.appelsFederation <= 20, "reste sous la limite de 50 appels par requête du plan gratuit");
+
+  // Accès réservé à nos sites
+  const o = added.origin;
+  assert.equal(o.github.status, 200, "emvg.github.io autorisé");
+  assert.equal(o.local.status, 200, "localhost:8080 autorisé (développement)");
+  assert.equal(o.sansOrigin.status, 200, "sans Origin (curl, tests) autorisé");
+  assert.equal(o.githubOptions.status, 200, "pré-vérification CORS de notre site autorisée");
+  for (const k of ["autreSite", "autreSiteOptions", "autreSiteRadio", "autreSiteCache"]) {
+    assert.equal(o[k].status, 403, `autre site refusé : ${k}`);
+    assert.equal(o[k].appels, 0, `autre site : aucun appel à la fédération : ${k}`);
+  }
+
+  // « Introuvable » retenu ; erreurs de la fédération, requêtes invalides et routes inconnues non retenues
+  const n = added.introuvable;
+  assert.equal(n.premier.status, 404);
+  assert.ok(n.premier.appels > 0);
+  assert.equal(n.second.status, 404);
+  assert.equal(
+    n.second.appels,
+    0,
+    "2e demande d'un tournoi introuvable : réponse retenue, la fédération n'est pas interrogée"
+  );
+  assert.equal(n.erreurFederation1.status, 502);
+  assert.ok(
+    n.erreurFederation2.appels > 0,
+    "une erreur 502 de la fédération n'est pas retenue (le nouvel essai doit pouvoir réussir)"
+  );
+  assert.equal(n.requeteInvalide2.status, 400);
+  assert.equal(n.routeInconnue2.status, 404);
 }

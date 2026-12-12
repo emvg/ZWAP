@@ -150,3 +150,10 @@ nouvelle référence (`UPDATE=1 npm test` pour le Worker, `npm run test:e2e:upda
 diff avant de commiter. Aucun test n'utilise le vrai site de la fédération ni le vrai Worker : tout est simulé.
 **Un test vert ne garantit donc pas que le site de la fédération n'a pas changé** : après une mise en ligne, un coup
 d'œil sur l'app réelle reste nécessaire.
+
+## Accès au Worker
+
+- Un navigateur envoie l'en-tête `Origin`. S'il ne fait pas partie de `ALLOWED_ORIGINS` (`worker/src/config.js` : `https://emvg.github.io` et `http://localhost:8080` pour le développement), le Worker répond 403 avant tout travail.
+- Sans en-tête `Origin` (curl, tests, lecteur audio simple), la requête est acceptée.
+- Un nouveau domaine (par exemple un nom de domaine personnel) doit être ajouté à `ALLOWED_ORIGINS`, puis le Worker redéployé, sinon le site sera refusé.
+- « Tournoi introuvable » (404) est retenu 60 s. Les erreurs 400 (paramètre invalide) et 502 (fédération) ne le sont pas.
