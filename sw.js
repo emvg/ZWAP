@@ -1,7 +1,7 @@
 // Service worker : fait fonctionner l'app hors ligne.
 // À chaque ajout / suppression / renommage d'un fichier de l'app, mettre FILES à jour (le test « npm test » le vérifie)
 // et changer le numéro de CACHE pour que les téléphones rechargent tout.
-const CACHE = "zwap-v5";
+const CACHE = "zwap-v6";
 const FILES = [
   "./",
   "index.html",
@@ -9,6 +9,7 @@ const FILES = [
   "icon-192.png",
   "icon-512.png",
   "css/base.css",
+  "css/fonts.css",
   "css/calc.css",
   "css/components.css",
   "css/install.css",
@@ -19,6 +20,9 @@ const FILES = [
   "css/stats.css",
   "css/tournament.css",
   "css/tournaments-tab.css",
+  "fonts/bricolage-grotesque-latin-500-normal.woff2",
+  "fonts/bricolage-grotesque-latin-700-normal.woff2",
+  "fonts/bricolage-grotesque-latin-800-normal.woff2",
   "js/api.js",
   "js/app-state.js",
   "js/calc.js",

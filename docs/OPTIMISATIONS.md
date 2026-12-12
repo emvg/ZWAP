@@ -46,6 +46,7 @@ Le plan gratuit permet 100 000 requêtes Worker par jour, et **une réponse serv
 - 🟠 **Le stockage local est relu en entier à chaque accès.** Par exemple `getPlayerSummary` parse tout `zwap_pinfo`
   pour chaque profil affiché. Garder une copie en mémoire (comme `briefCache` / `playerCache`) et n'écrire que lors des
   changements.
+- ✅ **FAIT** — _Polices Google._ `fonts/` + `css/fonts.css` (3 graisses latin, ~66 Ko, licence OFL), dans le cache hors ligne (`zwap-v6`). Ancien constat :
 - 🟠 **Polices Google** : une requête externe au démarrage (et un souci RGPD en Europe). Héberger la police
   « Bricolage Grotesque » (sous-ensemble latin en `woff2`, ~30 Ko) dans le dépôt et l'ajouter à la liste hors-ligne.
 - 🟠 **24 fichiers au premier chargement.** Sans conséquence avec HTTP/2 et le cache du service worker, mais un petit

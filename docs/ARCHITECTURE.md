@@ -165,3 +165,7 @@ d'œil sur l'app réelle reste nécessaire.
 - `.github/workflows/check.yml` lance `npm run check` à chaque envoi.
 - `npm run record-pages` enregistre de vraies pages dans `tests/worker/pages/` (ignoré par git, noms de joueurs) ; `tests/worker/real-pages.test.mjs` les lit avec les parseurs. Sans ce dossier, ces tests sont ignorés.
 - `tests/worker/canary.test.mjs` vérifie le canari lui-même sur le faux site de la fédération (cas normal, page changée, site en panne).
+
+## Polices
+
+« Bricolage Grotesque » (latin, graisses 500/700/800) est hébergée dans `fonts/` et déclarée dans `css/fonts.css` : aucune requête vers Google. Les fichiers sont dans `sw.js` (hors ligne). Détails et licence : `fonts/README.md`. Les caractères hors latin (latin-ext) retombent sur la police du système.

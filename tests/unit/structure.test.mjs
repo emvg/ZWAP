@@ -38,6 +38,7 @@ test("service worker : FILES contient exactement les fichiers de l'app (hors-lig
     "icon-512.png",
     ...list("css", ".css"),
     ...list("js", ".js"),
+    ...list("fonts", ".woff2"),
   ];
   assert.deepEqual(files.filter((f) => f !== "./").sort(), expected.sort());
 });
@@ -69,4 +70,15 @@ test("les modules JS n'importent que des fichiers qui existent", () => {
       assert.ok(fs.existsSync(path.join(ROOT, path.dirname(f), m[1])), `${f} importe ${m[1]} (absent)`);
     }
   }
+});
+
+test("polices : hébergées ici, aucune requête vers Google, fichiers référencés présents", () => {
+  const html = read("index.html");
+  assert.ok(!/googleapis|gstatic/.test(html), "index.html appelle encore Google Fonts");
+  assert.ok(html.includes('href="css/fonts.css"'), "css/fonts.css non chargé");
+  const css = read("css/fonts.css");
+  const urls = [...css.matchAll(/url\("\.\.\/([^"]+)"\)/g)].map((m) => m[1]);
+  assert.equal(urls.length, 3, "trois graisses (500, 700, 800)");
+  for (const u of urls) assert.ok(fs.existsSync(path.join(ROOT, u)), `police absente : ${u}`);
+  for (const m of html.matchAll(/rel="preload" href="([^"]+)"/g)) assert.ok(fs.existsSync(path.join(ROOT, m[1])), m[1]);
 });
