@@ -1,7 +1,7 @@
 import { parse } from "node-html-parser";
 
 const BASE = "https://player-padel.tppwb.be";
-const CACHE_VERSION = "17"; // à incrémenter quand le format des réponses change
+const CACHE_VERSION = "18"; // à incrémenter quand le format des réponses change
 const HDR = {
   "User-Agent": "Mozilla/5.0",
   "X-Requested-With": "XMLHttpRequest",
@@ -525,6 +525,47 @@ const decodeEnt = (t) =>
     .replace(/&amp;/g, "&")
     .replace(/&nbsp;/g, " ");
 
+export function parseMatches(html, withText) {
+  const text = decodeEnt(
+    html
+      .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+  );
+  const iV = text.search(/\bVictoires\b/);
+  const iD = text.search(/\bD[ée]faites\b/);
+  if (iV < 0 && iD < 0) return withText ? { v: [], d: [], texte: text.slice(0, 3000) } : null;
+  const depuis = (text.match(/depuis le (\d{2})\/(\d{2})\/(\d{4})/) || []).slice(1);
+  const re =
+    /(Tournoi|Interclubs?)\s+(.+?)\s+le\s+(\d{2})\/(\d{2})\/(\d{4})\s+(.+?)\s+Avec\s+(.+?)\s*\(P(\d+)\)\s*(\d+)\s*pts\s+Contre\s+(.+?)\s*\(P(\d+)\)\s*\/\s*(.+?)\s*\(P(\d+)\)\s*(\d+)\s*pts\s+(.+?)\s*Voir tableau/g;
+  const grab = (section) => {
+    const out = [];
+    for (const m of section.matchAll(re)) {
+      out.push({
+        t: /^Interclub/i.test(m[1]) ? "I" : "T",
+        nom: m[2].trim(),
+        date: `${m[5]}-${m[4]}-${m[3]}`,
+        cat: m[6].trim(),
+        par: { nom: m[7].trim(), p: Number(m[8]) },
+        pts: Number(m[9]),
+        adv: [
+          { nom: m[10].trim(), p: Number(m[11]) },
+          { nom: m[12].trim(), p: Number(m[13]) },
+        ],
+        ptsAdv: Number(m[14]),
+        score: m[15].trim(),
+      });
+    }
+    return out.sort((a, b) => b.date.localeCompare(a.date));
+  };
+  const vEnd = iD > iV && iV >= 0 ? iD : text.length;
+  const v = iV >= 0 ? grab(text.slice(iV, vEnd)) : [];
+  const d = iD >= 0 ? grab(text.slice(iD, iV > iD ? iV : text.length)) : [];
+  const res = { v, d, depuis: depuis.length === 3 ? `${depuis[2]}-${depuis[1]}-${depuis[0]}` : null };
+  if (withText) res.texte = text.slice(0, 3000);
+  return res;
+}
+
 export function parseRanking(html) {
   const text = decodeEnt(
     html
@@ -980,6 +1021,10 @@ export default {
             debutTexte: txt.slice(0, 1500),
           };
         }
+      } else if (url.pathname === "/api/player-matches") {
+        const id = url.searchParams.get("id") || "";
+        if (!/^\d{3,9}$/.test(id)) throw new ApiError(400, "Numéro d'affiliation invalide.");
+        data = parseMatches(await http("/Players/VictoryDefeat", { params: { numFed: id } }), url.searchParams.get("debug") === "1");
       } else if (url.pathname === "/api/search") {
         const q = (url.searchParams.get("q") || "").trim();
         if (q.length < 2) throw new ApiError(400, "Tape au moins 2 lettres.");
