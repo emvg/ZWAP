@@ -68,7 +68,7 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .cfg{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding-bottom:12px}
 .cfg input{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .note{font-size:13px;color:var(--mute);margin:0 0 12px}
-.math math{font-size:1.2em;margin:10px 0;overflow-x:auto}
+.math math{font-size:1.25em;margin:10px 0;overflow-x:auto;overflow-y:hidden;max-width:100%}
 .soon{text-align:center;padding:48px 16px;background:var(--card);border:1px dashed var(--line);border-radius:18px;color:var(--mute)}
 .soon h2{color:var(--ink);margin:0 0 6px}
 .frm{display:grid;gap:6px}
@@ -345,6 +345,23 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 .tcard>div>div{font-weight:600}
 .tcard small{display:block;margin-top:2px;color:var(--mute)}
 .tcard .tgo{color:var(--mute);font-size:22px;line-height:1}
+#cfg:empty{display:none}
+.cas{width:100%;border-collapse:separate;border-spacing:0;margin:2px 0 10px;font-size:13px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cas th,.cas td{padding:8px 10px;text-align:center;border-top:1px solid var(--line)}
+.cas thead th{border-top:0;color:var(--mute);font-weight:700}
+.cas tbody th{text-align:left;color:var(--ink);font-weight:700}
+.cas td+td,.cas th+th,.cas th+td{border-left:1px solid var(--line)}
+.cas th.g{background:rgba(31,78,156,.08);color:var(--court);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.cas tbody th{background:rgba(31,78,156,.05)}
+.cas td{padding:10px 10px}
+.cas .gg{display:inline-flex;align-items:center;gap:6px}
+.cas td b{font-size:15px;line-height:1;min-width:30px;text-align:right}
+.cas td b i{font-style:italic;font-weight:700}
+.cas td .zbr{display:block;height:10px;width:calc(var(--n)*0.7px);max-width:100%;border-radius:5px;background:currentColor}
+.cas td.big{font-size:22px;font-weight:800}
+.cas tbody th small{display:block;font-weight:400;font-size:12px;color:var(--mute);font-style:italic}
+.cas td.w{color:#1f7a4a;font-weight:700}
+.cas td.l{color:#c2321f;font-weight:700}
 </style>
 </head>
 <body>
@@ -368,10 +385,23 @@ summary{cursor:pointer;font-weight:700;padding:12px 0}
 
 <details><summary>Formule</summary>
 <div class="math">
-<math display="block"><mrow><mi>Δ</mi><mo>=</mo><mi>K</mi><mo>·</mo><mo>(</mo><mi>S</mi><mo>−</mo><mi>E</mi><mo>)</mo><mo>+</mo><mi>b</mi></mrow></math>
-<math display="block"><mrow><mi>E</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mn>10</mn><mfrac><mrow><msub><mi>R</mi><mtext>adv</mtext></msub><mo>−</mo><msub><mi>R</mi><mtext>nous</mtext></msub></mrow><mn>400</mn></mfrac></msup></mrow></mfrac></mrow></math>
+<math display="block"><mrow><mi>P</mi><mo>=</mo><mi>S</mi><mo>×</mo><mo>(</mo><mi>R</mi><mo>−</mo><mi>C</mi><mo>)</mo><mo>+</mo><mi>B</mi></mrow></math>
+<math display="block"><mrow><mi>C</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mn>10</mn><mfrac><mrow><mi>A</mi><mo>−</mo><mi>M</mi></mrow><mn>400</mn></mfrac></msup></mrow></mfrac></mrow></math>
 </div>
-<p class="note"><i>Δ</i> : points gagnés ou perdus. <i>S</i> : 1 pour une victoire, 0 pour une défaite. <i>K</i> = 40. <i>b</i> : bonus, ajouté seulement en cas de victoire. <i>E</i> : probabilité de gagner. <i>R</i> : niveau moyen de la paire, en points.</p>
+<p class="note"><i>P</i> : points gagnés ou perdus.<br>
+<i>S</i> : somme de départ, une constante fixée à 40.<br>
+<i>R</i> : résultat, 1 si on gagne, 0 si on perd.<br>
+<i>C</i> : probabilité de gagner, de 0 à 1.<br>
+<i>B</i> : bonus (participation, qualification).<br>
+<i>M</i> : niveau de ma paire (moyenne des deux joueurs).<br>
+<i>A</i> : niveau de la paire adverse.</p>
+<p class="note">Exemple, avec S = 40 :</p>
+<table class="cas"><thead>
+<tr><th></th><th colspan="2" class="g">Résultat</th></tr>
+<tr><th class="g">Prévu</th><th>Victoire</th><th>Défaite</th></tr></thead><tbody>
+<tr><th>Favori<small>C = 0,8</small></th><td class="w big">+8</td><td class="l big">−32</td></tr>
+<tr><th>Outsider<small>C = 0,2</small></th><td class="w big">+32</td><td class="l big">−8</td></tr>
+</tbody></table>
 <div class="cfg" id="cfg"></div>
 </details>
 </section>
@@ -462,7 +492,6 @@ function buildCfg(){
     w.append(m,n,p);up();
     box.append(l,w);
   };
-  add("Bonus en cas de victoire (b)",cfg.bonus,v=>cfg.bonus=v);
 }
 
 const tabs=[["t2","v2"],["t3","v3"],["t1","v1"]];
@@ -1807,7 +1836,7 @@ let radioApi=null;
   window.addEventListener("popstate",()=>{if(!sheet.hidden)hideSet()});
 }
 // ---- Nouvelle version : on compare le numéro de version de cette page à celui du site ----
-const ZBUILD="20261212-0103";
+const ZBUILD="20261212-0238";
 {
   let last=0,shown=false;
   const st=document.createElement("style");
