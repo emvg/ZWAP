@@ -39,3 +39,21 @@ export const formatDayMonth = (ts) => {
   const d = new Date(ts);
   return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
 };
+
+// Remplace les codes HTML restés dans un texte du site (« Tour&amp;Taxis » → « Tour&Taxis », « &#233; » → « é »).
+// Lecture dans un <textarea> : le texte n'est jamais interprété comme du HTML.
+export function decodeEntities(t) {
+  if (!t || t.indexOf("&") < 0) return t || "";
+  const a = document.createElement("textarea");
+  a.innerHTML = t;
+  return a.value;
+}
+
+// Nom de club propre : codes HTML décodés, et parenthèse refermée si le site l'a coupée (« Padel Ottignies Club (POC » → « … (POC) »).
+export function clubName(t) {
+  let n = decodeEntities(t).trim();
+  const open = (n.match(/\(/g) || []).length,
+    close = (n.match(/\)/g) || []).length;
+  if (open > close) n += ")".repeat(open - close);
+  return n;
+}

@@ -252,16 +252,24 @@ S.joueur = async (p, step) => {
         if (opp.length) {
           await opp[Math.min(1, opp.length - 1)].click({ timeout: 1500 }).catch(() => {});
           await p.waitForTimeout(300);
+          await p.keyboard.press("Escape"); // un nom de joueur touché au passage ouvre sa fiche : on la referme
         }
       });
-      await step(`${f}: carte ${i} - fiche adverse`, async () => {
-        const tap = await p.$("#tres .mc.tap");
-        if (tap) {
-          await tap.click({ timeout: 1500 }).catch(() => {});
-          await p.waitForTimeout(500);
-        }
-      });
-      await step(`${f}: carte ${i} - Échap`, () => p.keyboard.press("Escape"));
+      // Les noms de joueurs (adversaires, partenaire, arbre) ouvrent la fiche joueur ; Échap la referme.
+      for (const [label, sel] of [
+        ["fiche adversaire", "#tres .pn2.tapn"],
+        ["fiche partenaire", "#tres .duo .tapn"],
+        ["fiche arbre", "#tres .tree .tapn"],
+      ]) {
+        await step(`${f}: carte ${i} - ${label}`, async () => {
+          const tap = await p.$(sel);
+          if (tap) {
+            await tap.click({ timeout: 1500 }).catch(() => {});
+            await p.waitForTimeout(500);
+          }
+        });
+        await step(`${f}: carte ${i} - ${label} - Échap`, () => p.keyboard.press("Escape"));
+      }
       await step(`${f}: retour ${i}`, () => click(p, "#tback"));
     }
   }
@@ -269,12 +277,16 @@ S.joueur = async (p, step) => {
   const bars = await p.$$eval("#sheetbox .zch g", (g) => g.length).catch(() => 0);
   for (const i of [0, 3, 3, 2, 5])
     if (bars) await step("barre " + i, () => click(p, `#sheetbox .zch g >> nth=${i % bars}`));
+  await step("matchs: voir les matchs", async () => {
+    await click(p, "#sheetbox .zmm");
+    await p.waitForTimeout(300);
+  });
   await step("matchs: défaites", () => click(p, "#sheetbox .zmc button[data-f=d]"));
   await step("matchs: victoires", () => click(p, "#sheetbox .zmc button[data-f=v]"));
   await step("matchs: tous", () => click(p, "#sheetbox .zmc button[data-f=all]"));
   await step("matchs: groupe 0", () => click(p, "#sheetbox .zgh >> nth=0"));
   await step("matchs: groupe 1", () => click(p, "#sheetbox .zgh >> nth=1"));
-  await step("matchs: voir plus", () => click(p, "#sheetbox .zmm"));
+  await step("matchs: masquer", () => click(p, "#sheetbox .zmm"));
   await step("stats retour navigateur", async () => {
     await p.goBack();
   });

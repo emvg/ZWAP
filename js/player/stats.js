@@ -1,11 +1,32 @@
-// Statistiques d'un joueur : points par mois, historique du niveau, matchs victoires / défaites.
+// Fiche joueur (fenêtre) en deux versions, même présentation :
+// - complète (bouton « statistiques » du joueur cherché) : niveau, points, points par mois, bilan de la saison, matchs ;
+// - aperçu (partenaire ou adversaire touché dans un tournoi) : niveau, club, points, bilan de la saison.
+// Les éléments sont construits ici puis affichés dans #sheetbox.
 import { api } from "../api.js";
 import { app } from "../app-state.js";
+import { tournamentInfo } from "../tournament/info.js";
 import { getPlayer } from "./data.js";
 import { closeSheet } from "./fiche.js";
 import { $, el } from "../util/dom.js";
-import { formatDayMonth, fullName } from "../util/format.js";
+import { clubName, formatDayMonth, fullName } from "../util/format.js";
 import { readJSON, writeJSON } from "../util/storage.js";
+
+const NS = "http://www.w3.org/2000/svg";
+const MONTHS_LONG = [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
+];
+const MONTHS_SHORT = ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"];
 
 // Historique local du niveau (on ne peut le suivre que depuis l’installation : le site ne donne que le niveau actuel).
 const LVH_KEY = "zwap_lvh";
@@ -21,29 +42,104 @@ export function recordLevel(id, v) {
   writeJSON(LVH_KEY, m);
 }
 
-// Sélection d'une barre du graphique (les poignées d'événements ne survivent pas au clonage : délégation sur la fenêtre)
-function statSel(svg, det, e, g) {
-  const MNL = [
-    "janvier",
-    "février",
-    "mars",
-    "avril",
-    "mai",
-    "juin",
-    "juillet",
-    "août",
-    "septembre",
-    "octobre",
-    "novembre",
-    "décembre",
-  ];
-  svg.querySelectorAll("rect").forEach((r) => r.classList.remove("zsel"));
-  if (g) g.querySelectorAll("rect.zbt,rect.zbi").forEach((r) => r.classList.add("zsel"));
-  const tot = e.T + e.I,
-    rows = [];
+// ---- matchs (victoires / défaites) : lus à la demande, gardés 3 h ----------------------------------
+const CURVE_MONTHS = 6; // mois affichés sur la courbe de points
+const MATCHES_KEY = "zwap_pm";
+const MATCHES_TTL = 3 * 3600e3;
+const MATCHES_KEPT = 30; // joueurs gardés en réserve (au-delà, on supprime les plus anciens)
+
+const cachedMatches = (id) => (readJSON(MATCHES_KEY, {}) || {})[id];
+
+async function fetchMatches(id) {
+  const m = await api("/api/player-matches?id=" + encodeURIComponent(id));
+  if (m) {
+    const c = readJSON(MATCHES_KEY, {}) || {};
+    c[id] = { ts: Date.now(), m };
+    const ks = Object.keys(c);
+    if (ks.length > MATCHES_KEPT)
+      ks.sort((a, b) => c[a].ts - c[b].ts)
+        .slice(0, ks.length - MATCHES_KEPT + 10)
+        .forEach((k) => delete c[k]);
+    writeJSON(MATCHES_KEY, c);
+  }
+  return m;
+}
+
+// Matchs d'un joueur : réserve de moins de 3 h, sinon chargés (en cas d'échec, une réserve plus ancienne vaut mieux que rien).
+async function loadMatches(id) {
+  const pm = cachedMatches(id);
+  if (pm && pm.m && Date.now() - pm.ts < MATCHES_TTL) return pm.m;
+  try {
+    return await fetchMatches(id);
+  } catch (e) {
+    if (pm && pm.m) return pm.m;
+    throw e;
+  }
+}
+
+// ---- blocs de la fiche -------------------------------------------------------------------------------
+const spaced = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+// Une section de la fiche : petit titre en capitales, filet au-dessus.
+function section(title, ...nodes) {
+  const w = el("section", "zsec");
+  w.append(el("h4", "zst", title), ...nodes);
+  return w;
+}
+
+// Points MD, rang, et (sauf en version compacte) répartition tournois / interclubs.
+function pointsBlock(P, compact) {
+  const pb = el("div", "zpb"),
+    top = el("div", "sl");
+  if (P.md) {
+    const big = el("span", "zbig");
+    big.append(el("b", "", spaced(P.md.pts)), document.createTextNode(" pts"));
+    top.append(big);
+    if (P.md.rang) top.append(el("span", "zrk", "#" + P.md.rang));
+  }
+  if (top.childNodes.length) pb.append(top);
+  const T = P.tournois || 0,
+    I = P.interclubs || 0,
+    tot = T + I;
+  if (tot > 0 && !compact) {
+    const bar = el("div", "zstk"),
+      a1 = el("i", "zA"),
+      a2 = el("i", "zB");
+    a1.style.width = (T / tot) * 100 + "%";
+    a2.style.width = (I / tot) * 100 + "%";
+    bar.append(a1, a2);
+    const lg = el("div", "zlg"),
+      k1 = el("span", "sm"),
+      k2 = el("span", "sm");
+    k1.append(el("u", "zA"), document.createTextNode(" Tournois "), el("b", "", spaced(T)));
+    k2.append(el("u", "zB"), document.createTextNode(" Interclubs "), el("b", "", spaced(I)));
+    lg.append(k1, k2);
+    pb.append(bar, lg);
+  }
+  return pb.childNodes.length ? section("Points MD", pb) : null;
+}
+
+// Détail d'un mois : touché sur le graphique. g = null pour effacer la sélection.
+function monthDetail(det, svg, g, e) {
+  svg.querySelectorAll("circle").forEach((r) => r.classList.remove("zsel"));
+  if (!g) return det.replaceChildren();
+  g.querySelector("circle").classList.add("zsel");
   const h = el("div", "");
-  h.append(el("b", "", MNL[+e.k.slice(5) - 1] + " " + e.k.slice(0, 4) + " : " + tot + " pts"));
-  rows.push(h);
+  h.append(
+    el(
+      "b",
+      "",
+      MONTHS_LONG[+e.k.slice(5) - 1] +
+        " " +
+        e.k.slice(0, 4) +
+        " : " +
+        (e.T + e.I) +
+        " pts (total " +
+        spaced(e.cum) +
+        ")"
+    )
+  );
+  const rows = [h];
   if (!e.items.length) rows.push(el("div", "", "Aucun résultat ce mois-là."));
   e.items.forEach((x) => {
     const r = el("div", "zit");
@@ -67,21 +163,191 @@ function statSel(svg, det, e, g) {
   det.replaceChildren(...rows);
 }
 
-function matchList(wrap) {
-  let M;
-  try {
-    M = JSON.parse(wrap.dataset.m);
-  } catch {
-    return;
+// Courbe compacte du total de points, mois après mois (le total actuel est affiché au-dessus).
+// Toucher un mois en montre les résultats.
+function pointsCurve(P) {
+  const ev = (P.events || []).filter((e) => e && e.pts > 0 && /^\d{4}-\d{2}/.test(e.date));
+  if (!ev.length) return null;
+  const by = {};
+  ev.forEach((e) => {
+    const k = e.date.slice(0, 7);
+    (by[k] = by[k] || []).push(e);
+  });
+  const keys = Object.keys(by).sort();
+  let [y, m] = keys[0].split("-").map(Number);
+  const [y2, m2] = keys[keys.length - 1].split("-").map(Number);
+  const months = [];
+  while (y < y2 || (y === y2 && m <= m2)) {
+    months.push(y + "-" + String(m).padStart(2, "0"));
+    if (++m > 12) {
+      m = 1;
+      y++;
+    }
   }
-  const f = wrap.dataset.f || "all",
-    n = +(wrap.dataset.n || 6);
-  const all = f === "v" ? M.filter((x) => x.w) : f === "d" ? M.filter((x) => !x.w) : M;
-  const day = (d) => Date.parse(d + "T12:00:00Z") / 864e5;
+  // On n'affiche que les derniers mois ; la courbe démarre au total atteint juste avant (elle finit donc au total actuel).
+  const shown = months.slice(-CURVE_MONTHS);
+  let run = months
+    .slice(0, months.length - shown.length)
+    .reduce((a, k) => a + (by[k] || []).reduce((b, e) => b + e.pts, 0), 0);
+  const data = shown.map((k) => {
+    const it = by[k] || [],
+      T = it.filter((e) => e.t !== "I").reduce((a, e) => a + e.pts, 0),
+      I = it.filter((e) => e.t === "I").reduce((a, e) => a + e.pts, 0);
+    run += T + I;
+    return { k: k, items: it, T: T, I: I, cum: run };
+  });
+  const n = data.length,
+    total = run,
+    W = 330,
+    H = 84,
+    padL = 38,
+    padR = 14,
+    top = 10,
+    base = 58,
+    // graduations « rondes » : environ 3 repères, le dernier au-dessus du total
+    step = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000].find((s) => total / s <= 3) || 10000,
+    yMax = Math.max(step, Math.ceil(total / step) * step),
+    slot = n > 1 ? (W - padL - padR) / (n - 1) : W,
+    xAt = (i) => (n > 1 ? padL + i * slot : (padL + W - padR) / 2),
+    yAt = (v) => base - (v / yMax) * (base - top),
+    every = n > 18 ? 3 : n > 12 ? 2 : 1; // un nom de mois sur 1, 2 ou 3
+  const w = el("div", "zch"),
+    det = el("div", "sm zdet"),
+    svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Évolution des points, mois après mois");
+  const mk = (name, attrs) => {
+    const x = document.createElementNS(NS, name);
+    for (const k in attrs) x.setAttribute(k, attrs[k]);
+    return x;
+  };
+  const pts = data.map((o, i) => xAt(i) + "," + yAt(o.cum));
+  // axe vertical : repères de points (0, step, 2×step…) avec lignes de repère
+  for (let v = 0; v <= yMax; v += step) {
+    const y = yAt(v),
+      t = mk("text", {
+        x: padL - 8,
+        y: y + 3,
+        "text-anchor": "end",
+        "font-size": 9.5,
+        fill: "currentColor",
+        "fill-opacity": ".7",
+      });
+    t.textContent = String(v).replace(/\B(?=(\d{3})+$)/g, "\u202f");
+    svg.append(
+      mk("line", {
+        x1: padL - 4,
+        x2: W - padR + 6,
+        y1: y,
+        y2: y,
+        stroke: "currentColor",
+        "stroke-opacity": v ? ".1" : ".25",
+      }),
+      t
+    );
+  }
+  svg.append(
+    mk("path", {
+      d: "M" + xAt(0) + "," + base + " L" + pts.join(" L") + " L" + xAt(n - 1) + "," + base + "Z",
+      class: "zar",
+    }),
+    mk("polyline", { points: pts.join(" "), class: "zln", fill: "none" })
+  );
+  data.forEach((o, i) => {
+    const g = mk("g", { style: "cursor:pointer" }),
+      lab = mk("text", {
+        x: xAt(i),
+        y: base + 14,
+        "text-anchor": "middle",
+        "font-size": 9.5,
+        fill: "currentColor",
+        "fill-opacity": ".7",
+      });
+    // l\u2019ann\u00e9e n\u2019est \u00e9crite que si le graphique couvre plus d\u2019un an
+    lab.textContent =
+      MONTHS_SHORT[+o.k.slice(5) - 1] + (n > 12 && (+o.k.slice(5) === 1 || i === 0) ? " " + o.k.slice(2, 4) : "");
+    g.append(
+      mk("rect", { x: xAt(i) - slot / 2, y: 0, width: slot, height: H, fill: "transparent" }),
+      mk("circle", { cx: xAt(i), cy: yAt(o.cum), r: o.T + o.I ? 3.2 : 2, class: "zdt" })
+    );
+    if ((n - 1 - i) % every === 0) g.append(lab);
+    g.onclick = () => monthDetail(det, svg, g.querySelector("circle.zsel") ? null : g, o);
+    svg.append(g);
+  });
+  w.append(svg, det);
+  return section("Évolution des points", w);
+}
+
+// « Saison 2027 · 14V 4D · 78 % » + barre victoires / défaites.
+function seasonBlock(r) {
+  if (!r.doubles) return null;
+  const V = r.doubles[0],
+    D = r.doubles[1],
+    n = V + D,
+    w = el("div", ""),
+    h = el("div", "sl"),
+    lab = el("span", "sm");
+  lab.append(el("b", "zv", V + "V"), " ", el("b", "zd", D + "D"));
+  h.append(lab);
+  if (n) h.append(el("span", "sm", Math.round((V / n) * 100) + " %"));
+  w.append(h);
+  if (n) {
+    const b = el("div", "wl"),
+      f = el("i");
+    f.style.width = (V / n) * 100 + "%";
+    b.append(f);
+    w.append(b);
+  }
+  return section("Saison " + (r.saison || "en cours"), w);
+}
+
+// « affilié depuis le 19/01/2024 (2 ans) »
+function affiliationText(r) {
+  const aff = r.premiere_affiliation || r.actif_depuis;
+  if (!aff) return "";
+  const [dd, mm, yy] = aff.split("/").map(Number),
+    now = new Date();
+  // durée écoulée en mois entiers : « (2 ans) » à partir d'un an, « (3 mois) » avant, rien si moins d'un mois
+  const months = yy ? (now.getFullYear() - yy) * 12 + (now.getMonth() + 1 - mm) - (now.getDate() < dd ? 1 : 0) : 0,
+    ya = Math.floor(months / 12),
+    dur = ya > 0 ? ya + " an" + (ya > 1 ? "s" : "") : months > 0 ? months + " mois" : "";
+  return "affilié depuis le " + aff + (dur ? " (" + dur + ")" : "");
+}
+
+// « Niveau suivi depuis le 12/12 : 480 → 500 (+20) » (seulement pour les joueurs suivis depuis l'installation)
+function levelTrackLine(id) {
+  const hh = (readJSON(LVH_KEY, {}) || {})[id] || [];
+  if (hh.length < 2) return null;
+  const a = hh[0],
+    b = hh[hh.length - 1],
+    d = b[1] - a[1];
+  return section(
+    "Niveau",
+    el(
+      "div",
+      "sm",
+      "Suivi depuis le " +
+        formatDayMonth(a[0]) +
+        " : " +
+        a[1] +
+        " → " +
+        b[1] +
+        (d ? " (" + (d > 0 ? "+" : "") + d + ")" : "")
+    )
+  );
+}
+
+// ---- liste des tournois joués : sur demande (« Voir les tournois »), regroupés par tournoi ------------------------
+const DAY = (d) => Date.parse(d + "T12:00:00Z") / 864e5;
+const dayMonth = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+
+// Regroupe les matchs d'un même tournoi (à moins de 7 jours d'écart).
+function groupMatches(list) {
   const G = [];
-  all.forEach((x) => {
+  list.forEach((x) => {
     const g = G.find(
-      (h) => h.nom === x.nom && h.cat === x.cat && h.t === x.t && Math.abs(day(h.min) - day(x.date)) <= 7
+      (h) => h.nom === x.nom && h.cat === x.cat && h.t === x.t && Math.abs(DAY(h.min) - DAY(x.date)) <= 7
     );
     if (g) {
       g.ms.push(x);
@@ -89,430 +355,244 @@ function matchList(wrap) {
       if (x.date > g.max) g.max = x.date;
     } else G.push({ nom: x.nom, cat: x.cat, t: x.t, min: x.date, max: x.date, ms: [x] });
   });
-  const dm = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
-  const old = wrap.querySelector(".zml");
-  if (old) old.remove();
-  const box = el("div", "zml");
-  G.slice(0, n).forEach((g) => {
-    const ms = g.ms.slice().sort((a, b) => a.date.localeCompare(b.date)),
-      V = ms.filter((x) => x.w).length,
-      D = ms.length - V;
-    const it = el("div", "zg"),
-      hd = el("button", "zgh");
-    hd.type = "button";
-    hd.setAttribute("aria-expanded", "false");
-    const b = el("span", "zmb");
-    b.append(
-      el("b", "", g.nom),
-      document.createTextNode(" · " + (g.t === "I" ? "interclubs " : "") + g.cat),
-      el("span", "zgd2", g.min === g.max ? dm(g.min) : dm(g.min) + " – " + dm(g.max))
-    );
-    const r = el("span", "zgr"),
-      dots = el("span", "zdots");
-    ms.forEach((x) => dots.append(el("i", x.w ? "" : "l")));
-    const rs = el("span", "zrs");
-    if (V) rs.append(el("b", "zv", V + "V"));
-    if (V && D) rs.append(document.createTextNode(" "));
-    if (D) rs.append(el("b", "zd", D + "D"));
-    r.append(dots);
-    hd.append(b, r);
-    const dt = el("div", "zgd");
-    dt.hidden = true;
-    ms.slice()
-      .reverse()
-      .forEach((x) => {
-        const row = el("div", "zmi" + (x.w ? "" : " zl")),
-          bb = el("div", "zmb"),
-          sc = el("div", "zms");
-        bb.append(el("b", "", dm(x.date)), document.createTextNode(" · avec " + x.par.nom));
-        bb.append(el("div", "", "contre " + x.adv[0].nom + " / " + x.adv[1].nom));
-        const parts = String(x.score).split(/\s+/),
-          sets = (parts[0] || "").split("-").map((q) => q.match(/^(\d+)\/(\d+)/)),
-          ok = sets.length && sets.every(Boolean),
-          rest = parts.slice(ok ? 1 : 0).join(" ");
-        if (ok) {
-          const g = el("div", "zsg");
-          g.style.gridTemplateColumns = "repeat(" + sets.length + ",auto)";
-          // Le site donne toujours d'abord les jeux de la paire du joueur.
-          const im = 1,
-            io = 2;
-          [im, io].forEach((k) =>
-            sets.forEach((m) => {
-              const me = +m[im],
-                ot = +m[io],
-                v = k === im ? me : ot,
-                w = k === im ? me > ot : ot > me;
-              g.append(el("span", w ? "w" : "", String(v)));
-            })
-          );
-          sc.append(g);
-          if (rest) sc.append(el("small", "", rest));
-        } else sc.append(document.createTextNode(x.score));
-        sc.append(el("small", "", x.pts + " vs " + x.ptsAdv));
-        row.append(bb, sc);
-        dt.append(row);
-      });
-    it.append(hd, dt);
-    box.append(it);
-  });
-  if (!G.length) box.append(el("div", "sm", "Aucun match."));
-  if (G.length > n) {
-    const m = el("button", "zmm", "Voir plus (" + (G.length - n) + ")");
-    m.type = "button";
-    m.dataset.more = "1";
-    box.append(m);
-  }
-  wrap.append(box);
-  wrap.querySelectorAll(".zmc button").forEach((bt) => bt.setAttribute("aria-pressed", String(bt.dataset.f === f)));
+  return G;
 }
 
-function matchSection(MT) {
-  if (!MT) return null;
+// Score d'un match : jeux de la paire du joueur d'abord, un set par colonne (le site donne toujours ce sens).
+function scoreCell(x) {
+  const sc = el("div", "zms"),
+    parts = String(x.score).split(/\s+/),
+    sets = (parts[0] || "").split("-").map((q) => q.match(/^(\d+)\/(\d+)/)),
+    ok = sets.length && sets.every(Boolean),
+    rest = parts.slice(ok ? 1 : 0).join(" ");
+  if (ok) {
+    const g = el("div", "zsg");
+    g.style.gridTemplateColumns = "repeat(" + sets.length + ",auto)";
+    [1, 2].forEach((k) =>
+      sets.forEach((m) => {
+        const me = +m[1],
+          ot = +m[2],
+          v = k === 1 ? me : ot,
+          w = k === 1 ? me > ot : ot > me;
+        g.append(el("span", w ? "w" : "", String(v)));
+      })
+    );
+    sc.append(g);
+    if (rest) sc.append(el("small", "", rest));
+  } else sc.append(document.createTextNode(x.score));
+  sc.append(el("small", "", x.pts + " vs " + x.ptsAdv));
+  return sc;
+}
+
+// Un tournoi : titre, dates, pastilles victoire/défaite ; touché, il montre ses matchs un par un.
+function matchGroup(g) {
+  const ms = g.ms.slice().sort((a, b) => a.date.localeCompare(b.date)),
+    it = el("div", "zg"),
+    hd = el("button", "zgh"),
+    b = el("span", "zmb"),
+    dots = el("span", "zdots"),
+    dt = el("div", "zgd");
+  hd.type = "button";
+  hd.setAttribute("aria-expanded", "false");
+  b.append(
+    el("b", "", g.nom),
+    document.createTextNode(" · " + (g.t === "I" ? "interclubs " : "") + g.cat),
+    el("span", "zgd2", g.min === g.max ? dayMonth(g.min) : dayMonth(g.min) + " – " + dayMonth(g.max))
+  );
+  ms.forEach((x) => dots.append(el("i", x.w ? "" : "l")));
+  const r = el("span", "zgr");
+  r.append(dots);
+  hd.append(b, r);
+  dt.hidden = true;
+  hd.onclick = () => {
+    const open = hd.getAttribute("aria-expanded") === "true";
+    hd.setAttribute("aria-expanded", String(!open));
+    dt.hidden = open;
+  };
+  ms.slice()
+    .reverse()
+    .forEach((x) => {
+      const row = el("div", "zmi" + (x.w ? "" : " zl")),
+        bb = el("div", "zmb");
+      bb.append(el("b", "", dayMonth(x.date)), document.createTextNode(" · avec " + x.par.nom));
+      bb.append(el("div", "", "contre " + x.adv[0].nom + " / " + x.adv[1].nom));
+      row.append(bb, scoreCell(x));
+      dt.append(row);
+    });
+  it.append(hd, dt);
+  return it;
+}
+
+// Liste complète des tournois joués (avec leurs matchs), avec les filtres Tous / Victoires / Défaites ; onHide la referme.
+function matchSection(MT, onHide) {
   const all = [...(MT.v || []).map((x) => ({ ...x, w: 1 })), ...(MT.d || []).map((x) => ({ ...x, w: 0 }))].sort(
     (a, b) => b.date.localeCompare(a.date)
   );
   if (!all.length) return null;
+  let filter = "all";
   const w = el("div", "zmw");
-  w.dataset.m = JSON.stringify(all);
-  w.dataset.f = "all";
-  w.dataset.n = "6";
-  const h = el("div", "zmh"),
-    c = el("div", "zmc");
-  h.append(el("span", "sm", "Matchs"));
-  [
-    ["all", "Tous"],
-    ["v", "Victoires"],
-    ["d", "Défaites"],
-  ].forEach(([k, t]) => {
-    const b = el("button", "", t);
-    b.type = "button";
-    b.dataset.f = k;
-    c.append(b);
-  });
-  h.append(c);
-  w.append(h);
-  matchList(w);
+  const render = () => {
+    const shown = filter === "v" ? all.filter((x) => x.w) : filter === "d" ? all.filter((x) => !x.w) : all,
+      G = groupMatches(shown),
+      h = el("div", "zmh"),
+      c = el("div", "zmc"),
+      box = el("div", "zml");
+    h.append(c);
+    [
+      ["all", "Tous"],
+      ["v", "Victoires"],
+      ["d", "Défaites"],
+    ].forEach(([k, t]) => {
+      const b = el("button", "", t);
+      b.type = "button";
+      b.dataset.f = k;
+      b.setAttribute("aria-pressed", String(filter === k));
+      b.onclick = () => {
+        filter = k;
+        render();
+      };
+      c.append(b);
+    });
+    G.forEach((g) => box.append(matchGroup(g)));
+    if (!G.length) box.append(el("div", "sm", "Aucun match."));
+    const hide = el("button", "zmm", "Masquer les tournois");
+    hide.type = "button";
+    hide.onclick = onHide;
+    box.append(hide);
+    w.replaceChildren(h, box);
+  };
+  render();
   return w;
 }
 
-function openStats() {
-  const src = $("pstats");
-  if (!src.firstChild || !app.player) return;
-  const box = $("sheetbox");
-  box.replaceChildren();
-  const cl = el("button", "sx", "\u00d7");
+// Les matchs ne sont chargés (et affichés) que sur demande : la fiche s'ouvre d'un coup, sans se rallonger.
+function matchesBlock(id) {
+  const w = el("div", "zmw"),
+    btn = el("button", "zmm", "Voir les tournois");
+  btn.type = "button";
+  const collapsed = () => {
+    btn.disabled = false;
+    btn.textContent = "Voir les tournois";
+    w.replaceChildren(btn);
+  };
+  btn.onclick = async () => {
+    btn.disabled = true;
+    btn.textContent = "Chargement\u2026";
+    try {
+      const MT = await loadMatches(id),
+        list = MT && matchSection(MT, collapsed);
+      if (list) w.replaceChildren(list);
+      else w.replaceChildren(el("div", "sm", "Aucun match enregistr\u00e9."));
+    } catch {
+      btn.disabled = false;
+      btn.textContent = "Chargement impossible : r\u00e9essayer";
+    }
+  };
+  w.append(btn);
+  return section("Tournois", w);
+}
+
+// ---- la fenêtre -------------------------------------------------------------------------------------------
+let current = null; // fiche affichée (sert à ignorer les réponses qui arrivent après la fermeture ou un autre joueur)
+
+// Ouvre la fiche d'un joueur : player = { id, nom }. Options : preview = aperçu au lieu de la fiche complète ;
+// context = lignes [titre, valeur] propres à un tournoi (par exemple « Poule : victoires – défaites »), affichées au-dessus ;
+// tournament = numéro du tournoi d'où on vient (sert à relire la fiche si ce tournoi est en cours).
+export function openPlayerSheet(player, { preview = false, context = [], tournament = null } = {}) {
+  const token = (current = {}),
+    box = $("sheetbox"),
+    name = fullName(String(player.nom).replace(/\s*\(\d+\)\s*$/, "")),
+    cl = el("button", "sx", "×"),
+    hd = el("div", "shd"),
+    sub = el("div", "sm shs"),
+    body = el("div", "");
   cl.type = "button";
   cl.setAttribute("aria-label", "Fermer");
   cl.onclick = closeSheet;
-  const nm = fullName(String(app.player.nom).replace(/\s*\(\d+\)\s*$/, ""));
-  const c = el("div", "");
-  c.id = "pstats2";
-  [...src.childNodes].forEach((n) => c.append(n.cloneNode(true)));
-  const lp = c.querySelector(".lvp"),
-    hd = el("div", "shd"),
-    h3 = el("h3", "", nm);
-  hd.append(h3);
-  if (lp) {
-    lp.remove();
-    hd.append(lp);
+  hd.append(el("h3", "", name));
+  body.id = "pstats2";
+  body.append(el("div", "sm", "Chargement…"));
+  box.replaceChildren(cl, hd, sub);
+  if (context.length) {
+    const ctx = el("div", "kvs zctx");
+    context.forEach(([a, b]) => {
+      const r = el("div", "kv");
+      r.append(el("span", "", a), el("b", "", b));
+      ctx.append(r);
+    });
+    box.append(ctx);
   }
+  box.append(body);
   box.classList.add("tall");
-  box.append(cl, hd, c);
   $("sheet").hidden = false;
   try {
     history.pushState({ zst: 1 }, "");
   } catch {}
-  const sc = c.querySelector(".zsc");
-  if (sc) sc.scrollLeft = sc.scrollWidth;
+
+  const fed = () => {
+    const a = el("a", "zfed", "Fiche sur le site de la fédération ↗");
+    a.href = "https://player-padel.tppwb.be/Players/Detail/" + player.id;
+    a.target = "_blank";
+    a.rel = "noopener";
+    return a;
+  };
+  // Tournois à surveiller : celui d'où on vient, ou (fiche du joueur choisi) tous ses tournois connus.
+  const watched = tournament
+    ? [tournamentInfo[tournament]]
+    : app.player && app.player.id === player.id
+      ? app.playerTournaments.map((t) => tournamentInfo[t.id])
+      : [];
+  getPlayer(player.id, watched).then(
+    (r) => {
+      if (current !== token) return;
+      if (r.valeur_double != null) hd.append(el("span", "lvp", String(r.valeur_double)));
+      sub.textContent = [r.club && clubName(r.club.nom), affiliationText(r)].filter(Boolean).join(" · ");
+      const P = r.points,
+        hasPoints = P && (P.md || P.tournois != null || P.interclubs != null);
+      const blocks = preview
+        ? [hasPoints && pointsBlock(P, true), seasonBlock(r), fed()]
+        : [
+            hasPoints && pointsBlock(P),
+            hasPoints && pointsCurve(P),
+            seasonBlock(r),
+            levelTrackLine(player.id),
+            matchesBlock(player.id),
+            fed(),
+          ];
+      body.replaceChildren(...blocks.filter(Boolean));
+    },
+    () => {
+      if (current === token) body.replaceChildren(el("div", "sm", "Fiche indisponible pour le moment."), fed());
+    }
+  );
 }
 
+// ---- bouton « statistiques » de l'onglet Joueur ------------------------------------------------------------
+// Prépare le bouton quand la fiche du joueur choisi est lue (et charge ses matchs en avance).
 export async function drawStats(p) {
-  const box = $("pstats");
   app.statsPlayer = p;
-  const paint = (r) => {
-    if (app.statsPlayer !== p || !r) return;
-    box.replaceChildren();
-    const t = el("div", "sl");
-    if (r.valeur_double != null) t.append(el("span", "lvp", String(r.valeur_double)));
-    if (r.club && r.club.nom) t.append(el("span", "sm", r.club.nom));
-    if (t.childNodes.length) box.append(t);
-    const P = r.points,
-      fm = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
-    if (P && (P.md || P.tournois != null || P.interclubs != null)) {
-      const pb = el("div", "zpb"),
-        top = el("div", "sl");
-      const big = el("span", "zbig");
-      if (P.md) {
-        big.append(el("b", "", fm(P.md.pts)), document.createTextNode(" pts"));
-        top.append(big);
-        if (P.md.rang) top.append(el("span", "zrk", "#" + P.md.rang));
-      }
-      if (top.childNodes.length) {
-        const h = el("div", "sm", "Points MD");
-        pb.append(h, top);
-      }
-      const T = P.tournois || 0,
-        I = P.interclubs || 0,
-        tot = T + I;
-      if (tot > 0) {
-        const bar = el("div", "zstk"),
-          a1 = el("i", "zA"),
-          a2 = el("i", "zB");
-        a1.style.width = (T / tot) * 100 + "%";
-        a2.style.width = (I / tot) * 100 + "%";
-        bar.append(a1, a2);
-        const lg = el("div", "zlg");
-        const k1 = el("span", "sm");
-        k1.append(
-          el("u", "zA"),
-          document.createTextNode(" Tournois : "),
-          el("b", "", fm(T) + " pts"),
-          document.createTextNode(" (" + Math.round((T / tot) * 100) + " %)")
-        );
-        const k2 = el("span", "sm");
-        k2.append(
-          el("u", "zB"),
-          document.createTextNode(" Interclubs : "),
-          el("b", "", fm(I) + " pts"),
-          document.createTextNode(" (" + Math.round((I / tot) * 100) + " %)")
-        );
-        lg.append(k1, k2);
-        pb.append(bar, lg);
-      }
-      if (pb.childNodes.length) box.append(pb);
-      const ev = (P.events || []).filter((e) => e && e.pts > 0 && /^\d{4}-\d{2}/.test(e.date));
-      if (ev.length) {
-        // une barre par mois : tournois (bas) + interclubs (haut)
-        const by = {};
-        ev.forEach((e) => {
-          const k = e.date.slice(0, 7);
-          (by[k] = by[k] || []).push(e);
-        });
-        const keys = Object.keys(by).sort();
-        let [y, m] = keys[0].split("-").map(Number);
-        const [y2, m2] = keys[keys.length - 1].split("-").map(Number);
-        const months = [];
-        while (y < y2 || (y === y2 && m <= m2)) {
-          months.push(y + "-" + String(m).padStart(2, "0"));
-          if (++m > 12) {
-            m = 1;
-            y++;
-          }
-        }
-        const ms = months.slice(-24).map((k) => {
-          const it = by[k] || [];
-          return {
-            k: k,
-            items: it,
-            T: it.filter((e) => e.t !== "I").reduce((a, e) => a + e.pts, 0),
-            I: it.filter((e) => e.t === "I").reduce((a, e) => a + e.pts, 0),
-          };
-        });
-        const MN = ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"];
-        const w = el("div", "zch");
-        w.append(el("div", "sm", "Points par mois"));
-        const NS = "http://www.w3.org/2000/svg",
-          VIS = 6,
-          SLOT = 53,
-          W = Math.max(ms.length, VIS) * SLOT + 12,
-          H = 150,
-          base = 118,
-          top = 26,
-          mx = Math.max(...ms.map((x) => x.T + x.I));
-        const svg = document.createElementNS(NS, "svg");
-        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-        svg.setAttribute("role", "img");
-        svg.setAttribute("aria-label", "Points par mois");
-        svg.style.width = (W / (VIS * SLOT + 12)) * 100 + "%";
-        svg.style.maxWidth = "none";
-        const sl = SLOT,
-          bw = 30,
-          det = el("div", "sm zdet");
-        const mk = (n, at) => {
-          const x = document.createElementNS(NS, n);
-          for (const k in at) x.setAttribute(k, at[k]);
-          return x;
-        };
-        svg.append(
-          mk("line", { x1: 6, x2: W - 6, y1: base, y2: base, stroke: "currentColor", "stroke-opacity": ".25" })
-        );
-        let best = null;
-        ms.forEach((o, i) => {
-          const tot = o.T + o.I,
-            x = 6 + sl * i + (sl - bw) / 2,
-            g = mk("g", { style: "cursor:pointer" }),
-            sc = (base - top) / mx;
-          const hT = o.T ? Math.max(2, o.T * sc) : 0,
-            hI = o.I ? Math.max(2, o.I * sc) : 0;
-          const lab = MN[+o.k.slice(5) - 1] + (+o.k.slice(5) === 1 || i === 0 ? " " + o.k.slice(2, 4) : "");
-          if (hT) g.append(mk("rect", { x: x, y: base - hT, width: bw, height: hT, rx: 2, class: "zbt" }));
-          if (hI) g.append(mk("rect", { x: x, y: base - hT - hI, width: bw, height: hI, rx: 2, class: "zbi" }));
-          if (!tot) g.append(mk("rect", { x: x, y: base - 2, width: bw, height: 2, class: "zbe" }));
-          if (tot) {
-            const v = mk("text", {
-              x: x + bw / 2,
-              y: base - hT - hI - 4,
-              "text-anchor": "middle",
-              "font-size": 11,
-              "font-weight": 700,
-              fill: "currentColor",
-            });
-            v.textContent = tot;
-            g.append(v);
-          }
-          const d = mk("text", {
-            x: x + bw / 2,
-            y: base + 13,
-            "text-anchor": "middle",
-            "font-size": 10,
-            fill: "currentColor",
-            "fill-opacity": ".7",
-          });
-          d.textContent = lab;
-          g.append(d);
-          g.append(mk("rect", { x: 6 + sl * i, y: 0, width: sl, height: H, fill: "transparent" }));
-          g.dataset.e = JSON.stringify({ k: o.k, T: o.T, I: o.I, items: o.items });
-          svg.append(g);
-          if (tot && (!best || tot >= best.tot)) best = { tot: tot, g: g, o: o };
-        });
-        const sc = el("div", "zsc");
-        sc.append(svg);
-        w.append(sc, det);
-        box.append(w);
-      }
-    }
-    if (r.doubles) {
-      const V = r.doubles[0],
-        D = r.doubles[1],
-        n = V + D,
-        w = el("div", "");
-      const h = el("div", "sl");
-      const lab = el("span", "sm");
-      lab.append("Saison " + (r.saison || "en cours") + " : ");
-      lab.append(
-        el("b", "zv", V + " victoire" + (V > 1 ? "s" : "")),
-        document.createTextNode(" · "),
-        el("b", "zd", D + " défaite" + (D > 1 ? "s" : ""))
-      );
-      h.append(lab);
-      if (n) h.append(el("span", "sm", Math.round((V / n) * 100) + " %"));
-      w.append(h);
-      if (n) {
-        const b = el("div", "wl"),
-          f = el("i");
-        f.style.width = (V / n) * 100 + "%";
-        b.append(f);
-        w.append(b);
-      }
-      box.append(w);
-    }
-    const bits = [];
-    const aff = r.premiere_affiliation || r.actif_depuis;
-    if (aff) {
-      const y = +(aff.split("/")[2] || 0),
-        ya = y ? new Date().getFullYear() - y : 0;
-      bits.push("affilié depuis le " + aff + (ya > 0 ? " (" + ya + " an" + (ya > 1 ? "s" : "") + ")" : ""));
-    }
-    if (bits.length) {
-      const x = el("div", "sl");
-      x.append(el("span", "sm", bits.join(" · ")));
-      box.append(x);
-    }
-    const hh = (readJSON(LVH_KEY, {}) || {})[p.id] || [];
-    if (hh.length > 1) {
-      const a = hh[0],
-        b = hh[hh.length - 1],
-        d = b[1] - a[1];
-      const x = el("div", "sl");
-      x.append(
-        el(
-          "span",
-          "sm",
-          "Niveau suivi depuis le " +
-            formatDayMonth(a[0]) +
-            " : " +
-            a[1] +
-            " → " +
-            b[1] +
-            (d ? " (" + (d > 0 ? "+" : "") + d + ")" : "")
-        )
-      );
-      box.append(x);
-    }
-    const ms = matchSection(MT);
-    if (ms) box.append(ms);
-    box.hidden = true;
-    $("pstbtn").hidden = !box.firstChild || !app.player;
-  };
   drawStats.repaint = null;
-  let MT = null,
-    R0;
-  box.replaceChildren();
-  box.hidden = true;
   $("pstbtn").hidden = true;
   try {
     const r = await getPlayer(p.id);
-    R0 = r;
     recordLevel(p.id, r.valeur_double);
-    const pm = (readJSON("zwap_pm", {}) || {})[p.id];
-    if (pm && pm.m) MT = pm.m;
-    paint(r);
+    if (app.statsPlayer !== p) return;
+    $("pstbtn").hidden = !app.player;
     drawStats.repaint = () => {
-      if (app.statsPlayer === p) paint(r);
+      if (app.statsPlayer === p) $("pstbtn").hidden = !app.player;
     };
   } catch {
     return;
   }
+  const pm = cachedMatches(p.id);
+  if (pm && Date.now() - pm.ts < MATCHES_TTL) return;
   try {
-    const pm = (readJSON("zwap_pm", {}) || {})[p.id];
-    if (pm && Date.now() - pm.ts < 3 * 3600e3) return;
-    const m = await api("/api/player-matches?id=" + encodeURIComponent(p.id));
-    if (m) {
-      const c = readJSON("zwap_pm", {}) || {};
-      c[p.id] = { ts: Date.now(), m };
-      writeJSON("zwap_pm", c);
-      MT = m;
-      if (app.statsPlayer === p) paint(R0);
-    }
+    await fetchMatches(p.id);
   } catch {}
 }
 
 export function init() {
-  document.addEventListener("click", (ev) => {
-    const g = ev.target.closest && ev.target.closest("#pstats2 .zch g");
-    if (!g || !g.dataset.e) return;
-    const w = g.closest(".zch");
-    let e;
-    try {
-      e = JSON.parse(g.dataset.e);
-    } catch {
-      return;
-    }
-    const sv = w.querySelector("svg"),
-      dt = w.querySelector(".zdet");
-    if (g.querySelector("rect.zsel")) {
-      sv.querySelectorAll("rect").forEach((r) => r.classList.remove("zsel"));
-      dt.replaceChildren();
-      return;
-    }
-    statSel(sv, dt, e, g);
-  });
-  document.addEventListener("click", (ev) => {
-    const t = ev.target.closest && ev.target.closest("#pstats2 .zmw button");
-    if (!t) return;
-    const w = t.closest(".zmw");
-    if (t.classList.contains("zgh")) {
-      const o = t.getAttribute("aria-expanded") === "true";
-      t.setAttribute("aria-expanded", String(!o));
-      t.nextElementSibling.hidden = o;
-      return;
-    }
-    if (t.dataset.more) w.dataset.n = String(+w.dataset.n + 8);
-    else {
-      w.dataset.f = t.dataset.f;
-      w.dataset.n = "6";
-    }
-    matchList(w);
-  });
-  $("pstbtn").onclick = openStats;
+  $("pstbtn").onclick = () => {
+    if (app.player) openPlayerSheet(app.player);
+  };
 }

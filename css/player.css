@@ -1,4 +1,4 @@
-/* Onglet Joueur : barre du joueur, profils enregistrés, fiche joueur / adverse. */
+/* Onglet Joueur : barre du joueur, profils enregistrés, noms de joueurs touchables. */
 .pls {
   min-width: 0;
 }
@@ -21,54 +21,6 @@
   padding: 0 6px;
   font-size: 12px;
   font-weight: 800;
-}
-.fp {
-  background: var(--bg);
-  border-radius: 14px;
-  padding: 10px 12px;
-  margin-top: 8px;
-}
-.fpt {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-weight: 700;
-}
-.fps {
-  color: var(--mute);
-  font-size: 13px;
-  margin-top: 2px;
-  min-height: 1em;
-}
-.fps div {
-  margin-top: 1px;
-}
-.ic {
-  margin-left: 10px;
-  white-space: nowrap;
-}
-.ic svg {
-  width: 14px;
-  height: 14px;
-  margin-right: 3px;
-  vertical-align: -2px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.fpr {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.fpr a {
-  color: var(--mute);
-  text-decoration: none;
-  font-size: 16px;
-  padding: 0 2px;
 }
 .kvs {
   margin-top: 12px;
@@ -193,4 +145,37 @@
 }
 #mebtn[aria-pressed="true"] svg path {
   fill: currentColor;
+}
+
+/* Nom de joueur touchable (ouvre la fiche joueur) : un bouton qui garde l'aspect du texte, souligné en pointillés. */
+:where(button.tapn) {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tapn span,
+button.pnb {
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
+button.pnb {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: inherit;
+}
+button.pn2,
+button.pl2 {
+  width: 100%;
+}
+.tapn:active {
+  opacity: 0.6;
 }

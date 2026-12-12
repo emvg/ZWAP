@@ -9,7 +9,7 @@ export const app = {
   briefCache: null, // cache local des résumés de tournois (chargé à la demande)
   playerCache: null, // cache local des fiches joueurs (chargé à la demande)
   ignoreNextPop: false, // vrai quand on referme une fenêtre par code : le prochain « retour » doit être ignoré
-  statsPlayer: null, // joueur dont les statistiques sont affichées
+  statsPlayer: null, // joueur choisi dont le bouton « statistiques » est prêt
   allTournaments: null, // liste de l'onglet Tournois (null = pas encore chargée)
   radioControls: null, // commandes de la radio, utilisées par les réglages
 };

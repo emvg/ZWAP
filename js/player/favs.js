@@ -162,7 +162,6 @@ export function goHome() {
   hideSuggestions();
   $("psearch").hidden = false;
   $("pbar").hidden = true;
-  $("pstats").hidden = true;
   $("pstbtn").hidden = true;
   app.statsPlayer = null;
   drawFavs();

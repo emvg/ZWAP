@@ -1,9 +1,11 @@
 // Dessin de l'arbre d'un tableau à élimination directe.
+import { playerButton } from "../player/fiche.js";
 import { el } from "../util/dom.js";
 import { shortName } from "../util/format.js";
 
 // Arbre aligné : chaque match est centré entre les deux matchs qui l’alimentent.
-export function tree(rounds, myIds, lv) {
+// onPick(joueur, paire), facultatif : appelé quand on touche un nom.
+export function tree(rounds, myIds, lv, onPick) {
   rounds = rounds.filter((r) => r.matchs.length);
   const box = el("div", "tree");
   if (!rounds.length) return box;
@@ -33,7 +35,11 @@ export function tree(rounds, myIds, lv) {
       js = p && p.joueurs.length ? p.joueurs : [];
     if (!js.length) pn.append(el("div", "", "\u2014"));
     js.forEach((j) => {
-      pn.append(el("div", "", shortName(j.nom)));
+      if (onPick && j.id) {
+        const b = playerButton("pnb", j, (x) => onPick(x, p));
+        b.textContent = shortName(j.nom);
+        pn.append(b);
+      } else pn.append(el("div", "", shortName(j.nom)));
       const v = lv(j);
       pv.append(el("div", "", v == null ? "" : String(v)));
     });

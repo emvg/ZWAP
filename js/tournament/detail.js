@@ -3,12 +3,19 @@ import { API_URL, api } from "../api.js";
 import { app } from "../app-state.js";
 import { cfg, compute, formatPts } from "../calc.js";
 import { getPlayers } from "../player/data.js";
-import { openOpponentSheet, playerLines } from "../player/fiche.js";
+import { playerButton, playerLines } from "../player/fiche.js";
+import { openPlayerSheet } from "../player/stats.js";
 import { tournamentInfo, periodById, tournamentUrl } from "./info.js";
 import { anyScore, bracketModel, flipScore, pairNames, pairKey, scoreWinner } from "./model.js";
 import { tree } from "./tree.js";
 import { $, el } from "../util/dom.js";
 import { formatDateRange, formatPercent, shortName } from "../util/format.js";
+
+// Ce qui est propre au tournoi pour une paire adverse (affiché au-dessus de sa fiche joueur) : son bilan en poule.
+function pairContext(pair, teams) {
+  const st = (teams.find((e) => pairKey(e) === pairKey(pair)) || {}).statistiques || {};
+  return +st.J > 0 ? [["Poule : victoires \u2013 d\u00e9faites", (st.V || 0) + " \u2013 " + (st.D || 0)]] : [];
+}
 
 export function drawTournament() {
   const out = $("tres");
@@ -35,7 +42,11 @@ export function drawTournament() {
   const duo = el("div", "duo");
   t.paire.joueurs.forEach((j) => {
     const v = typeof j.valeur === "number" ? j.valeur : (app.tournamentResult.vals || {})[j.id],
-      c = el("div", "pl2");
+      c = j.id
+        ? playerButton("pl2", j, (x) =>
+            openPlayerSheet({ id: x.id, nom: x.nom }, { preview: true, tournament: app.tournamentResult.id })
+          )
+        : el("div", "pl2");
     c.append(el("span", "", shortName(j.nom)));
     if (v != null) c.append(el("b", "", String(v)));
     duo.append(c);
@@ -97,8 +108,7 @@ export function showLoading(m) {
 }
 
 function drawProgress(out, t, R) {
-  const mine = R(t.paire),
-    mode = app.tournamentResult.mode,
+  const mode = app.tournamentResult.mode,
     myIds = new Set(t.paire.joueurs.map((j) => String(j.id)));
   const isMe = (p) => !!p && p.joueurs.some((j) => myIds.has(String(j.id)));
   const card = (h) => {
@@ -110,6 +120,17 @@ function drawProgress(out, t, R) {
   const ti = t.tableau_info,
     pi = t.poule_info;
   const lv = (j) => (typeof j.valeur === "number" ? j.valeur : (app.tournamentResult.vals || {})[j.id]);
+  // Toucher un joueur ouvre sa fiche ; pour une paire adverse, on y ajoute les infos du tournoi.
+  const openFor = (pair) => (j) =>
+    openPlayerSheet(
+      { id: j.id, nom: j.nom },
+      {
+        preview: true,
+        tournament: app.tournamentResult.id,
+        context: isMe(pair) ? [] : pairContext(pair, pi ? pi.equipes : []),
+      }
+    );
+  const lines = (p) => playerLines(p, lv, openFor(p));
 
   let passeRes = null;
   if (mode === "passe") {
@@ -156,7 +177,10 @@ function drawProgress(out, t, R) {
     }
     if (ti && ti.rounds.length) {
       const c = el("div", "team");
-      c.append(el("div", "big", res), tree(ti.rounds, myIds, lv));
+      c.append(
+        el("div", "big", res),
+        tree(ti.rounds, myIds, lv, (j, pair) => openFor(pair)(j))
+      );
       out.append(c);
       return;
     }
@@ -173,7 +197,6 @@ function drawProgress(out, t, R) {
       const h2 = c.querySelector("h2");
       if (h2) h2.remove();
     }
-    const lines = (p) => playerLines(p, lv);
     const collapse = mode !== "passe" && pi.equipes.length > 1,
       others = [];
     pi.equipes.forEach((e, i) => {
@@ -213,20 +236,6 @@ function drawProgress(out, t, R) {
       body.append(lines(opp));
       if (m.horaire && !m.score) body.append(el("small", "", m.horaire));
       card2.append(bar, body);
-      if (!m.score) {
-        const go = () => openOpponentSheet(opp, { mine, R, lv, teams: pi.equipes, horaire: m.horaire });
-        card2.classList.add("tap");
-        card2.tabIndex = 0;
-        card2.setAttribute("role", "button");
-        card2.onclick = go;
-        card2.onkeydown = (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            go();
-          }
-        };
-        card2.append(el("span", "chev", "\u203a"));
-      }
       if (m.score) {
         const r = el("div", "res2" + (w ? " win" : " loss"), first ? m.score : flipScore(m.score));
         card2.append(r);
@@ -259,32 +268,18 @@ function drawProgress(out, t, R) {
         body = el("div", "mb");
       mcard.append(el("i", "stp"), body);
       if (!o) body.append(el("div", "pn2", "Adversaire \u00e0 d\u00e9terminer"));
-      else if (known) body.append(playerLines(o.pair, lv));
+      else if (known) body.append(lines(o.pair));
       else {
         body.append(el("small", "", "Adversaire probable"));
         next.opps.forEach((q) => {
-          body.append(playerLines(q.pair, lv));
+          body.append(lines(q.pair));
           body.append(el("small", "", formatPercent(q.p / next.tot)));
         });
       }
       if (next.mt && next.mt.horaire) body.append(el("small", "", next.mt.horaire));
-      if (known) {
-        const go = () => openOpponentSheet(o.pair, { mine, R, lv, teams: [], horaire: null });
-        mcard.classList.add("tap");
-        mcard.tabIndex = 0;
-        mcard.setAttribute("role", "button");
-        mcard.onclick = go;
-        mcard.onkeydown = (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            go();
-          }
-        };
-        mcard.append(el("span", "chev", "\u203a"));
-      }
       c.append(mcard);
     }
-    const tr = tree(ti.rounds, myIds, lv);
+    const tr = tree(ti.rounds, myIds, lv, (j, pair) => openFor(pair)(j));
     if (mode === "passe") c.append(tr);
     else {
       tr.hidden = true;

@@ -2,11 +2,13 @@
 import { api } from "../api.js";
 import { app } from "../app-state.js";
 import { recordLevel } from "./stats.js";
+import { clubName, dateNumber } from "../util/format.js";
 import { readJSON, writeJSON } from "../util/storage.js";
 
 const PL_KEY = "zwap_pl2",
   PLAYERS_PER_REQUEST = 10, // = MAX_PLAYERS du Worker (worker/src/services/players-batch.js)
   PL_TTL = 12 * 3600e3,
+  FRESH_MIN = 30 * 60e3, // une fiche lue il y a moins de 30 minutes n'est jamais relue
   plp = {};
 
 // Mémorise une fiche (et garde au plus 400 à 500 fiches en réserve).
@@ -20,11 +22,31 @@ function storePlayer(id, r) {
   }
 }
 
-export function getPlayer(id) {
+const dayNumber = (ts) => {
+  const d = new Date(ts);
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+};
+
+// Vrai si la fiche gardée date d'avant la fin d'un tournoi déjà commencé (des matchs ont pu être joués depuis),
+// et qu'elle a plus de 30 minutes. tournaments = [{ debut, fin }] au format « jj/mm/aaaa ».
+function staleForTournaments(c, tournaments) {
+  if (!tournaments || Date.now() - c.ts < FRESH_MIN) return false;
+  const today = dayNumber(Date.now()),
+    saved = dayNumber(c.ts);
+  return tournaments.some((t) => {
+    const a = t && dateNumber(t.debut),
+      b = t && dateNumber(t.fin);
+    return a != null && b != null && a <= today && b >= saved;
+  });
+}
+
+// tournaments (facultatif) : tournois du joueur qu'on est en train de consulter ; s'il en a un en cours
+// (ou terminé depuis la dernière lecture de sa fiche), on relit la fiche au lieu d'utiliser le cache de 12 h.
+export function getPlayer(id, tournaments) {
   const now = Date.now();
   app.playerCache = app.playerCache || readJSON(PL_KEY, {}) || {};
   const c = app.playerCache[id];
-  if (c && now - c.ts < PL_TTL) return Promise.resolve(c.r);
+  if (c && now - c.ts < PL_TTL && !staleForTournaments(c, tournaments)) return Promise.resolve(c.r);
   return (
     plp[id] ||
     (plp[id] = api("/api/player?id=" + id).then(
@@ -94,7 +116,7 @@ export async function loadPlayerSummary(id) {
   const v = {
     ts: Date.now(),
     v: x.valeur_double,
-    club: (x.club && x.club.nom) || "",
+    club: clubName(x.club && x.club.nom),
     saison: x.saison,
     aff: x.premiere_affiliation,
     actif: x.actif_depuis,
