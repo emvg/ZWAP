@@ -78,10 +78,21 @@ export function buildIcs(events) {
   return count ? L.map(fold).join("\r\n") + "\r\n" : null;
 }
 
-// Propose le fichier au téléphone (qui ouvre son agenda). Renvoie false s'il n'y avait rien à ajouter.
-export function addToCalendar(filename, events) {
-  const ics = buildIcs(events);
-  if (!ics) return false;
+// Petit message temporaire en bas de l'écran (sinon on ne voit pas si le bouton a servi à quelque chose).
+function toast(msg) {
+  const old = document.getElementById("zcal-toast");
+  if (old) old.remove();
+  const t = document.createElement("div");
+  t.id = "zcal-toast";
+  t.setAttribute("role", "status");
+  t.textContent = msg;
+  t.style.cssText =
+    "position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:3000;padding:12px 16px;border-radius:14px;background:#102a55;color:#fff;font-size:14px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)";
+  document.body.append(t);
+  setTimeout(() => t.remove(), 4500);
+}
+
+function download(filename, ics) {
   const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })),
     a = document.createElement("a");
   a.href = url;
@@ -90,5 +101,30 @@ export function addToCalendar(filename, events) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// Propose le fichier à l'agenda : feuille « Partager » du téléphone si elle accepte les fichiers (l'utilisateur choisit
+// son application d'agenda), sinon téléchargement du .ics (PC). Renvoie false s'il n'y avait rien à ajouter.
+export async function addToCalendar(filename, events) {
+  const ics = buildIcs(events);
+  if (!ics) {
+    toast("Rien à ajouter : pas d'horaire connu.");
+    return false;
+  }
+  try {
+    const file = new File([ics], filename, { type: "text/calendar" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Padel" });
+      return true;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return true; // l'utilisateur a refermé la feuille de partage
+  }
+  try {
+    download(filename, ics);
+    toast("Fichier d'agenda téléchargé : ouvrez-le pour l'ajouter à votre calendrier.");
+  } catch {
+    toast("Impossible de créer le fichier d'agenda.");
+  }
   return true;
 }
