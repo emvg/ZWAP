@@ -5,9 +5,10 @@ import { cfg, compute, formatPts } from "../calc.js";
 import { getPlayers } from "../player/data.js";
 import { playerButton, playerLines } from "../player/fiche.js";
 import { openPlayerSheet } from "../player/stats.js";
-import { tournamentInfo, periodById, tournamentUrl } from "./info.js";
+import { tournamentInfo, periodById, tournamentLabel, tournamentUrl } from "./info.js";
 import { anyScore, bracketModel, flipScore, pairNames, pairKey, scoreWinner } from "./model.js";
 import { tree } from "./tree.js";
+import { addToCalendar } from "../util/calendar.js";
 import { $, el } from "../util/dom.js";
 import { formatDateRange, formatPercent, shortName } from "../util/format.js";
 
@@ -15,6 +16,53 @@ import { formatDateRange, formatPercent, shortName } from "../util/format.js";
 function pairContext(pair, teams) {
   const st = (teams.find((e) => pairKey(e) === pairKey(pair)) || {}).statistiques || {};
   return +st.J > 0 ? [["Poule : victoires \u2013 d\u00e9faites", (st.V || 0) + " \u2013 " + (st.D || 0)]] : [];
+}
+
+// ---- ajout à l'agenda du téléphone ----------------------------------------------------------------------------
+// Un match de la paire (avec son horaire) -> événement d'agenda.
+function matchEvent(m, myIds) {
+  const id = app.tournamentResult.id,
+    i = tournamentInfo[id] || {},
+    isMe = (p) => !!p && p.joueurs.some((j) => myIds.has(String(j.id))),
+    first = isMe(m.paire_1),
+    opp = first ? m.paire_2 : m.paire_1;
+  return {
+    uid:
+      id +
+      "-" +
+      (m.horaire || "").replace(/\D/g, "") +
+      "-" +
+      (opp ? pairNames(opp).replace(/\W/g, "").slice(0, 24) : "x"),
+    title: "Padel \u00b7 " + (i.nom || "Tournoi") + (m.tour ? " (" + m.tour + ")" : ""),
+    start: m.horaire,
+    minutes: 90,
+    place: i.club_nom || "",
+    details: (opp ? "Contre " + pairNames(opp) + "\n" : "") + tournamentUrl(id),
+  };
+}
+
+// Matchs à venir de la paire qui ont un horaire (poule + tableau).
+function upcomingEvents(t) {
+  const myIds = new Set(t.paire.joueurs.map((j) => String(j.id))),
+    isMe = (p) => !!p && p.joueurs.some((j) => myIds.has(String(j.id))),
+    all = [...((t.poule_info && t.poule_info.matchs) || [])];
+  ((t.tableau_info && t.tableau_info.rounds) || []).forEach((r) => (r.matchs || []).forEach((m) => m && all.push(m)));
+  return all
+    .filter((m) => m.horaire && !m.score && (isMe(m.paire_1) || isMe(m.paire_2)))
+    .map((m) => matchEvent(m, myIds));
+}
+
+// Bouton « 📅 12/12/2026 10:00 » sous un match : ajoute ce match à l'agenda.
+function calendarButton(m, t) {
+  const b = el("button", "calbtn", "\ud83d\udcc5 " + m.horaire + " \uff0b");
+  b.type = "button";
+  b.title = "Ajouter ce match à l'agenda";
+  b.setAttribute("aria-label", "Ajouter ce match à l'agenda");
+  b.onclick = (e) => {
+    e.stopPropagation();
+    addToCalendar("padel-match.ics", [matchEvent(m, new Set(t.paire.joueurs.map((j) => String(j.id))))]);
+  };
+  return b;
 }
 
 export function drawTournament() {
@@ -31,7 +79,31 @@ export function drawTournament() {
   const chip = (x, c) => chips.append(el("span", "chp" + (c ? " " + c : ""), x));
   chip(t.categorie.nom, "cat");
   chip(t.poule);
-  if (dr) chip("📅 " + dr);
+  if (dr && app.tournamentResult.mode !== "passe") {
+    // Toucher les dates : ajoute à l'agenda les matchs à venir qui ont un horaire, sinon la période du tournoi.
+    const cb = el("button", "chp cal", "📅 " + dr + " \uff0b");
+    cb.type = "button";
+    cb.title = "Ajouter à l'agenda";
+    cb.setAttribute("aria-label", "Ajouter à l'agenda");
+    cb.onclick = () => {
+      const ev = upcomingEvents(t);
+      addToCalendar(
+        "padel-tournoi.ics",
+        ev.length
+          ? ev
+          : [
+              {
+                uid: app.tournamentResult.id + "-" + i.debut,
+                title: "Padel \u00b7 " + tournamentLabel(app.tournamentResult.id).replace(/ \(\d+\)$/, ""),
+                day: [i.debut, i.fin],
+                place: i.club_nom || "",
+                details: tournamentUrl(app.tournamentResult.id),
+              },
+            ]
+      );
+    };
+    chips.append(cb);
+  } else if (dr) chip("📅 " + dr);
   const lk = el("a", "chp lk", "↗");
   lk.href = tournamentUrl(app.tournamentResult.id);
   lk.target = "_blank";
@@ -234,7 +306,7 @@ function drawProgress(out, t, R) {
         bar = el("i", "stp" + (w == null ? "" : w ? " win" : " loss")),
         body = el("div", "mb");
       body.append(lines(opp));
-      if (m.horaire && !m.score) body.append(el("small", "", m.horaire));
+      if (m.horaire && !m.score) body.append(calendarButton(m, t));
       card2.append(bar, body);
       if (m.score) {
         const r = el("div", "res2" + (w ? " win" : " loss"), first ? m.score : flipScore(m.score));
@@ -276,7 +348,7 @@ function drawProgress(out, t, R) {
           body.append(el("small", "", formatPercent(q.p / next.tot)));
         });
       }
-      if (next.mt && next.mt.horaire) body.append(el("small", "", next.mt.horaire));
+      if (next.mt && next.mt.horaire) body.append(calendarButton(next.mt, t));
       c.append(mcard);
     }
     const tr = tree(ti.rounds, myIds, lv, (j, pair) => openFor(pair)(j));

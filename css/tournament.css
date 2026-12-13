@@ -361,3 +361,22 @@
   font-size: 22px;
   line-height: 1;
 }
+/* ajout à l'agenda : dates du tournoi (pastille) et horaire d'un match */
+button.chp.cal {
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.mc .mb button.calbtn {
+  display: block;
+  margin-top: 2px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}

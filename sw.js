@@ -45,6 +45,7 @@ const FILES = [
   "js/tournament/model.js",
   "js/tournament/tree.js",
   "js/util/dom.js",
+  "js/util/calendar.js",
   "js/util/format.js",
   "js/util/storage.js",
 ];
