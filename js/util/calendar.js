@@ -12,15 +12,26 @@ const esc = (s) =>
 // Lignes de plus de 75 caractères : coupées, la suite commence par une espace (règle du format).
 const fold = (l) => (l.length <= 74 ? l : l.slice(0, 74) + "\r\n" + fold(" " + l.slice(74)));
 
-// « 12/12/2026 10:00 » -> { y, m, d, h, mi } (null si ce n'est pas une date avec heure)
+// Lit une date avec heure sous plusieurs écritures : « 12/12/2026 10:00 », « 12/12/2026 à 10h30 », « 2026-12-12 10:00 »,
+// « 12-12-26 10h »… -> { y, m, d, h, mi } (null si la date ou l'heure manque).
 export function parseDateTime(s) {
-  const m = String(s || "").match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2})/);
-  return m ? { y: +m[3], m: +m[2], d: +m[1], h: +m[4], mi: +m[5] } : null;
+  const txt = String(s || ""),
+    time = txt.match(/(?:^|[^\d])(\d{1,2})\s*(?::|h|H)\s*(\d{2})?(?!\d)/);
+  const day = parseDay(txt);
+  if (!day || !time) return null;
+  const h = +time[1],
+    mi = +(time[2] || 0);
+  return h < 24 && mi < 60 ? { ...day, h, mi } : null;
 }
-const parseDay = (s) => {
-  const m = String(s || "").match(/^(\d{2})\/(\d{2})\/(\d{4})/);
-  return m ? { y: +m[3], m: +m[2], d: +m[1] } : null;
-};
+function parseDay(s) {
+  const txt = String(s || "");
+  let m = txt.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return { y: +m[1], m: +m[2], d: +m[3] };
+  m = txt.match(/(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})(?!\d)/);
+  if (!m) return null;
+  const y = +m[3] < 100 ? 2000 + +m[3] : +m[3];
+  return +m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31 ? { y, m: +m[2], d: +m[1] } : null;
+}
 const dayStr = (o) => "" + o.y + pad(o.m) + pad(o.d);
 
 // Événements : { uid, title, start: "jj/mm/aaaa hh:mm", minutes } ou { uid, title, day: ["jj/mm/aaaa", "jj/mm/aaaa"] } (journées entières),
@@ -43,7 +54,23 @@ export function buildIcs(events) {
     const lines = ["BEGIN:VEVENT", "UID:" + e.uid + "@zwap", "DTSTAMP:" + stamp, "SUMMARY:" + esc(e.title)];
     if (e.start) {
       const a = parseDateTime(e.start);
-      if (!a) return;
+      if (!a) {
+        // heure illisible : on garde au moins le jour (journée entière), avec l'horaire du site dans le titre
+        const d = parseDay(e.start);
+        if (!d) return;
+        const nx = new Date(d.y, d.m - 1, d.d + 1);
+        lines[3] = "SUMMARY:" + esc(e.title + " \u2013 " + e.start);
+        lines.push(
+          "DTSTART;VALUE=DATE:" + dayStr(d),
+          "DTEND;VALUE=DATE:" + nx.getFullYear() + pad(nx.getMonth() + 1) + pad(nx.getDate())
+        );
+        if (e.place) lines.push("LOCATION:" + esc(e.place));
+        if (e.details) lines.push("DESCRIPTION:" + esc(e.details));
+        lines.push("END:VEVENT");
+        L.push(...lines);
+        count++;
+        return;
+      }
       const end = new Date(a.y, a.m - 1, a.d, a.h, a.mi + (e.minutes || 90));
       lines.push(
         "DTSTART:" + dayStr(a) + "T" + pad(a.h) + pad(a.mi) + "00",
