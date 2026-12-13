@@ -132,10 +132,19 @@ function download(filename, ics) {
 
 // Propose le fichier à l'agenda : feuille « Partager » du téléphone si elle accepte les fichiers (l'utilisateur choisit
 // son application d'agenda), sinon téléchargement du .ics (PC). Renvoie false s'il n'y avait rien à ajouter.
-export async function addToCalendar(filename, events) {
+export async function addToCalendar(prefix, events) {
+  // nom de fichier propre à l'événement (« padel-match-2026-12-17-1800.ics ») : le navigateur ne croit plus à un doublon
+  const a = events.length && (parseDateTime(events[0].start) || parseDay((events[0].day || [])[0])),
+    filename =
+      prefix.replace(/\.ics$/, "") +
+      (a ? "-" + a.y + "-" + pad(a.m) + "-" + pad(a.d) + (a.h != null ? "-" + pad(a.h) + pad(a.mi) : "") : "") +
+      (events.length > 1 ? "-" + events.length + "matchs" : "") +
+      ".ics";
   const ics = buildIcs(events);
   if (!ics) {
-    toast("Rien à ajouter : pas d'horaire connu.");
+    const seen = events.map((e) => e.start || (e.day || []).join(" au ") || "(vide)").join(" | "),
+      build = (document.querySelector('meta[name="zwap-build"]') || {}).content || "?";
+    toast("Horaire non reconnu : \u00ab " + seen.slice(0, 120) + " \u00bb (version " + build + ")");
     return false;
   }
   try {
