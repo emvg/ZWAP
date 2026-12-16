@@ -54,3 +54,12 @@
 #qlv button[hidden] {
   display: none;
 }
+
+/* étoile (sauvegarder) et partage sur chaque tournoi */
+#qres .ib.tstar[aria-pressed="true"] svg path {
+  fill: currentColor;
+}
+#qres .tstar,
+#qres .tshare {
+  margin: -4px -4px 0 0;
+}

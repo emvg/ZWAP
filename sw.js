@@ -48,6 +48,7 @@ const FILES = [
   "js/util/calendar.js",
   "js/util/format.js",
   "js/util/storage.js",
+  "js/util/toast.js",
 ];
 
 self.addEventListener("install", (e) => {

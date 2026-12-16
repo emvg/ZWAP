@@ -340,6 +340,29 @@ S.tournois = async (p, step) => {
   for (const q of ["7", "30", "venir"]) await step("période " + q, () => click(p, `#qchips [data-q="${q}"]`));
   const lv = await p.$$eval("#qlv button", (b) => b.length);
   for (let i = 0; i < Math.min(lv, 4); i++) await step("niveau " + i, () => click(p, `#qlv button >> nth=${i}`));
+  // favoris (étoile) et partage ; le message de confirmation est retiré à la main pour que les étapes restent identiques d'un lancement à l'autre
+  const dropToast = () => p.evaluate(() => document.getElementById("zcal-toast")?.remove());
+  await step("favori : sauvegarder", async () => {
+    await click(p, "#qres .tstar >> nth=0");
+    await dropToast();
+  });
+  await step("favori : liste Favoris", () => click(p, '#qchips [data-q="fav"]'));
+  await step("favori : partager", async () => {
+    await p.evaluate(() => {
+      navigator.share = async (d) => {
+        window.__shared = d;
+      };
+    });
+    await click(p, "#qres .tshare >> nth=0");
+    const t = await p.evaluate(() => (window.__shared || {}).text || "");
+    if (!/TournamentDetail\/\d+/.test(t)) throw new Error("texte de partage sans lien : " + t);
+  });
+  await step("favori : retirer", async () => {
+    await click(p, "#qres .tstar >> nth=0");
+    await dropToast();
+  });
+  await step("favori : liste vide", () => p.waitForTimeout(200));
+  await step("retour à venir", () => click(p, '#qchips [data-q="venir"]'));
   await step("recherche avancée", () => click(p, "#qadv summary"));
   await step("nom", async () => {
     await p.fill("#qn", "open");

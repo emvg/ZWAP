@@ -3,6 +3,8 @@ import { API_URL, BRIEF_BATCH, api } from "./api.js";
 import { app } from "./app-state.js";
 import { briefGet, briefSave, tournamentUrl } from "./tournament/info.js";
 import { $, el } from "./util/dom.js";
+import { readJSON, writeJSON } from "./util/storage.js";
+import { toast } from "./util/toast.js";
 import { formatDateRange } from "./util/format.js";
 
 let qf = "venir",
@@ -19,6 +21,88 @@ const dts = (d) => {
   const m = (d || "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
 };
+
+// ---- tournois sauvegardés (étoile) et partage ----------------------------------------------------------------
+// On garde une copie des infos du tournoi (nom, dates, club, catégories) : la liste « Favoris » marche même quand le tournoi
+// n'est plus dans la liste de la fédération. Les tournois terminés depuis plus de 60 jours sont retirés tout seuls.
+const FAV_KEY = "zwap_tfav";
+
+function loadSaved() {
+  const all = readJSON(FAV_KEY, {}) || {},
+    limit = Date.now() - 60 * 864e5;
+  let changed = false;
+  Object.keys(all).forEach((k) => {
+    const e = dts(all[k].fin) || dts(all[k].debut);
+    if (e && e.getTime() < limit) {
+      delete all[k];
+      changed = true;
+    }
+  });
+  if (changed) writeJSON(FAV_KEY, all);
+  return all;
+}
+
+function toggleSaved(t) {
+  const all = loadSaved(),
+    k = String(t.id);
+  if (all[k]) delete all[k];
+  else
+    all[k] = {
+      id: t.id,
+      nom: t.nom,
+      debut: t.debut,
+      fin: t.fin,
+      club: t.club,
+      cid: t.cid,
+      categories: t.categories,
+    };
+  writeJSON(FAV_KEY, all);
+  return !!all[k];
+}
+
+// Texte envoyé à un ami pour lui proposer le tournoi (le lien mène à la page d'inscription de la fédération).
+function shareText(t) {
+  const d = formatDateRange(t.debut, t.fin),
+    cats = [...new Set((t.categories || []).map((c) => String(c).trim()))].join(" \u00b7 ");
+  const lines = ["Ça te dit de faire ce tournoi de padel ensemble ?", "", (t.nom || "Tournoi") + " (" + t.id + ")"];
+  if (d) lines.push("\ud83d\udcc5 " + d);
+  if (t.club) lines.push("\ud83d\udccd " + t.club);
+  if (cats) lines.push("\ud83c\udfbe " + cats);
+  lines.push("", tournamentUrl(t.id));
+  return lines.join("\n");
+}
+
+async function shareTournament(t) {
+  const text = shareText(t);
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t.nom || "Tournoi de padel", text });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return; // feuille de partage refermée
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("Texte copié : collez-le dans un message à vos amis.");
+  } catch {
+    toast("Impossible de partager ce tournoi depuis ce navigateur.");
+  }
+}
+
+const ICON_STAR =
+  '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg>';
+const ICON_SHARE =
+  '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>';
+
+function iconButton(cls, html, label) {
+  const b = el("button", "ib " + cls);
+  b.type = "button";
+  b.innerHTML = html;
+  b.title = label;
+  b.setAttribute("aria-label", label);
+  return b;
+}
 
 export async function loadTournamentsTab() {
   const out = $("qres");
@@ -98,9 +182,30 @@ function drawQ() {
     q = $("qn").value.trim().toLowerCase(),
     now = new Date();
   now.setHours(0, 0, 0, 0);
-  const lim = qf === "venir" ? null : new Date(now.getTime() + Number(qf) * 864e5);
-  const list = (app.allTournaments || [])
+  const lim = qf === "venir" || qf === "fav" ? null : new Date(now.getTime() + Number(qf) * 864e5);
+  const saved = loadSaved();
+  // Mode « Favoris » : les tournois sauvegardés (infos à jour si le tournoi est dans la liste), à venir d'abord, puis terminés.
+  const favList = Object.values(saved)
+    .map((e) => {
+      const live = (app.allTournaments || []).find((y) => String(y.id) === String(e.id));
+      return live && live.nom ? live : e;
+    })
+    .filter(
+      (t) =>
+        !q ||
+        String(t.nom || "")
+          .toLowerCase()
+          .includes(q) ||
+        String(t.id).includes(q)
+    )
+    .sort((x, y) => {
+      const ex = (dts(x.fin) || dts(x.debut) || now) < now ? 1 : 0,
+        ey = (dts(y.fin) || dts(y.debut) || now) < now ? 1 : 0;
+      return ex - ey || (dts(x.debut) || 0) - (dts(y.debut) || 0);
+    });
+  const list = (qf === "fav" ? favList : app.allTournaments || [])
     .filter((t) => {
+      if (qf === "fav") return true;
       if (/^\d{3,9}$/.test(q) && String(t.id).includes(q)) return true;
       const a = dts(t.debut),
         b = dts(t.fin) || a;
@@ -130,7 +235,17 @@ function drawQ() {
   out.replaceChildren();
   if (qload) out.append(el("p", "", "Chargement des d\u00e9tails\u2026 " + qdone + "/" + qload));
   if (!list.length) {
-    out.append(el("p", "", pos && clubBusy ? "Localisation des clubs\u2026" : "Aucun tournoi trouv\u00e9."));
+    out.append(
+      el(
+        "p",
+        "",
+        qf === "fav"
+          ? "Aucun tournoi sauvegard\u00e9. Touche l\u2019\u00e9toile d\u2019un tournoi pour le garder ici."
+          : pos && clubBusy
+            ? "Localisation des clubs\u2026"
+            : "Aucun tournoi trouv\u00e9."
+      )
+    );
     return;
   }
   out.append(el("div", "qh", list.length + (list.length > 1 ? " tournois" : " tournoi")));
@@ -191,6 +306,17 @@ function drawQ() {
     top.style.cssText = "display:flex;align-items:flex-start;gap:10px";
     l.style.flex = "1";
     top.append(l);
+    const star = iconButton("tstar", ICON_STAR, "Sauvegarder ce tournoi"),
+      share = iconButton("tshare", ICON_SHARE, "Proposer ce tournoi à des amis");
+    star.setAttribute("aria-pressed", String(!!saved[String(t.id)]));
+    star.onclick = () => {
+      const on = toggleSaved(t);
+      star.setAttribute("aria-pressed", String(on));
+      toast(on ? "Tournoi sauvegardé dans Favoris." : "Tournoi retiré des favoris.");
+      if (qf === "fav") drawQ();
+    };
+    share.onclick = () => shareTournament(t);
+    top.append(star, share);
     c.style.display = "block";
     c.append(top);
     if (gridEl) c.append(gridEl);
