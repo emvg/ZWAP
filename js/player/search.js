@@ -74,7 +74,9 @@ export async function pickPlayer(p) {
     const first =
       ["cours", "venir", "passe"].find((f) => app.playerTournaments.some((t) => periodById[t.id] === f)) || "cours";
     setFilter(keep && app.playerTournaments.some((t) => periodById[t.id] === app.period) ? app.period : first);
-    $("tres").replaceChildren();
+    // Si un tournoi est déjà ouvert (on a touché une carte pendant que la liste se mettait à jour en arrière-plan),
+    // on ne vide pas la zone : elle contient le Z de chargement de ce tournoi.
+    if ($("tbar").hidden) $("tres").replaceChildren();
     $("tsel-box").hidden = false;
   };
   // Liste déjà vue : on l'affiche tout de suite, puis on la met à jour en arrière-plan.
