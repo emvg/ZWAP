@@ -6,7 +6,7 @@ import { api } from "../api.js";
 import { app } from "../app-state.js";
 import { tournamentInfo } from "../tournament/info.js";
 import { getPlayer } from "./data.js";
-import { afterSheetClose, closeSheet, closeSheetThen } from "./fiche.js";
+import { afterSheetClose, closeSheet, closeSheetThen, pushSheetState } from "./fiche.js";
 import { pickPlayer } from "./search.js";
 import { $, el } from "../util/dom.js";
 import { clubName, formatDayMonth, fullName } from "../util/format.js";
@@ -587,9 +587,7 @@ export function openPlayerSheet(player, { preview = false, context = [], tournam
   afterSheetClose(back);
   box.classList.add("tall");
   $("sheet").hidden = false;
-  try {
-    history.pushState({ zst: 1 }, "");
-  } catch {}
+  pushSheetState();
 
   const fed = () => {
     const a = el("a", "zfed", "Fiche sur le site de la fédération ↗");

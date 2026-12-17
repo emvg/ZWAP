@@ -38,14 +38,23 @@ export function takeAfterClose() {
   return fn;
 }
 
+// Une fenêtre s'ouvre avec une entrée d'historique ; si une fenêtre est déjà ouverte, on la remplace au lieu d'en empiler une autre.
+export function pushSheetState() {
+  try {
+    if (history.state && history.state.zst) history.replaceState({ zst: 1 }, "");
+    else history.pushState({ zst: 1 }, "");
+  } catch {}
+}
+
 export function closeSheet() {
   const was = !$("sheet").hidden,
     fn = was ? afterClose : null;
   afterClose = null;
+  // Fenêtre précédente à rouvrir : on remplace le contenu sans fermer (sinon la page du dessous apparaît un instant).
+  if (fn) return fn();
   $("sheet").hidden = true;
   $("sheetbox").classList.remove("tall");
-  const needBack = was && history.state && history.state.zst;
-  if (needBack) {
+  if (was && history.state && history.state.zst) {
     app.ignoreNextPop = true;
     try {
       history.back();
@@ -53,11 +62,13 @@ export function closeSheet() {
       app.ignoreNextPop = false;
     }
   }
-  if (fn) afterPop(needBack, fn);
 }
 
-// Exécute fn une fois le « retour » de l'historique terminé (sinon les deux gestes d'historique se mélangent).
-function afterPop(needBack, fn) {
+// Ferme la fenêtre puis exécute fn une fois le « retour » de l'historique terminé (sinon les deux gestes d'historique se mélangent).
+export function closeSheetThen(fn) {
+  const needBack = !$("sheet").hidden && history.state && history.state.zst;
+  afterClose = null;
+  closeSheet();
   if (!needBack) return fn();
   let done = false;
   const go = () => {
@@ -68,14 +79,6 @@ function afterPop(needBack, fn) {
   };
   window.addEventListener("popstate", go);
   setTimeout(go, 400);
-}
-
-// Ferme la fenêtre puis exécute fn (la fenêtre précédente éventuelle n'est pas rouverte).
-export function closeSheetThen(fn) {
-  const needBack = !$("sheet").hidden && history.state && history.state.zst;
-  afterClose = null;
-  closeSheet();
-  afterPop(needBack, fn);
 }
 
 export function init() {

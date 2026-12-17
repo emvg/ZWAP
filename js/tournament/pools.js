@@ -1,6 +1,6 @@
 // Fenêtre « Poules du tournoi » : toucher la pastille de sa poule permet de voir le classement des autres poules.
 import { $, el } from "../util/dom.js";
-import { afterSheetClose, closeSheet, closeSheetThen, playerLines } from "../player/fiche.js";
+import { afterSheetClose, closeSheet, playerLines, pushSheetState } from "../player/fiche.js";
 import { openPlayerSheet } from "../player/stats.js";
 
 // pools = [{ nom, equipes }], isMe(paire) : la paire est la mienne, lv(joueur) : niveau affiché, tournament : numéro du tournoi,
@@ -17,12 +17,11 @@ export function openPoolsSheet(pools, isMe, lv, tournament, first) {
           0,
           pools.findIndex((q) => q.equipes.some(isMe))
         );
+  // Le joueur remplace la liste dans la même fenêtre (sans la fermer) ; en le fermant on revient à la liste.
   const pick = (j) =>
-    closeSheetThen(() =>
-      openPlayerSheet(
-        { id: j.id, nom: j.nom },
-        { preview: true, tournament, back: () => openPoolsSheet(pools, isMe, lv, tournament, sel) }
-      )
+    openPlayerSheet(
+      { id: j.id, nom: j.nom },
+      { preview: true, tournament, back: () => openPoolsSheet(pools, isMe, lv, tournament, sel) }
     );
   cl.type = "button";
   cl.setAttribute("aria-label", "Fermer");
@@ -56,9 +55,7 @@ export function openPoolsSheet(pools, isMe, lv, tournament, first) {
   box.replaceChildren(cl, el("h3", "", "Poules du tournoi"), chips, list);
   box.classList.add("tall");
   $("sheet").hidden = false;
-  try {
-    history.pushState({ zst: 1 }, "");
-  } catch {}
+  pushSheetState();
   draw();
   const mine = chips.children[sel];
   if (mine && mine.scrollIntoView) mine.scrollIntoView({ inline: "center", block: "nearest" });
