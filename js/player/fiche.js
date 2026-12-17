@@ -39,6 +39,22 @@ export function closeSheet() {
   }
 }
 
+// Ferme la fenêtre puis exécute fn une fois le « retour » de l'historique terminé (sinon les deux gestes d'historique se mélangent).
+export function closeSheetThen(fn) {
+  const needBack = !$("sheet").hidden && history.state && history.state.zst;
+  closeSheet();
+  if (!needBack) return fn();
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    window.removeEventListener("popstate", go);
+    fn();
+  };
+  window.addEventListener("popstate", go);
+  setTimeout(go, 400);
+}
+
 export function init() {
   $("sbg").onclick = closeSheet;
   document.addEventListener("keydown", (e) => {

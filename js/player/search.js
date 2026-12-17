@@ -39,14 +39,17 @@ function showSug(items, msg) {
   b.hidden = false;
 }
 
-export async function pickPlayer(p) {
-  {
-    const st = history.state;
-    if (!(st && (st.zp || st.zt))) {
-      try {
-        history.pushState({ zp: 1 }, "");
-      } catch {}
-    }
+// opts.force : nouvelle étape dans l'historique même depuis un tournoi ou un joueur déjà ouvert (bouton « Chercher ce joueur »),
+// pour que « retour » ramène à la page d'où l'on vient. opts.noPush : on restaure une page déjà dans l'historique.
+// L'état d'historique garde le joueur affiché (pl) : « retour » peut ainsi le remettre.
+export async function pickPlayer(p, opts = {}) {
+  if (!opts.noPush) {
+    const st = history.state,
+      state = { zp: 1, pl: { id: p.id, nom: p.nom } };
+    try {
+      if (opts.force || !(st && (st.zp || st.zt))) history.pushState(state, "");
+      else if (st.zp) history.replaceState(state, "");
+    } catch {}
   }
   app.player = p;
   $("tpl").value = fullName(p.nom);

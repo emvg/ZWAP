@@ -1,6 +1,7 @@
 // Liste des tournois du joueur choisi : cartes, filtres, ouverture d'un tournoi, bouton retour.
 import { app } from "../app-state.js";
 import { goHome } from "./favs.js";
+import { pickPlayer } from "./search.js";
 import { loadTournament } from "../tournament/detail.js";
 import { tournamentInfo, tournamentLabel, periodById } from "../tournament/info.js";
 import { $, el } from "../util/dom.js";
@@ -53,7 +54,7 @@ function openT(id, push = true) {
   $("tbtitle").textContent = tournamentLabel(id);
   if (push) {
     try {
-      history.pushState({ zt: id }, "");
+      history.pushState({ zt: id, pl: app.player ? { id: app.player.id, nom: app.player.nom } : null }, "");
     } catch {}
   }
   window.scrollTo(0, 0);
@@ -88,10 +89,14 @@ export function init() {
       $("sheetbox").classList.remove("tall");
       return;
     }
+    // « retour » après « Chercher ce joueur » : on remet le joueur qu'on regardait avant (pl), puis sa page (tournoi ou liste).
+    const other = (pl) => pl && (!app.player || String(app.player.id) !== String(pl.id));
     if (e.state && e.state.zt) {
+      if (other(e.state.pl)) pickPlayer(e.state.pl, { noPush: true });
       if (app.player && tournamentInfo[e.state.zt]) openT(e.state.zt, false);
     } else if (e.state && e.state.zp) {
-      if (!$("tbar").hidden) showTournamentList();
+      if (other(e.state.pl)) pickPlayer(e.state.pl, { noPush: true });
+      else if (!$("tbar").hidden) showTournamentList();
     } else if (app.player) goHome();
   });
 }

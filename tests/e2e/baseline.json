@@ -310,7 +310,7 @@
     "erreur": null,
     "page": "180773a77684",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
@@ -318,7 +318,7 @@
     "erreur": null,
     "page": "d49f0612e33b",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -326,7 +326,7 @@
     "erreur": null,
     "page": "b13387589244",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -334,7 +334,7 @@
     "erreur": null,
     "page": "180773a77684",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -342,7 +342,7 @@
     "erreur": null,
     "page": "180773a77684",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -350,21 +350,37 @@
     "erreur": null,
     "page": "84ce153fe90e",
     "stockage": "b306cef3bff7",
-    "historique": "0e80ebb2613c",
+    "historique": "1db858dd3b8f",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - boutons internes",
     "erreur": null,
-    "page": "dd6e0e5f96f5",
+    "page": "40d18c8f1807",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
+    "historique": "1db858dd3b8f",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: carte 0 - fiche adversaire",
     "erreur": null,
-    "page": "03d622160fe1",
+    "page": "290edfeafa53",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "cours: carte 0 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "f043a889b9a1",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "cours: carte 0 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "290edfeafa53",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -372,87 +388,103 @@
    {
     "etape": "cours: carte 0 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "45459b04d878",
+    "page": "1c6ff1d8e7e6",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche partenaire",
     "erreur": null,
-    "page": "45459b04d878",
+    "page": "1c6ff1d8e7e6",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "45459b04d878",
+    "page": "1c6ff1d8e7e6",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche arbre",
     "erreur": null,
-    "page": "45459b04d878",
+    "page": "1c6ff1d8e7e6",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche arbre - Échap",
     "erreur": null,
-    "page": "45459b04d878",
+    "page": "1c6ff1d8e7e6",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: retour 0",
     "erreur": null,
-    "page": "f7bdd80c7ab5",
+    "page": "e5f22df7f145",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: ouvre carte 1",
     "erreur": null,
-    "page": "78548430bd77",
+    "page": "328d49b9313c",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - boutons internes",
     "erreur": null,
-    "page": "78548430bd77",
+    "page": "328d49b9313c",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - fiche adversaire",
     "erreur": null,
-    "page": "78548430bd77",
+    "page": "328d49b9313c",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "cours: carte 1 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "328d49b9313c",
+    "stockage": "254e702784a3",
+    "historique": "d07ed06056fa",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "cours: carte 1 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "328d49b9313c",
+    "stockage": "254e702784a3",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "78548430bd77",
+    "page": "328d49b9313c",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - fiche partenaire",
     "erreur": null,
-    "page": "3852846f82aa",
+    "page": "0646ba596b6a",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -460,151 +492,183 @@
    {
     "etape": "cours: carte 1 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "78548430bd77",
+    "page": "328d49b9313c",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: carte 1 - fiche arbre",
     "erreur": null,
-    "page": "78548430bd77",
+    "page": "328d49b9313c",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: carte 1 - fiche arbre - Échap",
     "erreur": null,
-    "page": "78548430bd77",
+    "page": "328d49b9313c",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: retour 1",
     "erreur": null,
-    "page": "f4c9a40c84b3",
+    "page": "bea864450ccd",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "filtre venir (liste)",
     "erreur": null,
-    "page": "91d86d0523cb",
+    "page": "0f31e2c7b4d7",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "venir: ouvre carte 0",
     "erreur": null,
-    "page": "9a02d0bf6bfa",
+    "page": "bb586502907d",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - boutons internes",
     "erreur": null,
-    "page": "9a02d0bf6bfa",
+    "page": "bb586502907d",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche adversaire",
     "erreur": null,
-    "page": "9a02d0bf6bfa",
+    "page": "bb586502907d",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 0 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "bb586502907d",
+    "stockage": "254e702784a3",
+    "historique": "c88ef24f1354",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 0 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "bb586502907d",
+    "stockage": "254e702784a3",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "9a02d0bf6bfa",
+    "page": "bb586502907d",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche partenaire",
     "erreur": null,
-    "page": "9a02d0bf6bfa",
+    "page": "bb586502907d",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "9a02d0bf6bfa",
+    "page": "bb586502907d",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche arbre",
     "erreur": null,
-    "page": "9a02d0bf6bfa",
+    "page": "bb586502907d",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche arbre - Échap",
     "erreur": null,
-    "page": "9a02d0bf6bfa",
+    "page": "bb586502907d",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: retour 0",
     "erreur": null,
-    "page": "d5e7ed36e211",
+    "page": "aa52c78b0f70",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: ouvre carte 1",
     "erreur": null,
-    "page": "7b98ae0a7898",
+    "page": "e243d2c656ac",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 1 - boutons internes",
     "erreur": null,
-    "page": "7b98ae0a7898",
+    "page": "e243d2c656ac",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 1 - fiche adversaire",
     "erreur": null,
-    "page": "7b98ae0a7898",
+    "page": "e243d2c656ac",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 1 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "e243d2c656ac",
+    "stockage": "254e702784a3",
+    "historique": "048cfa2a19b8",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 1 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "e243d2c656ac",
+    "stockage": "254e702784a3",
+    "historique": "048cfa2a19b8",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 1 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "7b98ae0a7898",
+    "page": "e243d2c656ac",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 1 - fiche partenaire",
     "erreur": null,
-    "page": "8bdf5c97ca57",
+    "page": "0565324b41c1",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -612,79 +676,95 @@
    {
     "etape": "venir: carte 1 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "7b98ae0a7898",
+    "page": "e243d2c656ac",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "venir: carte 1 - fiche arbre",
     "erreur": null,
-    "page": "7b98ae0a7898",
+    "page": "e243d2c656ac",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "venir: carte 1 - fiche arbre - Échap",
     "erreur": null,
-    "page": "7b98ae0a7898",
+    "page": "e243d2c656ac",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "venir: retour 1",
     "erreur": null,
-    "page": "b3c35b61599d",
+    "page": "6483670702ae",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "filtre passe (liste)",
     "erreur": null,
-    "page": "4a30482ce7c6",
+    "page": "f21fb2db872d",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "passe: ouvre carte 0",
     "erreur": null,
-    "page": "5e0cf36008e5",
+    "page": "8b8744de19cd",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - boutons internes",
     "erreur": null,
-    "page": "5e0cf36008e5",
+    "page": "8b8744de19cd",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - fiche adversaire",
     "erreur": null,
-    "page": "5e0cf36008e5",
+    "page": "8b8744de19cd",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 0 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "8b8744de19cd",
+    "stockage": "254e702784a3",
+    "historique": "ec97442f3456",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 0 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "8b8744de19cd",
+    "stockage": "254e702784a3",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "5e0cf36008e5",
+    "page": "8b8744de19cd",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - fiche partenaire",
     "erreur": null,
-    "page": "d0479b217561",
+    "page": "a74a3764f3e5",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -692,15 +772,15 @@
    {
     "etape": "passe: carte 0 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "5e0cf36008e5",
+    "page": "8b8744de19cd",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "passe: carte 0 - fiche arbre",
     "erreur": null,
-    "page": "d0479b217561",
+    "page": "a74a3764f3e5",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -708,103 +788,127 @@
    {
     "etape": "passe: carte 0 - fiche arbre - Échap",
     "erreur": null,
-    "page": "5e0cf36008e5",
+    "page": "8b8744de19cd",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "passe: retour 0",
     "erreur": null,
-    "page": "7d762691d360",
+    "page": "3d2b6523c8cd",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: ouvre carte 1",
     "erreur": null,
-    "page": "b4e11722f60f",
+    "page": "97fa73a2122e",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - boutons internes",
     "erreur": null,
-    "page": "b4e11722f60f",
+    "page": "97fa73a2122e",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche adversaire",
     "erreur": null,
-    "page": "b4e11722f60f",
+    "page": "97fa73a2122e",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 1 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "97fa73a2122e",
+    "stockage": "254e702784a3",
+    "historique": "1ad9af226a24",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 1 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "97fa73a2122e",
+    "stockage": "254e702784a3",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "b4e11722f60f",
+    "page": "97fa73a2122e",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche partenaire",
     "erreur": null,
-    "page": "b4e11722f60f",
+    "page": "97fa73a2122e",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "b4e11722f60f",
+    "page": "97fa73a2122e",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche arbre",
     "erreur": null,
-    "page": "b4e11722f60f",
+    "page": "97fa73a2122e",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche arbre - Échap",
     "erreur": null,
-    "page": "b4e11722f60f",
+    "page": "97fa73a2122e",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: retour 1",
     "erreur": null,
-    "page": "4a0e6999125d",
+    "page": "eb94e5faa85b",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "stats ouvre",
     "erreur": null,
-    "page": "0e504b272879",
+    "page": "69ab32881c96",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "b6698f529e15"
    },
    {
+    "etape": "onglet Points",
+    "erreur": null,
+    "page": "2893eb600c75",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
     "etape": "barre 0",
     "erreur": null,
-    "page": "d1c5d890af25",
+    "page": "729808b995e1",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -812,7 +916,7 @@
    {
     "etape": "barre 3",
     "erreur": null,
-    "page": "77bdab3c0021",
+    "page": "7ed534aaebfc",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -820,7 +924,7 @@
    {
     "etape": "barre 3",
     "erreur": null,
-    "page": "0e504b272879",
+    "page": "2893eb600c75",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -828,7 +932,7 @@
    {
     "etape": "barre 2",
     "erreur": null,
-    "page": "fd7d9912c0b2",
+    "page": "14e988c5b1d4",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -836,15 +940,23 @@
    {
     "etape": "barre 5",
     "erreur": null,
-    "page": "a009b42d99bc",
+    "page": "72dc49a44499",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
    },
    {
+    "etape": "onglet Tournois",
+    "erreur": null,
+    "page": "4fc04fbf3d89",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
     "etape": "matchs: voir les matchs",
     "erreur": null,
-    "page": "614b5ee04cc8",
+    "page": "885615e4898b",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -852,7 +964,7 @@
    {
     "etape": "matchs: défaites",
     "erreur": null,
-    "page": "af20116f4a79",
+    "page": "91cdeb5315cd",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -860,7 +972,7 @@
    {
     "etape": "matchs: victoires",
     "erreur": null,
-    "page": "198d2b21e963",
+    "page": "ad17a646a075",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -868,7 +980,7 @@
    {
     "etape": "matchs: tous",
     "erreur": null,
-    "page": "614b5ee04cc8",
+    "page": "885615e4898b",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -876,7 +988,7 @@
    {
     "etape": "matchs: groupe 0",
     "erreur": null,
-    "page": "a1c75ea83cb3",
+    "page": "66e73feb88f8",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -884,7 +996,7 @@
    {
     "etape": "matchs: groupe 1",
     "erreur": null,
-    "page": "159b8dc7e64b",
+    "page": "7854e3522a99",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -892,7 +1004,7 @@
    {
     "etape": "matchs: masquer",
     "erreur": null,
-    "page": "a009b42d99bc",
+    "page": "4fc04fbf3d89",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -900,96 +1012,144 @@
    {
     "etape": "stats retour navigateur",
     "erreur": null,
-    "page": "dd0510398171",
+    "page": "8b233cc19772",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "stats rouvre + croix",
     "erreur": null,
-    "page": "75061f675453",
+    "page": "94dde6061388",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "stats rouvre + fond",
     "erreur": null,
-    "page": "75061f675453",
+    "page": "94dde6061388",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: filtre en cours",
+    "erreur": null,
+    "page": "6b3dafe7ae30",
+    "stockage": "254e702784a3",
+    "historique": "bd35330bb072",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "chercher: ouvre un tournoi",
+    "erreur": null,
+    "page": "fd82e048519b",
+    "stockage": "254e702784a3",
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: fiche d'un autre joueur",
+    "erreur": null,
+    "page": "4c91ac66b732",
+    "stockage": "30ac6f29e1a2",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "chercher: bouton",
+    "erreur": null,
+    "page": "6307fefcc2d1",
+    "stockage": "086257cf62b2",
+    "historique": "fd4a99013e79",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: retour navigateur",
+    "erreur": null,
+    "page": "002c77790344",
+    "stockage": "b5f5f9f23f8f",
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: retour à la liste",
+    "erreur": null,
+    "page": "405613c6e744",
+    "stockage": "b5f5f9f23f8f",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "favori +",
     "erreur": null,
-    "page": "018253048e62",
-    "stockage": "af6798848ae3",
-    "historique": "8f19385b6628",
+    "page": "b487ffdedd9f",
+    "stockage": "e46619c679d3",
+    "historique": "bd35330bb072",
     "divers": "b5e954c8c661"
    },
    {
     "etape": "logo accueil",
     "erreur": null,
-    "page": "edde01dc07e6",
-    "stockage": "9c992bbd485b",
-    "historique": "8f19385b6628",
+    "page": "5e5486172c23",
+    "stockage": "7b2c0b2833fe",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cartes favoris",
     "erreur": null,
-    "page": "edde01dc07e6",
-    "stockage": "9c992bbd485b",
-    "historique": "8f19385b6628",
+    "page": "5e5486172c23",
+    "stockage": "7b2c0b2833fe",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "clic favori",
     "erreur": null,
-    "page": "1de685294071",
-    "stockage": "9c992bbd485b",
-    "historique": "8f19385b6628",
+    "page": "0faff245ba00",
+    "stockage": "7b2c0b2833fe",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "favori -",
     "erreur": null,
-    "page": "36a51ebaa52c",
-    "stockage": "a76f32229ca1",
-    "historique": "8f19385b6628",
+    "page": "4b22a47a54fa",
+    "stockage": "0669a8b93370",
+    "historique": "bd35330bb072",
     "divers": "b5e954c8c661"
    },
    {
     "etape": "recherche id",
     "erreur": null,
-    "page": "d66c11f98d07",
-    "stockage": "a76f32229ca1",
-    "historique": "8f19385b6628",
+    "page": "6c2d5058f680",
+    "stockage": "0669a8b93370",
+    "historique": "bd35330bb072",
     "divers": "c0450588666c"
    },
    {
     "etape": "choix 2e",
     "erreur": null,
-    "page": "38c086cf1912",
-    "stockage": "6506f0fd75e1",
-    "historique": "8f19385b6628",
+    "page": "88c5c27bae51",
+    "stockage": "f92a1e23e5fd",
+    "historique": "6c5038c84ef6",
     "divers": "233fff048cfc"
    },
    {
     "etape": "recherche vide",
     "erreur": null,
-    "page": "c7a8ff2ba726",
-    "stockage": "6506f0fd75e1",
-    "historique": "8f19385b6628",
+    "page": "a9b338a3d02b",
+    "stockage": "f92a1e23e5fd",
+    "historique": "6c5038c84ef6",
     "divers": "c0450588666c"
    },
    {
     "etape": "retour navigateur",
     "erreur": null,
-    "page": "c7a8ff2ba726",
-    "stockage": "6506f0fd75e1",
+    "page": "a9b338a3d02b",
+    "stockage": "f92a1e23e5fd",
     "historique": "2be88ca4242c",
     "divers": "c0450588666c"
    }
@@ -1016,7 +1176,7 @@
     "erreur": null,
     "page": "c8be02d2a9ff",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
@@ -1024,7 +1184,7 @@
     "erreur": null,
     "page": "8c2e4f917621",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -1032,7 +1192,7 @@
     "erreur": null,
     "page": "7c385184ce2a",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -1040,7 +1200,7 @@
     "erreur": null,
     "page": "c8be02d2a9ff",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -1048,7 +1208,7 @@
     "erreur": null,
     "page": "c8be02d2a9ff",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -1056,21 +1216,37 @@
     "erreur": null,
     "page": "28cb978dc4f4",
     "stockage": "b306cef3bff7",
-    "historique": "0e80ebb2613c",
+    "historique": "1db858dd3b8f",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - boutons internes",
     "erreur": null,
-    "page": "27d20eccf3ad",
+    "page": "73f969ce5a29",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
+    "historique": "1db858dd3b8f",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: carte 0 - fiche adversaire",
     "erreur": null,
-    "page": "927334d34182",
+    "page": "e2a054325a53",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "cours: carte 0 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "5cc5e016700c",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "cours: carte 0 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "e2a054325a53",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -1078,87 +1254,103 @@
    {
     "etape": "cours: carte 0 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "252a81b59e7b",
+    "page": "45afc0327c3b",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche partenaire",
     "erreur": null,
-    "page": "252a81b59e7b",
+    "page": "45afc0327c3b",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "252a81b59e7b",
+    "page": "45afc0327c3b",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche arbre",
     "erreur": null,
-    "page": "252a81b59e7b",
+    "page": "45afc0327c3b",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche arbre - Échap",
     "erreur": null,
-    "page": "252a81b59e7b",
+    "page": "45afc0327c3b",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: retour 0",
     "erreur": null,
-    "page": "d850211e2aa4",
+    "page": "817118adb854",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: ouvre carte 1",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - boutons internes",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - fiche adversaire",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "cours: carte 1 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "8452f657e648",
+    "stockage": "254e702784a3",
+    "historique": "d07ed06056fa",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "cours: carte 1 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "8452f657e648",
+    "stockage": "254e702784a3",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - fiche partenaire",
     "erreur": null,
-    "page": "bf18a810193e",
+    "page": "d495d479d9db",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -1166,151 +1358,183 @@
    {
     "etape": "cours: carte 1 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: carte 1 - fiche arbre",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: carte 1 - fiche arbre - Échap",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: retour 1",
     "erreur": null,
-    "page": "59cc974e3073",
+    "page": "453565d04463",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "filtre venir (liste)",
     "erreur": null,
-    "page": "893bb518462b",
+    "page": "475eba08d991",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "venir: ouvre carte 0",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - boutons internes",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche adversaire",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 0 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "534662c15f75",
+    "stockage": "254e702784a3",
+    "historique": "c88ef24f1354",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 0 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "534662c15f75",
+    "stockage": "254e702784a3",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche partenaire",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche arbre",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche arbre - Échap",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: retour 0",
     "erreur": null,
-    "page": "e274d636be0b",
+    "page": "83808372d522",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: ouvre carte 1",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 1 - boutons internes",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 1 - fiche adversaire",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 1 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "c0c922da11e5",
+    "stockage": "254e702784a3",
+    "historique": "048cfa2a19b8",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 1 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "c0c922da11e5",
+    "stockage": "254e702784a3",
+    "historique": "048cfa2a19b8",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 1 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 1 - fiche partenaire",
     "erreur": null,
-    "page": "8c172354eff7",
+    "page": "dfe3e08e5452",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -1318,79 +1542,95 @@
    {
     "etape": "venir: carte 1 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "venir: carte 1 - fiche arbre",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "venir: carte 1 - fiche arbre - Échap",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "venir: retour 1",
     "erreur": null,
-    "page": "e4494544e846",
+    "page": "213e1eb48494",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "filtre passe (liste)",
     "erreur": null,
-    "page": "5a27e4b1c851",
+    "page": "bd78e9bdd528",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "passe: ouvre carte 0",
     "erreur": null,
-    "page": "e9b74147ddb6",
+    "page": "024761199a4d",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - boutons internes",
     "erreur": null,
-    "page": "e9b74147ddb6",
+    "page": "024761199a4d",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - fiche adversaire",
     "erreur": null,
-    "page": "e9b74147ddb6",
+    "page": "024761199a4d",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 0 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "024761199a4d",
+    "stockage": "254e702784a3",
+    "historique": "ec97442f3456",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 0 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "024761199a4d",
+    "stockage": "254e702784a3",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "e9b74147ddb6",
+    "page": "024761199a4d",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - fiche partenaire",
     "erreur": null,
-    "page": "af77f92c9e78",
+    "page": "899fb74ea9c9",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -1398,15 +1638,15 @@
    {
     "etape": "passe: carte 0 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "e9b74147ddb6",
+    "page": "024761199a4d",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "passe: carte 0 - fiche arbre",
     "erreur": null,
-    "page": "af77f92c9e78",
+    "page": "899fb74ea9c9",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -1414,103 +1654,127 @@
    {
     "etape": "passe: carte 0 - fiche arbre - Échap",
     "erreur": null,
-    "page": "e9b74147ddb6",
+    "page": "024761199a4d",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "passe: retour 0",
     "erreur": null,
-    "page": "00c34a75b0ef",
+    "page": "d02422ed9ffb",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: ouvre carte 1",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - boutons internes",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche adversaire",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 1 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "8327e1a4e3fb",
+    "stockage": "254e702784a3",
+    "historique": "1ad9af226a24",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 1 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "8327e1a4e3fb",
+    "stockage": "254e702784a3",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche partenaire",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche arbre",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche arbre - Échap",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: retour 1",
     "erreur": null,
-    "page": "e2d2ec9a174a",
+    "page": "4669a7b21c2a",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "stats ouvre",
     "erreur": null,
-    "page": "1c24b0cfb5b9",
+    "page": "4f9dad2c2f7e",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "b6698f529e15"
    },
    {
+    "etape": "onglet Points",
+    "erreur": null,
+    "page": "aca62d6a9dc4",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
     "etape": "barre 0",
     "erreur": null,
-    "page": "0346887910f6",
+    "page": "8f5877302724",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -1518,7 +1782,7 @@
    {
     "etape": "barre 3",
     "erreur": null,
-    "page": "16bd983317e8",
+    "page": "257c6a1257cb",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -1526,7 +1790,7 @@
    {
     "etape": "barre 3",
     "erreur": null,
-    "page": "1c24b0cfb5b9",
+    "page": "aca62d6a9dc4",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -1534,7 +1798,7 @@
    {
     "etape": "barre 2",
     "erreur": null,
-    "page": "9585d209d7d8",
+    "page": "2d7cdd0f2cb6",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -1542,15 +1806,23 @@
    {
     "etape": "barre 5",
     "erreur": null,
-    "page": "a5da5cf76a2f",
+    "page": "c87f654e55bf",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
    },
    {
+    "etape": "onglet Tournois",
+    "erreur": null,
+    "page": "2425aea7ca4f",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
     "etape": "matchs: voir les matchs",
     "erreur": null,
-    "page": "5d4a51a5e417",
+    "page": "99b7910ae392",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -1558,7 +1830,7 @@
    {
     "etape": "matchs: défaites",
     "erreur": null,
-    "page": "24d908ee69a0",
+    "page": "3866e0b99aa2",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -1566,7 +1838,7 @@
    {
     "etape": "matchs: victoires",
     "erreur": null,
-    "page": "7dfd55dfb44b",
+    "page": "8414540949fa",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -1574,7 +1846,7 @@
    {
     "etape": "matchs: tous",
     "erreur": null,
-    "page": "5d4a51a5e417",
+    "page": "99b7910ae392",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -1582,7 +1854,7 @@
    {
     "etape": "matchs: groupe 0",
     "erreur": null,
-    "page": "01fa9dd681c1",
+    "page": "75f9d6a27435",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -1590,7 +1862,7 @@
    {
     "etape": "matchs: groupe 1",
     "erreur": null,
-    "page": "57611023d18a",
+    "page": "09e7ed77dde4",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -1598,7 +1870,7 @@
    {
     "etape": "matchs: masquer",
     "erreur": null,
-    "page": "a5da5cf76a2f",
+    "page": "2425aea7ca4f",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -1606,96 +1878,144 @@
    {
     "etape": "stats retour navigateur",
     "erreur": null,
-    "page": "d3e4cbfd1d3a",
+    "page": "e9637e7d3eb9",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "stats rouvre + croix",
     "erreur": null,
-    "page": "0c1a21308e5b",
+    "page": "d280f12a9f02",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "stats rouvre + fond",
     "erreur": null,
-    "page": "0c1a21308e5b",
+    "page": "d280f12a9f02",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: filtre en cours",
+    "erreur": null,
+    "page": "9f2009ad986f",
+    "stockage": "254e702784a3",
+    "historique": "bd35330bb072",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "chercher: ouvre un tournoi",
+    "erreur": null,
+    "page": "ef96df8522cc",
+    "stockage": "254e702784a3",
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: fiche d'un autre joueur",
+    "erreur": null,
+    "page": "89bf18883915",
+    "stockage": "30ac6f29e1a2",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "chercher: bouton",
+    "erreur": null,
+    "page": "ee20cc6f99b3",
+    "stockage": "086257cf62b2",
+    "historique": "fd4a99013e79",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: retour navigateur",
+    "erreur": null,
+    "page": "21894629ba74",
+    "stockage": "b5f5f9f23f8f",
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: retour à la liste",
+    "erreur": null,
+    "page": "e39c1f0103a2",
+    "stockage": "b5f5f9f23f8f",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "favori +",
     "erreur": null,
-    "page": "854c0064337c",
-    "stockage": "af6798848ae3",
-    "historique": "8f19385b6628",
+    "page": "5f4d082a2470",
+    "stockage": "e46619c679d3",
+    "historique": "bd35330bb072",
     "divers": "b5e954c8c661"
    },
    {
     "etape": "logo accueil",
     "erreur": null,
-    "page": "d71d3ed17356",
-    "stockage": "9c992bbd485b",
-    "historique": "8f19385b6628",
+    "page": "1502a433f91b",
+    "stockage": "7b2c0b2833fe",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cartes favoris",
     "erreur": null,
-    "page": "d71d3ed17356",
-    "stockage": "9c992bbd485b",
-    "historique": "8f19385b6628",
+    "page": "1502a433f91b",
+    "stockage": "7b2c0b2833fe",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "clic favori",
     "erreur": null,
-    "page": "fd2746910a95",
-    "stockage": "9c992bbd485b",
-    "historique": "8f19385b6628",
+    "page": "99f347153480",
+    "stockage": "7b2c0b2833fe",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "favori -",
     "erreur": null,
-    "page": "ffc98b8c9ff8",
-    "stockage": "a76f32229ca1",
-    "historique": "8f19385b6628",
+    "page": "6cabe4199688",
+    "stockage": "0669a8b93370",
+    "historique": "bd35330bb072",
     "divers": "b5e954c8c661"
    },
    {
     "etape": "recherche id",
     "erreur": null,
-    "page": "f7e52fa391dc",
-    "stockage": "a76f32229ca1",
-    "historique": "8f19385b6628",
+    "page": "462570346a70",
+    "stockage": "0669a8b93370",
+    "historique": "bd35330bb072",
     "divers": "c0450588666c"
    },
    {
     "etape": "choix 2e",
     "erreur": null,
-    "page": "0b7bf4eb9682",
-    "stockage": "6506f0fd75e1",
-    "historique": "8f19385b6628",
+    "page": "01edd71a70e6",
+    "stockage": "f92a1e23e5fd",
+    "historique": "6c5038c84ef6",
     "divers": "233fff048cfc"
    },
    {
     "etape": "recherche vide",
     "erreur": null,
-    "page": "e81a1b50a81e",
-    "stockage": "6506f0fd75e1",
-    "historique": "8f19385b6628",
+    "page": "8417741a39e5",
+    "stockage": "f92a1e23e5fd",
+    "historique": "6c5038c84ef6",
     "divers": "c0450588666c"
    },
    {
     "etape": "retour navigateur",
     "erreur": null,
-    "page": "e81a1b50a81e",
-    "stockage": "6506f0fd75e1",
+    "page": "8417741a39e5",
+    "stockage": "f92a1e23e5fd",
     "historique": "2be88ca4242c",
     "divers": "c0450588666c"
    }
@@ -1722,7 +2042,7 @@
     "erreur": null,
     "page": "912df6adc306",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
@@ -1730,7 +2050,7 @@
     "erreur": null,
     "page": "96ca3a746d17",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -1738,7 +2058,7 @@
     "erreur": null,
     "page": "d2601af4da9f",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -1746,7 +2066,7 @@
     "erreur": null,
     "page": "912df6adc306",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -1754,7 +2074,7 @@
     "erreur": null,
     "page": "912df6adc306",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -1762,21 +2082,37 @@
     "erreur": null,
     "page": "1d1e74806546",
     "stockage": "b306cef3bff7",
-    "historique": "0e80ebb2613c",
+    "historique": "1db858dd3b8f",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - boutons internes",
     "erreur": null,
-    "page": "22b35d7242c4",
+    "page": "596fde38d637",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
+    "historique": "1db858dd3b8f",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: carte 0 - fiche adversaire",
     "erreur": null,
-    "page": "ac6382c7c5e8",
+    "page": "58046f6a76b7",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "cours: carte 0 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "7d4705490689",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "cours: carte 0 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "58046f6a76b7",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -1784,87 +2120,103 @@
    {
     "etape": "cours: carte 0 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "8f2bfd7c8b5b",
+    "page": "7d2157d527f9",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche partenaire",
     "erreur": null,
-    "page": "8f2bfd7c8b5b",
+    "page": "7d2157d527f9",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "8f2bfd7c8b5b",
+    "page": "7d2157d527f9",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche arbre",
     "erreur": null,
-    "page": "8f2bfd7c8b5b",
+    "page": "7d2157d527f9",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche arbre - Échap",
     "erreur": null,
-    "page": "8f2bfd7c8b5b",
+    "page": "7d2157d527f9",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: retour 0",
     "erreur": null,
-    "page": "08b757f4b5e2",
+    "page": "fd965313ef0c",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: ouvre carte 1",
     "erreur": null,
-    "page": "3e891a6aa66e",
+    "page": "07bae2484375",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - boutons internes",
     "erreur": null,
-    "page": "3e891a6aa66e",
+    "page": "07bae2484375",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - fiche adversaire",
     "erreur": null,
-    "page": "3e891a6aa66e",
+    "page": "07bae2484375",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "cours: carte 1 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "07bae2484375",
+    "stockage": "254e702784a3",
+    "historique": "d07ed06056fa",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "cours: carte 1 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "07bae2484375",
+    "stockage": "254e702784a3",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "3e891a6aa66e",
+    "page": "07bae2484375",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - fiche partenaire",
     "erreur": null,
-    "page": "96575b96b4e5",
+    "page": "b91eb8a874b9",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -1872,151 +2224,183 @@
    {
     "etape": "cours: carte 1 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "3e891a6aa66e",
+    "page": "07bae2484375",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: carte 1 - fiche arbre",
     "erreur": null,
-    "page": "3e891a6aa66e",
+    "page": "07bae2484375",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: carte 1 - fiche arbre - Échap",
     "erreur": null,
-    "page": "3e891a6aa66e",
+    "page": "07bae2484375",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: retour 1",
     "erreur": null,
-    "page": "f3aa64e36280",
+    "page": "6a38848cda22",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "filtre venir (liste)",
     "erreur": null,
-    "page": "4438997c0736",
+    "page": "ca60df7de399",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "venir: ouvre carte 0",
     "erreur": null,
-    "page": "af8e3f680ff1",
+    "page": "e0c54d2ad4ec",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - boutons internes",
     "erreur": null,
-    "page": "af8e3f680ff1",
+    "page": "e0c54d2ad4ec",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche adversaire",
     "erreur": null,
-    "page": "af8e3f680ff1",
+    "page": "e0c54d2ad4ec",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 0 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "e0c54d2ad4ec",
+    "stockage": "254e702784a3",
+    "historique": "c88ef24f1354",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 0 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "e0c54d2ad4ec",
+    "stockage": "254e702784a3",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "af8e3f680ff1",
+    "page": "e0c54d2ad4ec",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche partenaire",
     "erreur": null,
-    "page": "af8e3f680ff1",
+    "page": "e0c54d2ad4ec",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "af8e3f680ff1",
+    "page": "e0c54d2ad4ec",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche arbre",
     "erreur": null,
-    "page": "af8e3f680ff1",
+    "page": "e0c54d2ad4ec",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche arbre - Échap",
     "erreur": null,
-    "page": "af8e3f680ff1",
+    "page": "e0c54d2ad4ec",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: retour 0",
     "erreur": null,
-    "page": "7173ac200810",
+    "page": "5ee839fdfa4a",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: ouvre carte 1",
     "erreur": null,
-    "page": "1c8ff0d553d0",
+    "page": "beb9d63cb707",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 1 - boutons internes",
     "erreur": null,
-    "page": "1c8ff0d553d0",
+    "page": "beb9d63cb707",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 1 - fiche adversaire",
     "erreur": null,
-    "page": "1c8ff0d553d0",
+    "page": "beb9d63cb707",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 1 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "beb9d63cb707",
+    "stockage": "254e702784a3",
+    "historique": "048cfa2a19b8",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 1 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "beb9d63cb707",
+    "stockage": "254e702784a3",
+    "historique": "048cfa2a19b8",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 1 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "1c8ff0d553d0",
+    "page": "beb9d63cb707",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 1 - fiche partenaire",
     "erreur": null,
-    "page": "f409998b2cf4",
+    "page": "8b955085f719",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -2024,79 +2408,95 @@
    {
     "etape": "venir: carte 1 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "1c8ff0d553d0",
+    "page": "beb9d63cb707",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "venir: carte 1 - fiche arbre",
     "erreur": null,
-    "page": "1c8ff0d553d0",
+    "page": "beb9d63cb707",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "venir: carte 1 - fiche arbre - Échap",
     "erreur": null,
-    "page": "1c8ff0d553d0",
+    "page": "beb9d63cb707",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "venir: retour 1",
     "erreur": null,
-    "page": "f190be86489c",
+    "page": "7681f9a937d7",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "filtre passe (liste)",
     "erreur": null,
-    "page": "00d80fd7940c",
+    "page": "f9cf4e37fd72",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "passe: ouvre carte 0",
     "erreur": null,
-    "page": "17d3240784f2",
+    "page": "97beabfef03b",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - boutons internes",
     "erreur": null,
-    "page": "17d3240784f2",
+    "page": "97beabfef03b",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - fiche adversaire",
     "erreur": null,
-    "page": "17d3240784f2",
+    "page": "97beabfef03b",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 0 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "97beabfef03b",
+    "stockage": "254e702784a3",
+    "historique": "ec97442f3456",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 0 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "97beabfef03b",
+    "stockage": "254e702784a3",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "17d3240784f2",
+    "page": "97beabfef03b",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - fiche partenaire",
     "erreur": null,
-    "page": "3b47a26ca962",
+    "page": "e35e9911862d",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -2104,15 +2504,15 @@
    {
     "etape": "passe: carte 0 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "17d3240784f2",
+    "page": "97beabfef03b",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "passe: carte 0 - fiche arbre",
     "erreur": null,
-    "page": "3b47a26ca962",
+    "page": "e35e9911862d",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -2120,103 +2520,127 @@
    {
     "etape": "passe: carte 0 - fiche arbre - Échap",
     "erreur": null,
-    "page": "17d3240784f2",
+    "page": "97beabfef03b",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "passe: retour 0",
     "erreur": null,
-    "page": "1cd888b0cf19",
+    "page": "d7ada7378af1",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: ouvre carte 1",
     "erreur": null,
-    "page": "27a73da601a9",
+    "page": "b8d7c9d11868",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - boutons internes",
     "erreur": null,
-    "page": "27a73da601a9",
+    "page": "b8d7c9d11868",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche adversaire",
     "erreur": null,
-    "page": "27a73da601a9",
+    "page": "b8d7c9d11868",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 1 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "b8d7c9d11868",
+    "stockage": "254e702784a3",
+    "historique": "1ad9af226a24",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 1 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "b8d7c9d11868",
+    "stockage": "254e702784a3",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "27a73da601a9",
+    "page": "b8d7c9d11868",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche partenaire",
     "erreur": null,
-    "page": "27a73da601a9",
+    "page": "b8d7c9d11868",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "27a73da601a9",
+    "page": "b8d7c9d11868",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche arbre",
     "erreur": null,
-    "page": "27a73da601a9",
+    "page": "b8d7c9d11868",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche arbre - Échap",
     "erreur": null,
-    "page": "27a73da601a9",
+    "page": "b8d7c9d11868",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: retour 1",
     "erreur": null,
-    "page": "b8d1b166df61",
+    "page": "f3cc895c1182",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "stats ouvre",
     "erreur": null,
-    "page": "a75a11615117",
+    "page": "d55c8b30c445",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "b6698f529e15"
    },
    {
+    "etape": "onglet Points",
+    "erreur": null,
+    "page": "fb713ab67aad",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
     "etape": "barre 0",
     "erreur": null,
-    "page": "7561c94c4f1f",
+    "page": "c0c9fe48351b",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -2224,7 +2648,7 @@
    {
     "etape": "barre 3",
     "erreur": null,
-    "page": "9a46f1672955",
+    "page": "b5db983cf206",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -2232,7 +2656,7 @@
    {
     "etape": "barre 3",
     "erreur": null,
-    "page": "a75a11615117",
+    "page": "fb713ab67aad",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -2240,7 +2664,7 @@
    {
     "etape": "barre 2",
     "erreur": null,
-    "page": "5556c58d7cb5",
+    "page": "04e10611c80f",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -2248,15 +2672,23 @@
    {
     "etape": "barre 5",
     "erreur": null,
-    "page": "de37f026cf3e",
+    "page": "60c6529b2f93",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
    },
    {
+    "etape": "onglet Tournois",
+    "erreur": null,
+    "page": "df4712aa15e2",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
     "etape": "matchs: voir les matchs",
     "erreur": null,
-    "page": "dbc90a7ab192",
+    "page": "26c4bb2148fd",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -2264,7 +2696,7 @@
    {
     "etape": "matchs: défaites",
     "erreur": null,
-    "page": "7c2d5820bb01",
+    "page": "03e0f911fbcb",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -2272,7 +2704,7 @@
    {
     "etape": "matchs: victoires",
     "erreur": null,
-    "page": "56869467fb8e",
+    "page": "4e63392f8486",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -2280,7 +2712,7 @@
    {
     "etape": "matchs: tous",
     "erreur": null,
-    "page": "dbc90a7ab192",
+    "page": "26c4bb2148fd",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -2288,7 +2720,7 @@
    {
     "etape": "matchs: groupe 0",
     "erreur": null,
-    "page": "e330ffb38ed9",
+    "page": "d569c1ae8809",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -2296,7 +2728,7 @@
    {
     "etape": "matchs: groupe 1",
     "erreur": null,
-    "page": "89461b85f92e",
+    "page": "122cdee4a802",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -2304,7 +2736,7 @@
    {
     "etape": "matchs: masquer",
     "erreur": null,
-    "page": "de37f026cf3e",
+    "page": "df4712aa15e2",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -2312,96 +2744,144 @@
    {
     "etape": "stats retour navigateur",
     "erreur": null,
-    "page": "21bdb1ff52a7",
+    "page": "bb7dd831fd67",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "stats rouvre + croix",
     "erreur": null,
-    "page": "7e7ceb131ff8",
+    "page": "99dc66141e6d",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "stats rouvre + fond",
     "erreur": null,
-    "page": "7e7ceb131ff8",
+    "page": "99dc66141e6d",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: filtre en cours",
+    "erreur": null,
+    "page": "ca1472d094df",
+    "stockage": "254e702784a3",
+    "historique": "bd35330bb072",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "chercher: ouvre un tournoi",
+    "erreur": null,
+    "page": "e48f41bea0f9",
+    "stockage": "254e702784a3",
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: fiche d'un autre joueur",
+    "erreur": null,
+    "page": "ff6e3169da5c",
+    "stockage": "30ac6f29e1a2",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "chercher: bouton",
+    "erreur": null,
+    "page": "7e97ad6f7e66",
+    "stockage": "086257cf62b2",
+    "historique": "fd4a99013e79",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: retour navigateur",
+    "erreur": null,
+    "page": "8f3ad383a9b8",
+    "stockage": "b5f5f9f23f8f",
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: retour à la liste",
+    "erreur": null,
+    "page": "751c9c954c85",
+    "stockage": "b5f5f9f23f8f",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "favori +",
     "erreur": null,
-    "page": "5cccc627890b",
-    "stockage": "af6798848ae3",
-    "historique": "8f19385b6628",
+    "page": "5f8eda50a031",
+    "stockage": "e46619c679d3",
+    "historique": "bd35330bb072",
     "divers": "b5e954c8c661"
    },
    {
     "etape": "logo accueil",
     "erreur": null,
-    "page": "e947b8f3d70b",
-    "stockage": "9c992bbd485b",
-    "historique": "8f19385b6628",
+    "page": "4b0b9d970c8f",
+    "stockage": "7b2c0b2833fe",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cartes favoris",
     "erreur": null,
-    "page": "e947b8f3d70b",
-    "stockage": "9c992bbd485b",
-    "historique": "8f19385b6628",
+    "page": "4b0b9d970c8f",
+    "stockage": "7b2c0b2833fe",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "clic favori",
     "erreur": null,
-    "page": "4566cc6c137d",
-    "stockage": "9c992bbd485b",
-    "historique": "8f19385b6628",
+    "page": "9d2295fff03b",
+    "stockage": "7b2c0b2833fe",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "favori -",
     "erreur": null,
-    "page": "d1f36ab4aa99",
-    "stockage": "a76f32229ca1",
-    "historique": "8f19385b6628",
+    "page": "19d465914799",
+    "stockage": "0669a8b93370",
+    "historique": "bd35330bb072",
     "divers": "b5e954c8c661"
    },
    {
     "etape": "recherche id",
     "erreur": null,
-    "page": "024f50f89372",
-    "stockage": "a76f32229ca1",
-    "historique": "8f19385b6628",
+    "page": "65754297a6c9",
+    "stockage": "0669a8b93370",
+    "historique": "bd35330bb072",
     "divers": "c0450588666c"
    },
    {
     "etape": "choix 2e",
     "erreur": null,
-    "page": "fb8db16063d0",
-    "stockage": "6506f0fd75e1",
-    "historique": "8f19385b6628",
+    "page": "10dfe615b4f5",
+    "stockage": "f92a1e23e5fd",
+    "historique": "6c5038c84ef6",
     "divers": "233fff048cfc"
    },
    {
     "etape": "recherche vide",
     "erreur": null,
-    "page": "3a700d852f7d",
-    "stockage": "6506f0fd75e1",
-    "historique": "8f19385b6628",
+    "page": "766414c2146b",
+    "stockage": "f92a1e23e5fd",
+    "historique": "6c5038c84ef6",
     "divers": "c0450588666c"
    },
    {
     "etape": "retour navigateur",
     "erreur": null,
-    "page": "3a700d852f7d",
-    "stockage": "6506f0fd75e1",
+    "page": "766414c2146b",
+    "stockage": "f92a1e23e5fd",
     "historique": "2be88ca4242c",
     "divers": "c0450588666c"
    }
@@ -2420,13 +2900,13 @@
     "erreur": null,
     "page": "912df6adc306",
     "stockage": "87ac19e3991f",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "stats",
     "erreur": null,
-    "page": "b17670919385",
+    "page": "015a484e1800",
     "stockage": "87ac19e3991f",
     "historique": "3bdf0af03d5a",
     "divers": "b6698f529e15"
@@ -2480,7 +2960,7 @@
     "erreur": null,
     "page": "c8be02d2a9ff",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
@@ -2488,7 +2968,7 @@
     "erreur": null,
     "page": "8c2e4f917621",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -2496,7 +2976,7 @@
     "erreur": null,
     "page": "7c385184ce2a",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -2504,7 +2984,7 @@
     "erreur": null,
     "page": "c8be02d2a9ff",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -2512,7 +2992,7 @@
     "erreur": null,
     "page": "c8be02d2a9ff",
     "stockage": "b306cef3bff7",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
@@ -2520,21 +3000,37 @@
     "erreur": null,
     "page": "28cb978dc4f4",
     "stockage": "b306cef3bff7",
-    "historique": "0e80ebb2613c",
+    "historique": "1db858dd3b8f",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - boutons internes",
     "erreur": null,
-    "page": "27d20eccf3ad",
+    "page": "73f969ce5a29",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
+    "historique": "1db858dd3b8f",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: carte 0 - fiche adversaire",
     "erreur": null,
-    "page": "927334d34182",
+    "page": "e2a054325a53",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "cours: carte 0 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "5cc5e016700c",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "cours: carte 0 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "e2a054325a53",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -2542,87 +3038,103 @@
    {
     "etape": "cours: carte 0 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "252a81b59e7b",
+    "page": "45afc0327c3b",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche partenaire",
     "erreur": null,
-    "page": "252a81b59e7b",
+    "page": "45afc0327c3b",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "252a81b59e7b",
+    "page": "45afc0327c3b",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche arbre",
     "erreur": null,
-    "page": "252a81b59e7b",
+    "page": "45afc0327c3b",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 0 - fiche arbre - Échap",
     "erreur": null,
-    "page": "252a81b59e7b",
+    "page": "45afc0327c3b",
     "stockage": "254e702784a3",
-    "historique": "0e80ebb2613c",
-    "divers": "18bfa9e40d39"
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
    },
    {
     "etape": "cours: retour 0",
     "erreur": null,
-    "page": "d850211e2aa4",
+    "page": "817118adb854",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: ouvre carte 1",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - boutons internes",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - fiche adversaire",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "cours: carte 1 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "8452f657e648",
+    "stockage": "254e702784a3",
+    "historique": "d07ed06056fa",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "cours: carte 1 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "8452f657e648",
+    "stockage": "254e702784a3",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cours: carte 1 - fiche partenaire",
     "erreur": null,
-    "page": "bf18a810193e",
+    "page": "d495d479d9db",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -2630,151 +3142,183 @@
    {
     "etape": "cours: carte 1 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: carte 1 - fiche arbre",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: carte 1 - fiche arbre - Échap",
     "erreur": null,
-    "page": "ca4f3928cb06",
+    "page": "8452f657e648",
     "stockage": "254e702784a3",
-    "historique": "2aa5963ca550",
+    "historique": "d07ed06056fa",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "cours: retour 1",
     "erreur": null,
-    "page": "59cc974e3073",
+    "page": "453565d04463",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "filtre venir (liste)",
     "erreur": null,
-    "page": "893bb518462b",
+    "page": "475eba08d991",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "venir: ouvre carte 0",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - boutons internes",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche adversaire",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 0 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "534662c15f75",
+    "stockage": "254e702784a3",
+    "historique": "c88ef24f1354",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "venir: carte 0 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "534662c15f75",
+    "stockage": "254e702784a3",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche partenaire",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche arbre",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 0 - fiche arbre - Échap",
     "erreur": null,
-    "page": "5d5d2d111c34",
+    "page": "534662c15f75",
     "stockage": "254e702784a3",
-    "historique": "2b0d83d05a13",
+    "historique": "c88ef24f1354",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: retour 0",
     "erreur": null,
-    "page": "e274d636be0b",
+    "page": "83808372d522",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: ouvre carte 1",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "233fff048cfc"
    },
    {
     "etape": "venir: carte 1 - boutons internes",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "609712e5e7e9"
    },
    {
     "etape": "venir: carte 1 - fiche adversaire",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
+    "divers": "609712e5e7e9"
+   },
+   {
+    "etape": "venir: carte 1 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "c0c922da11e5",
+    "stockage": "254e702784a3",
+    "historique": "048cfa2a19b8",
+    "divers": "609712e5e7e9"
+   },
+   {
+    "etape": "venir: carte 1 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "c0c922da11e5",
+    "stockage": "254e702784a3",
+    "historique": "048cfa2a19b8",
     "divers": "609712e5e7e9"
    },
    {
     "etape": "venir: carte 1 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "609712e5e7e9"
    },
    {
     "etape": "venir: carte 1 - fiche partenaire",
     "erreur": null,
-    "page": "8c172354eff7",
+    "page": "dfe3e08e5452",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "a87c38850a29"
@@ -2782,79 +3326,95 @@
    {
     "etape": "venir: carte 1 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "a87c38850a29"
    },
    {
     "etape": "venir: carte 1 - fiche arbre",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "a87c38850a29"
    },
    {
     "etape": "venir: carte 1 - fiche arbre - Échap",
     "erreur": null,
-    "page": "b3529ab95214",
+    "page": "c0c922da11e5",
     "stockage": "254e702784a3",
-    "historique": "2ac89563276e",
+    "historique": "048cfa2a19b8",
     "divers": "a87c38850a29"
    },
    {
     "etape": "venir: retour 1",
     "erreur": null,
-    "page": "e4494544e846",
+    "page": "213e1eb48494",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "filtre passe (liste)",
     "erreur": null,
-    "page": "5a27e4b1c851",
+    "page": "bd78e9bdd528",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "passe: ouvre carte 0",
     "erreur": null,
-    "page": "e9b74147ddb6",
+    "page": "024761199a4d",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - boutons internes",
     "erreur": null,
-    "page": "e9b74147ddb6",
+    "page": "024761199a4d",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - fiche adversaire",
     "erreur": null,
-    "page": "e9b74147ddb6",
+    "page": "024761199a4d",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 0 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "024761199a4d",
+    "stockage": "254e702784a3",
+    "historique": "ec97442f3456",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 0 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "024761199a4d",
+    "stockage": "254e702784a3",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "e9b74147ddb6",
+    "page": "024761199a4d",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 0 - fiche partenaire",
     "erreur": null,
-    "page": "af77f92c9e78",
+    "page": "899fb74ea9c9",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -2862,15 +3422,15 @@
    {
     "etape": "passe: carte 0 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "e9b74147ddb6",
+    "page": "024761199a4d",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "passe: carte 0 - fiche arbre",
     "erreur": null,
-    "page": "af77f92c9e78",
+    "page": "899fb74ea9c9",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -2878,103 +3438,127 @@
    {
     "etape": "passe: carte 0 - fiche arbre - Échap",
     "erreur": null,
-    "page": "e9b74147ddb6",
+    "page": "024761199a4d",
     "stockage": "254e702784a3",
-    "historique": "71e1f6743009",
+    "historique": "ec97442f3456",
     "divers": "18bfa9e40d39"
    },
    {
     "etape": "passe: retour 0",
     "erreur": null,
-    "page": "00c34a75b0ef",
+    "page": "d02422ed9ffb",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: ouvre carte 1",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - boutons internes",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche adversaire",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 1 - fiche adversaire - fiche complète",
+    "erreur": null,
+    "page": "8327e1a4e3fb",
+    "stockage": "254e702784a3",
+    "historique": "1ad9af226a24",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "passe: carte 1 - fiche adversaire - réduire",
+    "erreur": null,
+    "page": "8327e1a4e3fb",
+    "stockage": "254e702784a3",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche adversaire - Échap",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche partenaire",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche partenaire - Échap",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche arbre",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: carte 1 - fiche arbre - Échap",
     "erreur": null,
-    "page": "e37373d7ec2c",
+    "page": "8327e1a4e3fb",
     "stockage": "254e702784a3",
-    "historique": "9ac5976876cd",
+    "historique": "1ad9af226a24",
     "divers": "233fff048cfc"
    },
    {
     "etape": "passe: retour 1",
     "erreur": null,
-    "page": "e2d2ec9a174a",
+    "page": "4669a7b21c2a",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "stats ouvre",
     "erreur": null,
-    "page": "1c24b0cfb5b9",
+    "page": "4f9dad2c2f7e",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "b6698f529e15"
    },
    {
+    "etape": "onglet Points",
+    "erreur": null,
+    "page": "aca62d6a9dc4",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
     "etape": "barre 0",
     "erreur": null,
-    "page": "0346887910f6",
+    "page": "8f5877302724",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -2982,7 +3566,7 @@
    {
     "etape": "barre 3",
     "erreur": null,
-    "page": "16bd983317e8",
+    "page": "257c6a1257cb",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -2990,7 +3574,7 @@
    {
     "etape": "barre 3",
     "erreur": null,
-    "page": "1c24b0cfb5b9",
+    "page": "aca62d6a9dc4",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -2998,7 +3582,7 @@
    {
     "etape": "barre 2",
     "erreur": null,
-    "page": "9585d209d7d8",
+    "page": "2d7cdd0f2cb6",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -3006,15 +3590,23 @@
    {
     "etape": "barre 5",
     "erreur": null,
-    "page": "a5da5cf76a2f",
+    "page": "c87f654e55bf",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
    },
    {
+    "etape": "onglet Tournois",
+    "erreur": null,
+    "page": "2425aea7ca4f",
+    "stockage": "254e702784a3",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
     "etape": "matchs: voir les matchs",
     "erreur": null,
-    "page": "5d4a51a5e417",
+    "page": "99b7910ae392",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -3022,7 +3614,7 @@
    {
     "etape": "matchs: défaites",
     "erreur": null,
-    "page": "24d908ee69a0",
+    "page": "3866e0b99aa2",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -3030,7 +3622,7 @@
    {
     "etape": "matchs: victoires",
     "erreur": null,
-    "page": "7dfd55dfb44b",
+    "page": "8414540949fa",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -3038,7 +3630,7 @@
    {
     "etape": "matchs: tous",
     "erreur": null,
-    "page": "5d4a51a5e417",
+    "page": "99b7910ae392",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -3046,7 +3638,7 @@
    {
     "etape": "matchs: groupe 0",
     "erreur": null,
-    "page": "01fa9dd681c1",
+    "page": "75f9d6a27435",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -3054,7 +3646,7 @@
    {
     "etape": "matchs: groupe 1",
     "erreur": null,
-    "page": "57611023d18a",
+    "page": "09e7ed77dde4",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "18bfa9e40d39"
@@ -3062,7 +3654,7 @@
    {
     "etape": "matchs: masquer",
     "erreur": null,
-    "page": "a5da5cf76a2f",
+    "page": "2425aea7ca4f",
     "stockage": "254e702784a3",
     "historique": "3bdf0af03d5a",
     "divers": "233fff048cfc"
@@ -3070,96 +3662,144 @@
    {
     "etape": "stats retour navigateur",
     "erreur": null,
-    "page": "d3e4cbfd1d3a",
+    "page": "e9637e7d3eb9",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "stats rouvre + croix",
     "erreur": null,
-    "page": "0c1a21308e5b",
+    "page": "d280f12a9f02",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "stats rouvre + fond",
     "erreur": null,
-    "page": "0c1a21308e5b",
+    "page": "d280f12a9f02",
     "stockage": "254e702784a3",
-    "historique": "8f19385b6628",
+    "historique": "bd35330bb072",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: filtre en cours",
+    "erreur": null,
+    "page": "9f2009ad986f",
+    "stockage": "254e702784a3",
+    "historique": "bd35330bb072",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "chercher: ouvre un tournoi",
+    "erreur": null,
+    "page": "ef96df8522cc",
+    "stockage": "254e702784a3",
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: fiche d'un autre joueur",
+    "erreur": null,
+    "page": "89bf18883915",
+    "stockage": "30ac6f29e1a2",
+    "historique": "3bdf0af03d5a",
+    "divers": "18bfa9e40d39"
+   },
+   {
+    "etape": "chercher: bouton",
+    "erreur": null,
+    "page": "ee20cc6f99b3",
+    "stockage": "086257cf62b2",
+    "historique": "fd4a99013e79",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: retour navigateur",
+    "erreur": null,
+    "page": "21894629ba74",
+    "stockage": "b5f5f9f23f8f",
+    "historique": "1db858dd3b8f",
+    "divers": "233fff048cfc"
+   },
+   {
+    "etape": "chercher: retour à la liste",
+    "erreur": null,
+    "page": "e39c1f0103a2",
+    "stockage": "b5f5f9f23f8f",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "favori +",
     "erreur": null,
-    "page": "854c0064337c",
-    "stockage": "af6798848ae3",
-    "historique": "8f19385b6628",
+    "page": "5f4d082a2470",
+    "stockage": "e46619c679d3",
+    "historique": "bd35330bb072",
     "divers": "b5e954c8c661"
    },
    {
     "etape": "logo accueil",
     "erreur": null,
-    "page": "d71d3ed17356",
-    "stockage": "9c992bbd485b",
-    "historique": "8f19385b6628",
+    "page": "1502a433f91b",
+    "stockage": "7b2c0b2833fe",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "cartes favoris",
     "erreur": null,
-    "page": "d71d3ed17356",
-    "stockage": "9c992bbd485b",
-    "historique": "8f19385b6628",
+    "page": "1502a433f91b",
+    "stockage": "7b2c0b2833fe",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "clic favori",
     "erreur": null,
-    "page": "fd2746910a95",
-    "stockage": "9c992bbd485b",
-    "historique": "8f19385b6628",
+    "page": "99f347153480",
+    "stockage": "7b2c0b2833fe",
+    "historique": "bd35330bb072",
     "divers": "233fff048cfc"
    },
    {
     "etape": "favori -",
     "erreur": null,
-    "page": "ffc98b8c9ff8",
-    "stockage": "a76f32229ca1",
-    "historique": "8f19385b6628",
+    "page": "6cabe4199688",
+    "stockage": "0669a8b93370",
+    "historique": "bd35330bb072",
     "divers": "b5e954c8c661"
    },
    {
     "etape": "recherche id",
     "erreur": null,
-    "page": "f7e52fa391dc",
-    "stockage": "a76f32229ca1",
-    "historique": "8f19385b6628",
+    "page": "462570346a70",
+    "stockage": "0669a8b93370",
+    "historique": "bd35330bb072",
     "divers": "c0450588666c"
    },
    {
     "etape": "choix 2e",
     "erreur": null,
-    "page": "0b7bf4eb9682",
-    "stockage": "6506f0fd75e1",
-    "historique": "8f19385b6628",
+    "page": "01edd71a70e6",
+    "stockage": "f92a1e23e5fd",
+    "historique": "6c5038c84ef6",
     "divers": "233fff048cfc"
    },
    {
     "etape": "recherche vide",
     "erreur": null,
-    "page": "e81a1b50a81e",
-    "stockage": "6506f0fd75e1",
-    "historique": "8f19385b6628",
+    "page": "8417741a39e5",
+    "stockage": "f92a1e23e5fd",
+    "historique": "6c5038c84ef6",
     "divers": "c0450588666c"
    },
    {
     "etape": "retour navigateur",
     "erreur": null,
-    "page": "e81a1b50a81e",
-    "stockage": "6506f0fd75e1",
+    "page": "8417741a39e5",
+    "stockage": "f92a1e23e5fd",
     "historique": "2be88ca4242c",
     "divers": "c0450588666c"
    }
@@ -3812,10 +4452,13 @@
  "requetes": [
   "/api/clubs?ids=3~Padel%20Limelette%2C1915~Tero%20Padel%20Waterloo",
   "/api/clubs?ids=7~Roch4Padel%2C9~Autre%20club",
+  "/api/player-matches?id=11",
   "/api/player-matches?id=1113717",
   "/api/player-matches?id=5",
+  "/api/player-tournaments?id=11",
   "/api/player-tournaments?id=1113717",
   "/api/player-tournaments?id=5",
+  "/api/player?id=11",
   "/api/player?id=1113717",
   "/api/player?id=12",
   "/api/player?id=5",

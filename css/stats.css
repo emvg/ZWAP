@@ -7,12 +7,22 @@
   align-items: center;
   gap: 10px;
   margin: 0 44px 0 0;
-  flex-wrap: wrap;
+  min-height: 44px;
+  flex-wrap: nowrap;
+}
+/* boutons (loupe, flèche, ×) centrés sur la ligne du nom, avec de l'air avant la ligne du club */
+#sheetbox .sx {
+  top: 22px;
 }
 #sheetbox .shd h3 {
   margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 #sheetbox .shd .lvp {
+  flex: none;
   display: inline-block;
   padding: 2px 10px;
   border-radius: 999px;
@@ -29,7 +39,7 @@
   margin-top: 14px;
 }
 #sheetbox .shs {
-  margin-top: 2px;
+  margin-top: -8px;
   margin-bottom: 14px;
   color: var(--mute);
   font-size: 13px;
@@ -84,7 +94,7 @@
   background: var(--court);
 }
 #pstats2 .zB {
-  background: #d9f23c;
+  background: #f59e0b;
 }
 #pstats2 .zch svg {
   display: block;
@@ -359,4 +369,121 @@
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/* petits boutons de la fenêtre joueur (agrandir / réduire, chercher) à côté du « × » */
+#sheetbox .sxi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 0;
+}
+#sheetbox .sxi:disabled {
+  opacity: 0.35;
+}
+
+/* en-tête de la fiche : deux tuiles (points / saison), identique en aperçu et en complet */
+#pstats2 .zhead {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#pstats2 .zhead.zone {
+  grid-template-columns: 1fr;
+}
+#pstats2 .ztile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 128px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  text-align: center;
+}
+#pstats2 .zlab {
+  color: var(--mute);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#pstats2 .ztile .zbig b {
+  font-size: 38px;
+  line-height: 1.1;
+}
+#pstats2 .zring {
+  position: relative;
+  width: 70px;
+  height: 70px;
+}
+#pstats2 .zring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#pstats2 .zring circle {
+  fill: none;
+  stroke-width: 8;
+}
+#pstats2 .zring .zrl {
+  stroke: #e5484d;
+}
+#pstats2 .zring .zrw {
+  stroke: #1f9d55;
+}
+#pstats2 .zring span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+#pstats2 .zhead + .zsec,
+#pstats2 .zhead + .zfed {
+  margin-top: 14px;
+}
+
+/* fiche complète : onglets « Tournois » / « Points » */
+#pstats2 .ztb {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+#pstats2 .ztb button {
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#pstats2 .ztb button[aria-pressed="true"] {
+  background: var(--court);
+  color: var(--card);
+}
+#pstats2 .ztp {
+  margin-top: 12px;
+}
+#pstats2 .ztp > .zsec:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+#pstats2 .ztp[hidden] {
+  display: none;
+}
+#pstats2 .zhead + .ztabs {
+  margin-top: 14px;
 }

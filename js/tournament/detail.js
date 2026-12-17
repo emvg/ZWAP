@@ -12,12 +12,6 @@ import { addToCalendar } from "../util/calendar.js";
 import { $, el } from "../util/dom.js";
 import { formatDateRange, formatPercent, shortName } from "../util/format.js";
 
-// Ce qui est propre au tournoi pour une paire adverse (affiché au-dessus de sa fiche joueur) : son bilan en poule.
-function pairContext(pair, teams) {
-  const st = (teams.find((e) => pairKey(e) === pairKey(pair)) || {}).statistiques || {};
-  return +st.J > 0 ? [["Poule : victoires \u2013 d\u00e9faites", (st.V || 0) + " \u2013 " + (st.D || 0)]] : [];
-}
-
 // ---- ajout à l'agenda du téléphone ----------------------------------------------------------------------------
 // Un match de la paire (avec son horaire) -> événement d'agenda.
 function matchEvent(m, myIds) {
@@ -192,17 +186,10 @@ function drawProgress(out, t, R) {
   const ti = t.tableau_info,
     pi = t.poule_info;
   const lv = (j) => (typeof j.valeur === "number" ? j.valeur : (app.tournamentResult.vals || {})[j.id]);
-  // Toucher un joueur ouvre sa fiche ; pour une paire adverse, on y ajoute les infos du tournoi.
-  const openFor = (pair) => (j) =>
-    openPlayerSheet(
-      { id: j.id, nom: j.nom },
-      {
-        preview: true,
-        tournament: app.tournamentResult.id,
-        context: isMe(pair) ? [] : pairContext(pair, pi ? pi.equipes : []),
-      }
-    );
-  const lines = (p) => playerLines(p, lv, openFor(p));
+  // Toucher un joueur ouvre son aperçu (la fiche complète s'obtient avec la flèche de la fenêtre).
+  const openFor = (j) =>
+    openPlayerSheet({ id: j.id, nom: j.nom }, { preview: true, tournament: app.tournamentResult.id });
+  const lines = (p) => playerLines(p, lv, openFor);
 
   let passeRes = null;
   if (mode === "passe") {
@@ -249,10 +236,7 @@ function drawProgress(out, t, R) {
     }
     if (ti && ti.rounds.length) {
       const c = el("div", "team");
-      c.append(
-        el("div", "big", res),
-        tree(ti.rounds, myIds, lv, (j, pair) => openFor(pair)(j))
-      );
+      c.append(el("div", "big", res), tree(ti.rounds, myIds, lv, openFor));
       out.append(c);
       return;
     }
@@ -351,7 +335,7 @@ function drawProgress(out, t, R) {
       if (next.mt && next.mt.horaire) body.append(calendarButton(next.mt, t));
       c.append(mcard);
     }
-    const tr = tree(ti.rounds, myIds, lv, (j, pair) => openFor(pair)(j));
+    const tr = tree(ti.rounds, myIds, lv, openFor);
     if (mode === "passe") c.append(tr);
     else {
       tr.hidden = true;

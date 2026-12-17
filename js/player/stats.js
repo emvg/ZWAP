@@ -6,7 +6,8 @@ import { api } from "../api.js";
 import { app } from "../app-state.js";
 import { tournamentInfo } from "../tournament/info.js";
 import { getPlayer } from "./data.js";
-import { closeSheet } from "./fiche.js";
+import { closeSheet, closeSheetThen } from "./fiche.js";
+import { pickPlayer } from "./search.js";
 import { $, el } from "../util/dom.js";
 import { clubName, formatDayMonth, fullName } from "../util/format.js";
 import { readJSON, writeJSON } from "../util/storage.js";
@@ -87,36 +88,73 @@ function section(title, ...nodes) {
   return w;
 }
 
-// Points MD, rang, et (sauf en version compacte) répartition tournois / interclubs.
-function pointsBlock(P, compact) {
-  const pb = el("div", "zpb"),
-    top = el("div", "sl");
-  if (P.md) {
-    const big = el("span", "zbig");
+// En-tête commun à l'aperçu et à la fiche complète : deux tuiles côte à côte, « Points MD » (points + rang)
+// et « Saison » (anneau du pourcentage de victoires + V / D).
+function ring(V, D) {
+  const n = V + D,
+    R = 28,
+    C = 2 * Math.PI * R,
+    svg = document.createElementNS(NS, "svg"),
+    mk = (cls, extra) => {
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", 35);
+      c.setAttribute("cy", 35);
+      c.setAttribute("r", R);
+      c.setAttribute("class", cls);
+      for (const k in extra) c.setAttribute(k, extra[k]);
+      return c;
+    };
+  svg.setAttribute("viewBox", "0 0 70 70");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", Math.round((V / n) * 100) + " % de victoires");
+  svg.append(mk("zrl", {}), mk("zrw", { "stroke-dasharray": (C * V) / n + " " + C, transform: "rotate(-90 35 35)" }));
+  const w = el("div", "zring");
+  w.append(svg, el("span", "", Math.round((V / n) * 100) + " %"));
+  return w;
+}
+
+export function headTiles(P, r, hasPoints) {
+  const g = el("div", "zhead");
+  if (hasPoints && P.md) {
+    const t = el("div", "ztile"),
+      big = el("span", "zbig");
     big.append(el("b", "", spaced(P.md.pts)), document.createTextNode(" pts"));
-    top.append(big);
-    if (P.md.rang) top.append(el("span", "zrk", "#" + P.md.rang));
+    t.append(el("div", "zlab", "Points MD"), big);
+    if (P.md.rang) t.append(el("span", "zrk", "#" + P.md.rang));
+    g.append(t);
   }
-  if (top.childNodes.length) pb.append(top);
+  const V = r.doubles ? r.doubles[0] : 0,
+    D = r.doubles ? r.doubles[1] : 0;
+  if (V + D > 0) {
+    const t = el("div", "ztile"),
+      vd = el("div", "sm");
+    vd.append(el("b", "zv", V + "V"), " ", el("b", "zd", D + "D"));
+    t.append(el("div", "zlab", "Saison " + (r.saison || "en cours")), ring(V, D), vd);
+    g.append(t);
+  }
+  if (g.children.length === 1) g.classList.add("zone");
+  return g.children.length ? g : null;
+}
+
+// Répartition des points : tournois / interclubs (fiche complète seulement).
+function splitBlock(P) {
   const T = P.tournois || 0,
     I = P.interclubs || 0,
     tot = T + I;
-  if (tot > 0 && !compact) {
-    const bar = el("div", "zstk"),
-      a1 = el("i", "zA"),
-      a2 = el("i", "zB");
-    a1.style.width = (T / tot) * 100 + "%";
-    a2.style.width = (I / tot) * 100 + "%";
-    bar.append(a1, a2);
-    const lg = el("div", "zlg"),
-      k1 = el("span", "sm"),
-      k2 = el("span", "sm");
-    k1.append(el("u", "zA"), document.createTextNode(" Tournois "), el("b", "", spaced(T)));
-    k2.append(el("u", "zB"), document.createTextNode(" Interclubs "), el("b", "", spaced(I)));
-    lg.append(k1, k2);
-    pb.append(bar, lg);
-  }
-  return pb.childNodes.length ? section("Points MD", pb) : null;
+  if (!(tot > 0)) return null;
+  const bar = el("div", "zstk"),
+    a1 = el("i", "zA"),
+    a2 = el("i", "zB");
+  a1.style.width = (T / tot) * 100 + "%";
+  a2.style.width = (I / tot) * 100 + "%";
+  bar.append(a1, a2);
+  const lg = el("div", "zlg"),
+    k1 = el("span", "sm"),
+    k2 = el("span", "sm");
+  k1.append(el("u", "zA"), document.createTextNode(" Tournois "), el("b", "", spaced(T)));
+  k2.append(el("u", "zB"), document.createTextNode(" Interclubs "), el("b", "", spaced(I)));
+  lg.append(k1, k2);
+  return section("Répartition des points", bar, lg);
 }
 
 // Détail d'un mois : touché sur le graphique. g = null pour effacer la sélection.
@@ -279,42 +317,6 @@ function pointsCurve(P) {
   return section("Évolution des points", w);
 }
 
-// « Saison 2027 · 14V 4D · 78 % » + barre victoires / défaites.
-function seasonBlock(r) {
-  if (!r.doubles) return null;
-  const V = r.doubles[0],
-    D = r.doubles[1],
-    n = V + D,
-    w = el("div", ""),
-    h = el("div", "sl"),
-    lab = el("span", "sm");
-  lab.append(el("b", "zv", V + "V"), " ", el("b", "zd", D + "D"));
-  h.append(lab);
-  if (n) h.append(el("span", "sm", Math.round((V / n) * 100) + " %"));
-  w.append(h);
-  if (n) {
-    const b = el("div", "wl"),
-      f = el("i");
-    f.style.width = (V / n) * 100 + "%";
-    b.append(f);
-    w.append(b);
-  }
-  return section("Saison " + (r.saison || "en cours"), w);
-}
-
-// « affilié depuis le 19/01/2024 (2 ans) »
-function affiliationText(r) {
-  const aff = r.premiere_affiliation || r.actif_depuis;
-  if (!aff) return "";
-  const [dd, mm, yy] = aff.split("/").map(Number),
-    now = new Date();
-  // durée écoulée en mois entiers : « (2 ans) » à partir d'un an, « (3 mois) » avant, rien si moins d'un mois
-  const months = yy ? (now.getFullYear() - yy) * 12 + (now.getMonth() + 1 - mm) - (now.getDate() < dd ? 1 : 0) : 0,
-    ya = Math.floor(months / 12),
-    dur = ya > 0 ? ya + " an" + (ya > 1 ? "s" : "") : months > 0 ? months + " mois" : "";
-  return "affilié depuis le " + aff + (dur ? " (" + dur + ")" : "");
-}
-
 // « Niveau suivi depuis le 12/12 : 480 → 500 (+20) » (seulement pour les joueurs suivis depuis l'installation)
 function levelTrackLine(id) {
   const hh = (readJSON(LVH_KEY, {}) || {})[id] || [];
@@ -424,10 +426,14 @@ function matchGroup(g) {
 }
 
 // Liste complète des tournois joués (avec leurs matchs), avec les filtres Tous / Victoires / Défaites ; onHide la referme.
-function matchSection(MT, onHide) {
-  const all = [...(MT.v || []).map((x) => ({ ...x, w: 1 })), ...(MT.d || []).map((x) => ({ ...x, w: 0 }))].sort(
-    (a, b) => b.date.localeCompare(a.date)
+function allMatches(MT) {
+  return [...(MT.v || []).map((x) => ({ ...x, w: 1 })), ...(MT.d || []).map((x) => ({ ...x, w: 0 }))].sort((a, b) =>
+    b.date.localeCompare(a.date)
   );
+}
+
+function matchSection(MT, onHide) {
+  const all = allMatches(MT);
   if (!all.length) return null;
   let filter = "all";
   const w = el("div", "zmw");
@@ -465,31 +471,60 @@ function matchSection(MT, onHide) {
   return w;
 }
 
-// Les matchs ne sont chargés (et affichés) que sur demande : la fiche s'ouvre d'un coup, sans se rallonger.
+// Les derniers tournois s'affichent tout de suite (chargés à l'ouverture de la fiche complète) ;
+// « Voir tous les tournois » déplie la liste complète avec ses filtres.
+const RECENT = 3;
 function matchesBlock(id) {
-  const w = el("div", "zmw"),
-    btn = el("button", "zmm", "Voir les tournois");
-  btn.type = "button";
-  const collapsed = () => {
-    btn.disabled = false;
-    btn.textContent = "Voir les tournois";
-    w.replaceChildren(btn);
-  };
-  btn.onclick = async () => {
-    btn.disabled = true;
-    btn.textContent = "Chargement\u2026";
-    try {
-      const MT = await loadMatches(id),
-        list = MT && matchSection(MT, collapsed);
-      if (list) w.replaceChildren(list);
-      else w.replaceChildren(el("div", "sm", "Aucun match enregistr\u00e9."));
-    } catch {
-      btn.disabled = false;
-      btn.textContent = "Chargement impossible : r\u00e9essayer";
+  const w = el("div", "zmw");
+  w.append(el("div", "sm", "Chargement\u2026"));
+  const recent = (MT) => {
+    const G = groupMatches(allMatches(MT));
+    if (!G.length) return w.replaceChildren(el("div", "sm", "Aucun match enregistr\u00e9."));
+    const box = el("div", "zml");
+    G.slice(0, RECENT).forEach((g) => box.append(matchGroup(g)));
+    if (G.length > RECENT) {
+      const more = el("button", "zmm", "Voir tous les tournois");
+      more.type = "button";
+      more.onclick = () => w.replaceChildren(matchSection(MT, () => recent(MT)));
+      box.append(more);
     }
+    w.replaceChildren(box);
   };
-  w.append(btn);
-  return section("Tournois", w);
+  const load = () =>
+    loadMatches(id).then(recent, () => {
+      const retry = el("button", "zmm", "Chargement impossible : r\u00e9essayer");
+      retry.type = "button";
+      retry.onclick = () => {
+        w.replaceChildren(el("div", "sm", "Chargement\u2026"));
+        load();
+      };
+      w.replaceChildren(retry);
+    });
+  load();
+  return w;
+}
+
+// Fiche complète : deux onglets sous l'en-tête, « Tournois » (par défaut) et « Points » (évolution + répartition).
+function tabsBlock(tournois, points) {
+  const w = el("div", "ztabs"),
+    bar = el("div", "ztb"),
+    panels = [tournois, points],
+    btns = ["Tournois", "Points"].map((t, i) => {
+      const b = el("button", "", t);
+      b.type = "button";
+      b.onclick = () => show(i);
+      bar.append(b);
+      return b;
+    });
+  const show = (i) => {
+    btns.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    panels.forEach((x, k) => (x.hidden = k !== i));
+  };
+  tournois.classList.add("ztp");
+  points.classList.add("ztp");
+  w.append(bar, tournois, points);
+  show(0);
+  return w;
 }
 
 // ---- la fenêtre -------------------------------------------------------------------------------------------
@@ -509,10 +544,35 @@ export function openPlayerSheet(player, { preview = false, context = [], tournam
   cl.type = "button";
   cl.setAttribute("aria-label", "Fermer");
   cl.onclick = closeSheet;
-  hd.append(el("h3", "", name));
+  const h3 = el("h3", "", name);
+  h3.title = name;
+  hd.append(h3);
+  // Petits boutons à côté du « × » : agrandir / réduire la fiche, et chercher ce joueur (ses tournois) en un geste.
+  const icon = (d) =>
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    d +
+    "</svg>";
+  const tool = (html, label, right) => {
+    const b = el("button", "sx sxi");
+    b.type = "button";
+    b.innerHTML = html;
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    b.style.right = right + "px";
+    return b;
+  };
+  const exp = tool(icon('<path d="M6 15l6-6 6 6"/>'), "Agrandir la fiche", 54),
+    tools = [exp];
+  exp.disabled = true;
+  if (!(app.player && String(app.player.id) === String(player.id))) {
+    const go = tool(icon('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'), "Chercher ce joueur", 96);
+    go.onclick = () => closeSheetThen(() => pickPlayer({ id: player.id, nom: player.nom }, { force: true }));
+    tools.push(go);
+  }
+  hd.style.marginRight = sub.style.marginRight = 44 + 42 * tools.length + "px";
   body.id = "pstats2";
   body.append(el("div", "sm", "Chargement…"));
-  box.replaceChildren(cl, hd, sub);
+  box.replaceChildren(cl, ...tools, hd, sub);
   if (context.length) {
     const ctx = el("div", "kvs zctx");
     context.forEach(([a, b]) => {
@@ -546,20 +606,29 @@ export function openPlayerSheet(player, { preview = false, context = [], tournam
     (r) => {
       if (current !== token) return;
       if (r.valeur_double != null) hd.append(el("span", "lvp", String(r.valeur_double)));
-      sub.textContent = [r.club && clubName(r.club.nom), affiliationText(r)].filter(Boolean).join(" · ");
+      sub.textContent = r.club ? clubName(r.club.nom) : "";
       const P = r.points,
         hasPoints = P && (P.md || P.tournois != null || P.interclubs != null);
-      const blocks = preview
-        ? [hasPoints && pointsBlock(P, true), seasonBlock(r), fed()]
-        : [
-            hasPoints && pointsBlock(P),
-            hasPoints && pointsCurve(P),
-            seasonBlock(r),
-            levelTrackLine(player.id),
-            matchesBlock(player.id),
-            fed(),
-          ];
-      body.replaceChildren(...blocks.filter(Boolean));
+      // Aperçu (depuis un tournoi) ou fiche complète : la flèche à côté du « × » passe de l'un à l'autre.
+      const paint = (compact) => {
+        const head = headTiles(P || {}, r, hasPoints);
+        let blocks;
+        if (compact) blocks = [head, fed()];
+        else {
+          const tournois = matchesBlock(player.id),
+            pts = el("div", ""),
+            pb = [hasPoints && pointsCurve(P), hasPoints && splitBlock(P), levelTrackLine(player.id)].filter(Boolean);
+          pts.append(...pb);
+          blocks = [head, pb.length ? tabsBlock(tournois, pts) : section("Tournois", tournois), fed()];
+        }
+        body.replaceChildren(...blocks.filter(Boolean));
+        exp.innerHTML = icon(compact ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>');
+        exp.title = compact ? "Agrandir la fiche" : "Réduire la fiche";
+        exp.setAttribute("aria-label", exp.title);
+        exp.onclick = () => paint(!compact);
+        exp.disabled = false;
+      };
+      paint(preview);
     },
     () => {
       if (current === token) body.replaceChildren(el("div", "sm", "Fiche indisponible pour le moment."), fed());

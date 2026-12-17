@@ -268,15 +268,31 @@ S.joueur = async (p, step) => {
             await p.waitForTimeout(500);
           }
         });
+        if (label === "fiche adversaire")
+          await step(`${f}: carte ${i} - ${label} - fiche complète`, async () => {
+            if (await p.$("#sheet:not([hidden]) .sxi")) {
+              await click(p, "#sheet:not([hidden]) .sxi >> nth=0");
+              await p.waitForTimeout(300);
+            }
+          });
+        if (label === "fiche adversaire")
+          await step(`${f}: carte ${i} - ${label} - réduire`, async () => {
+            if (await p.$("#sheet:not([hidden]) .sxi")) {
+              await click(p, "#sheet:not([hidden]) .sxi >> nth=0");
+              await p.waitForTimeout(200);
+            }
+          });
         await step(`${f}: carte ${i} - ${label} - Échap`, () => p.keyboard.press("Escape"));
       }
       await step(`${f}: retour ${i}`, () => click(p, "#tback"));
     }
   }
   await step("stats ouvre", () => click(p, "#pstbtn"));
+  await step("onglet Points", () => click(p, "#sheetbox .ztb button >> nth=1"));
   const bars = await p.$$eval("#sheetbox .zch g", (g) => g.length).catch(() => 0);
   for (const i of [0, 3, 3, 2, 5])
     if (bars) await step("barre " + i, () => click(p, `#sheetbox .zch g >> nth=${i % bars}`));
+  await step("onglet Tournois", () => click(p, "#sheetbox .ztb button >> nth=0"));
   await step("matchs: voir les matchs", async () => {
     await click(p, "#sheetbox .zmm");
     await p.waitForTimeout(300);
@@ -300,6 +316,35 @@ S.joueur = async (p, step) => {
     await p.waitForTimeout(200);
     await p.mouse.click(5, 5);
   });
+  // « Chercher ce joueur » : depuis la fiche d'un autre joueur d'une poule, on arrive sur la liste des tournois de ce joueur
+  await step("chercher: filtre en cours", () => click(p, "#tchips [data-f=cours]"));
+  await step("chercher: ouvre un tournoi", async () => {
+    await p.click("#tcards .tcard >> nth=0", { timeout: 3000 });
+    await p.waitForTimeout(900);
+  });
+  await step("chercher: fiche d'un autre joueur", async () => {
+    await p.waitForTimeout(1500);
+    if (await p.$("#tres .mc .tapn")) {
+      await click(p, "#tres .mc .tapn >> nth=0");
+      await p.waitForTimeout(500);
+    }
+  });
+  await step("chercher: bouton", async () => {
+    if (await p.$("#sheet:not([hidden]) .sxi >> nth=1")) {
+      await click(p, "#sheet:not([hidden]) .sxi >> nth=1");
+      await p.waitForTimeout(1200);
+    }
+  });
+  // « retour » après « Chercher ce joueur » : on retrouve le tournoi et le joueur d'avant (pas la page d'accueil)
+  await step("chercher: retour navigateur", async () => {
+    await p.goBack();
+    await p.waitForTimeout(1500);
+    const ok = await p.evaluate(
+      () => !document.getElementById("tbar").hidden && /CLEVEN/i.test(document.getElementById("tpl").value)
+    );
+    if (!ok) throw new Error("retour : le tournoi du joueur de départ n'est pas revenu");
+  });
+  await step("chercher: retour à la liste", () => click(p, "#tback"));
   await step("favori +", () => click(p, "#mebtn"));
   await step("logo accueil", () => p.evaluate(() => document.querySelector("header h1").click()));
   await step("cartes favoris", async () => {});
