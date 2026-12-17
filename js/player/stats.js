@@ -6,7 +6,7 @@ import { api } from "../api.js";
 import { app } from "../app-state.js";
 import { tournamentInfo } from "../tournament/info.js";
 import { getPlayer } from "./data.js";
-import { closeSheet, closeSheetThen } from "./fiche.js";
+import { afterSheetClose, closeSheet, closeSheetThen } from "./fiche.js";
 import { pickPlayer } from "./search.js";
 import { $, el } from "../util/dom.js";
 import { clubName, formatDayMonth, fullName } from "../util/format.js";
@@ -533,7 +533,7 @@ let current = null; // fiche affichée (sert à ignorer les réponses qui arrive
 // Ouvre la fiche d'un joueur : player = { id, nom }. Options : preview = aperçu au lieu de la fiche complète ;
 // context = lignes [titre, valeur] propres à un tournoi (par exemple « Poule : victoires – défaites »), affichées au-dessus ;
 // tournament = numéro du tournoi d'où on vient (sert à relire la fiche si ce tournoi est en cours).
-export function openPlayerSheet(player, { preview = false, context = [], tournament = null } = {}) {
+export function openPlayerSheet(player, { preview = false, context = [], tournament = null, back = null } = {}) {
   const token = (current = {}),
     box = $("sheetbox"),
     name = fullName(String(player.nom).replace(/\s*\(\d+\)\s*$/, "")),
@@ -583,6 +583,8 @@ export function openPlayerSheet(player, { preview = false, context = [], tournam
     box.append(ctx);
   }
   box.append(body);
+  box.setAttribute("aria-label", "Fiche joueur");
+  afterSheetClose(back);
   box.classList.add("tall");
   $("sheet").hidden = false;
   try {

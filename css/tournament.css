@@ -162,10 +162,20 @@
 .tg[aria-expanded="true"] {
   margin-bottom: 12px;
 }
-.chp.lk {
-  margin-left: auto;
-  text-decoration: none;
+.tlk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: 2px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
   color: var(--mute);
+  font-size: 15px;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: middle;
 }
 .chp.cat {
   background: var(--court);
@@ -361,6 +371,7 @@
   font-size: 22px;
   line-height: 1;
 }
+
 /* ajout à l'agenda : dates du tournoi (pastille) et horaire d'un match */
 button.chp.cal {
   color: inherit;
@@ -379,4 +390,40 @@ button.chp.cal {
   text-align: left;
   text-decoration: underline dotted;
   cursor: pointer;
+}
+
+/* pastille de la poule (ouvre la liste des poules) et fenêtre « Poules du tournoi » */
+button.chp.pool {
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+#sheetbox .zpc {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 12px;
+  padding-bottom: 2px;
+  overflow-x: auto;
+}
+#sheetbox .zpp {
+  flex: none;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#sheetbox .zpp[aria-pressed="true"] {
+  background: var(--court);
+  border-color: var(--court);
+  color: var(--card);
+}
+#sheetbox .zpl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }

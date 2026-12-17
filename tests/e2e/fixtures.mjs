@@ -260,7 +260,10 @@ export const tournaments = {
         mt(mine, B, null, null, "Tour 2"),
       ],
     },
-    poules: [],
+    poules: [
+      { nom: "Poule 1", equipes: [D, C].map((p, i) => ({ ...p, statistiques: { V: 2 - i, D: i } })) },
+      { nom: "Poule 2", equipes: [mine, A, B, C].map((p, i) => ({ ...p, statistiques: { V: 3 - i, D: i } })) },
+    ],
   },
   103: {
     paire: mine,

@@ -43,6 +43,7 @@ const FILES = [
   "js/tournament/detail.js",
   "js/tournament/info.js",
   "js/tournament/model.js",
+  "js/tournament/pools.js",
   "js/tournament/tree.js",
   "js/util/dom.js",
   "js/util/calendar.js",

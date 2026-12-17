@@ -1,9 +1,10 @@
 // Liste des tournois du joueur choisi : cartes, filtres, ouverture d'un tournoi, bouton retour.
 import { app } from "../app-state.js";
 import { goHome } from "./favs.js";
+import { takeAfterClose } from "./fiche.js";
 import { pickPlayer } from "./search.js";
 import { loadTournament } from "../tournament/detail.js";
-import { tournamentInfo, tournamentLabel, periodById } from "../tournament/info.js";
+import { tournamentInfo, tournamentLabel, periodById, tournamentUrl } from "../tournament/info.js";
 import { $, el } from "../util/dom.js";
 import { dateNumber, formatDateRange } from "../util/format.js";
 
@@ -51,7 +52,14 @@ function openT(id, push = true) {
   $("pcard").hidden = true;
   $("tcards").hidden = true;
   $("tbar").hidden = false;
-  $("tbtitle").textContent = tournamentLabel(id);
+  // Titre du tournoi + petite flèche vers sa page sur le site de la fédération, juste à côté du nom.
+  const lk = el("a", "tlk", "\u2197");
+  lk.href = tournamentUrl(id);
+  lk.target = "_blank";
+  lk.rel = "noopener";
+  lk.title = "Ouvrir la page du tournoi";
+  lk.setAttribute("aria-label", "Ouvrir la page du tournoi");
+  $("tbtitle").replaceChildren(document.createTextNode(tournamentLabel(id) + "\u00a0"), lk);
   if (push) {
     try {
       history.pushState({ zt: id, pl: app.player ? { id: app.player.id, nom: app.player.nom } : null }, "");
@@ -87,6 +95,8 @@ export function init() {
     if (!$("sheet").hidden) {
       $("sheet").hidden = true;
       $("sheetbox").classList.remove("tall");
+      const back = takeAfterClose();
+      if (back) back(); // ex. liste des poules ouverte avant la fiche d'un joueur
       return;
     }
     // « retour » après « Chercher ce joueur » : on remet le joueur qu'on regardait avant (pl), puis sa page (tournoi ou liste).

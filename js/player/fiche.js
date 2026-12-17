@@ -25,11 +25,27 @@ export function playerLines(p, lv, onPick) {
   return w;
 }
 
+// Une fenêtre ouverte depuis une autre (ex. un joueur touché dans la liste des poules) peut demander à rouvrir la précédente à sa fermeture.
+let afterClose = null;
+export function afterSheetClose(fn) {
+  afterClose = fn || null;
+}
+
+// Le « retour » du navigateur ferme la fenêtre sans passer par closeSheet : il récupère lui-même la fenêtre à rouvrir.
+export function takeAfterClose() {
+  const fn = afterClose;
+  afterClose = null;
+  return fn;
+}
+
 export function closeSheet() {
-  const was = !$("sheet").hidden;
+  const was = !$("sheet").hidden,
+    fn = was ? afterClose : null;
+  afterClose = null;
   $("sheet").hidden = true;
   $("sheetbox").classList.remove("tall");
-  if (was && history.state && history.state.zst) {
+  const needBack = was && history.state && history.state.zst;
+  if (needBack) {
     app.ignoreNextPop = true;
     try {
       history.back();
@@ -37,12 +53,11 @@ export function closeSheet() {
       app.ignoreNextPop = false;
     }
   }
+  if (fn) afterPop(needBack, fn);
 }
 
-// Ferme la fenêtre puis exécute fn une fois le « retour » de l'historique terminé (sinon les deux gestes d'historique se mélangent).
-export function closeSheetThen(fn) {
-  const needBack = !$("sheet").hidden && history.state && history.state.zst;
-  closeSheet();
+// Exécute fn une fois le « retour » de l'historique terminé (sinon les deux gestes d'historique se mélangent).
+function afterPop(needBack, fn) {
   if (!needBack) return fn();
   let done = false;
   const go = () => {
@@ -53,6 +68,14 @@ export function closeSheetThen(fn) {
   };
   window.addEventListener("popstate", go);
   setTimeout(go, 400);
+}
+
+// Ferme la fenêtre puis exécute fn (la fenêtre précédente éventuelle n'est pas rouverte).
+export function closeSheetThen(fn) {
+  const needBack = !$("sheet").hidden && history.state && history.state.zst;
+  afterClose = null;
+  closeSheet();
+  afterPop(needBack, fn);
 }
 
 export function init() {

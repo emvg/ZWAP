@@ -245,6 +245,25 @@ S.joueur = async (p, step) => {
         await p.click(`#tcards .tcard >> nth=${i}`, { timeout: 3000 });
         await p.waitForTimeout(900);
       });
+      if (await p.$("#tres .chp.pool")) {
+        await step(`${f}: carte ${i} - poules`, () => click(p, "#tres .chp.pool"));
+        await step(`${f}: carte ${i} - autre poule`, () => click(p, "#sheetbox .zpp >> nth=0"));
+        await step(`${f}: carte ${i} - poules: joueur`, async () => {
+          await click(p, "#sheetbox .zpl .tapn >> nth=0");
+          await p.waitForTimeout(700);
+        });
+        await step(`${f}: carte ${i} - poules: retour à la liste`, async () => {
+          await p.keyboard.press("Escape");
+          await p.waitForTimeout(700);
+        });
+        await step(`${f}: carte ${i} - poules: joueur puis retour navigateur`, async () => {
+          await click(p, "#sheetbox .zpl .tapn >> nth=0");
+          await p.waitForTimeout(700);
+          await p.goBack();
+          await p.waitForTimeout(700);
+        });
+        await step(`${f}: carte ${i} - poules - Échap`, () => p.keyboard.press("Escape"));
+      }
       await step(`${f}: carte ${i} - boutons internes`, async () => {
         const tg = await p.$$("#tres .tg");
         for (const t of tg) await t.click({ timeout: 1500 }).catch(() => {});

@@ -4,6 +4,7 @@ import { app } from "../app-state.js";
 import { cfg, compute, formatPts } from "../calc.js";
 import { getPlayers } from "../player/data.js";
 import { playerButton, playerLines } from "../player/fiche.js";
+import { openPoolsSheet } from "./pools.js";
 import { openPlayerSheet } from "../player/stats.js";
 import { tournamentInfo, periodById, tournamentLabel, tournamentUrl } from "./info.js";
 import { anyScore, bracketModel, flipScore, pairNames, pairKey, scoreWinner } from "./model.js";
@@ -72,7 +73,23 @@ export function drawTournament() {
     chips = el("div", "chips2");
   const chip = (x, c) => chips.append(el("span", "chp" + (c ? " " + c : ""), x));
   chip(t.categorie.nom, "cat");
-  chip(t.poule);
+  // S'il y a plusieurs poules, la pastille de ma poule ouvre une fenêtre pour consulter les autres (rien de plus sur l'écran).
+  const pools = (t.poules || []).filter((q) => q.equipes && q.equipes.length);
+  if (pools.length > 1) {
+    const pb = el("button", "chp pool", t.poule + " \u25be"),
+      ids = new Set(t.paire.joueurs.map((j) => String(j.id)));
+    pb.type = "button";
+    pb.title = "Voir les autres poules";
+    pb.setAttribute("aria-label", "Voir les autres poules");
+    pb.onclick = () =>
+      openPoolsSheet(
+        pools,
+        (p) => !!p && p.joueurs.some((j) => ids.has(String(j.id))),
+        (j) => (typeof j.valeur === "number" ? j.valeur : (app.tournamentResult.vals || {})[j.id]),
+        app.tournamentResult.id
+      );
+    chips.append(pb);
+  } else chip(t.poule);
   if (dr && app.tournamentResult.mode !== "passe") {
     // Toucher les dates : ajoute à l'agenda les matchs à venir qui ont un horaire, sinon la période du tournoi.
     const cb = el("button", "chp cal", "📅 " + dr + " \uff0b");
@@ -98,13 +115,6 @@ export function drawTournament() {
     };
     chips.append(cb);
   } else if (dr) chip("📅 " + dr);
-  const lk = el("a", "chp lk", "↗");
-  lk.href = tournamentUrl(app.tournamentResult.id);
-  lk.target = "_blank";
-  lk.rel = "noopener";
-  lk.title = "Ouvrir la page du tournoi";
-  lk.setAttribute("aria-label", "Ouvrir la page du tournoi");
-  chips.append(lk);
   const duo = el("div", "duo");
   t.paire.joueurs.forEach((j) => {
     const v = typeof j.valeur === "number" ? j.valeur : (app.tournamentResult.vals || {})[j.id],
