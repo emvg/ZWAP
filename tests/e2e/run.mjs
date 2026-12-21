@@ -113,6 +113,7 @@ if (problems.length) {
 for (const [script, msg] of [
   ["offline.mjs", "test hors ligne en échec"],
   ["sw-update.mjs", "test du service worker (démarrage / mise à jour) en échec"],
+  ["progressive.mjs", "test de l'affichage progressif en échec"],
 ]) {
   await new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [path.join(here, script)], { stdio: "inherit" });

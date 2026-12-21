@@ -77,7 +77,8 @@ export function infoFromBrief(x) {
   };
 }
 
-export async function loadInfos(list, p, quiet) {
+// onProgress(fait, total) : appelée après chaque lot de tournois lus (à la place du message de chargement).
+export async function loadInfos(list, p, quiet, onProgress) {
   list.forEach((t) => {
     if (!tournamentInfo[t.id]) {
       const x = briefGet(t.id);
@@ -106,7 +107,8 @@ export async function loadInfos(list, p, quiet) {
       });
       briefSave(r);
       done += g.length;
-      if (app.player === p && !quiet)
+      if (app.player === p && onProgress) onProgress(Math.min(done, ids.length), ids.length);
+      else if (app.player === p && !quiet)
         showLoading("Je cherche les tournois\u2026 " + Math.min(done, ids.length) + "/" + ids.length);
     }
   };

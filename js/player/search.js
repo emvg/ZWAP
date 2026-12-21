@@ -70,9 +70,11 @@ export async function pickPlayer(p, opts = {}) {
   } else setLast(p);
   updateProfileBar();
   drawStats(p);
-  const show = (keep) => {
+  const show = (keep, partial) => {
     app.playerTournaments.forEach((t) => {
-      periodById[t.id] = periodOf(tournamentInfo[t.id] || {}) || "passe";
+      // liste partielle : un tournoi dont on n'a pas encore les dates n'est pas encore classé
+      if (partial && !tournamentInfo[t.id]) delete periodById[t.id];
+      else periodById[t.id] = periodOf(tournamentInfo[t.id] || {}) || "passe";
     });
     const first =
       ["cours", "venir", "passe"].find((f) => app.playerTournaments.some((t) => periodById[t.id] === f)) || "cours";
@@ -126,9 +128,26 @@ export async function pickPlayer(p, opts = {}) {
       if (drawStats.repaint) drawStats.repaint();
     }
     app.playerTournaments = r.tournois.slice(0, 80);
-    await loadInfos(app.playerTournaments, p, shown);
+    // Les tournois dont on connaît déjà les dates s'affichent dès le premier lot lu ; la liste se complète ensuite.
+    let picked = false;
+    const mark = () => (picked = true); // la personne a choisi un filtre pendant le chargement : on le garde
+    $("tchips").addEventListener("click", mark);
+    const progress = (done, total) => {
+      if (app.player !== p || shown || !$("tbar").hidden) return; // un tournoi est ouvert : on n'y touche pas
+      show(picked, true);
+      if (done < total) {
+        const note = el("p", "", "Je charge les autres tournois\u2026 " + done + "/" + total);
+        note.style.cssText = "text-align:center;opacity:.7;font-size:13px";
+        $("tres").replaceChildren(note);
+      }
+    };
+    try {
+      await loadInfos(app.playerTournaments, p, shown, progress);
+    } finally {
+      $("tchips").removeEventListener("click", mark);
+    }
     if (app.player !== p) return;
-    show(shown);
+    show(shown || picked);
   } catch (e) {
     if (app.player === p && !shown) showMessage(e.message);
   }

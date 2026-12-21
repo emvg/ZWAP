@@ -439,12 +439,7 @@ export async function loadTournament(id) {
           .map((j) => j.id)
       ),
     ].slice(0, 60);
-    const levels = await getPlayers(ids);
     const vals = {};
-    ids.forEach((i) => {
-      if (levels[i]) vals[i] = levels[i].valeur_double;
-    });
-    if (!ok()) return;
     const R = (p) => {
       const v = p.joueurs.map((j) => (typeof j.valeur === "number" ? j.valeur : vals[j.id]));
       return v.length === 2 && v.every((x) => typeof x === "number") ? (v[0] + v[1]) / 2 : null;
@@ -456,7 +451,16 @@ export async function loadTournament(id) {
       vals: vals,
       mode: periodById[id] || (anyScore(t) ? "cours" : "venir"),
     };
+    // On affiche tout de suite ce qu'on a (paire, matchs, poules) ; les niveaux manquants sont lus ensuite, puis on redessine.
     drawTournament();
+    if (ids.length) {
+      const levels = await getPlayers(ids).catch(() => ({}));
+      if (!ok()) return;
+      ids.forEach((i) => {
+        if (levels[i]) vals[i] = levels[i].valeur_double;
+      });
+      drawTournament();
+    }
   } catch (e) {
     if (ok()) showMessage(e.message);
   }
