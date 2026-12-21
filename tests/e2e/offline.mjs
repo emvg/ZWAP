@@ -45,7 +45,7 @@ await page.waitForFunction(() => navigator.serviceWorker.getRegistration().then(
 await page.waitForTimeout(1500);
 
 const swSrc = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-const cacheName = swSrc.match(/const CACHE = "([^"]+)"/)[1];
+const cacheName = `zwap-${swSrc.match(/const BUILD = "([^"]+)"/)[1]}-${swSrc.match(/const FINGERPRINT = "([^"]+)"/)[1]}`;
 const files = [...swSrc.match(/const FILES = \[([\s\S]*?)\]/)[1].matchAll(/"([^"]+)"/g)]
   .map((m) => m[1])
   .filter((f) => f !== "./");

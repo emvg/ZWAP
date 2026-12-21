@@ -1,8 +1,24 @@
 // Bandeau « Nouvelle version » quand index.html change sur le serveur.
 // Détection d'une nouvelle version : le numéro de build est dans <meta name="zwap-build"> de index.html.
 // Toutes les 10 minutes au plus (et au retour sur l'app), on relit index.html sur le réseau ; s'il porte un autre numéro,
-// on affiche le bandeau « Nouvelle version ».
+// on affiche le bandeau « Nouvelle version » et on demande au service worker (sw.js) d'installer la nouvelle version.
+// Le bouton « Mettre à jour » attend la fin de cette installation avant de recharger (sinon on rechargerait l'ancienne version).
 const REMOTE_BUILD = /<meta name="zwap-build" content="(\d{8}-\d{4})"/;
+
+// Demande une vérification au service worker et attend (8 s au plus) que la nouvelle version soit prête.
+async function installNewVersion() {
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return;
+    await reg.update();
+    const w = reg.installing || reg.waiting;
+    if (w && w.state !== "activated" && w.state !== "redundant")
+      await new Promise((done) => {
+        w.addEventListener("statechange", () => (w.state === "activated" || w.state === "redundant") && done());
+        setTimeout(done, 8000);
+      });
+  } catch {}
+}
 
 export function init() {
   const BUILD = document.querySelector('meta[name="zwap-build"]')?.content;
@@ -24,7 +40,12 @@ export function init() {
     const go = document.createElement("button");
     go.type = "button";
     go.textContent = "Mettre à jour";
-    go.onclick = () => location.reload();
+    go.onclick = async () => {
+      go.disabled = true;
+      go.textContent = "Mise à jour\u2026";
+      await installNewVersion();
+      location.reload();
+    };
     const x = document.createElement("button");
     x.type = "button";
     x.className = "x";
@@ -41,7 +62,10 @@ export function init() {
       const r = await fetch(location.pathname, { cache: "no-store" });
       if (!r.ok) return;
       const m = (await r.text()).match(REMOTE_BUILD);
-      if (m && BUILD && m[1] !== BUILD) show();
+      if (m && BUILD && m[1] !== BUILD) {
+        show();
+        if ("serviceWorker" in navigator) installNewVersion(); // on prépare la mise à jour pendant que le bandeau est affiché
+      }
     } catch {}
   };
   setTimeout(check, 4000);

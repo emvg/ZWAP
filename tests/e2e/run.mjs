@@ -109,14 +109,19 @@ if (problems.length) {
   console.error("\nSi le changement est voulu : npm run test:e2e:update (puis vérifier le diff de baseline.json).");
   process.exit(1);
 }
-// le service worker doit mettre en cache tous les fichiers et l'app doit s'ouvrir sans réseau
-await new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, [path.join(here, "offline.mjs")], { stdio: "inherit" });
-  child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error("test hors ligne en échec"))));
-}).catch((e) => {
-  console.error(e.message);
-  process.exit(1);
-});
+// le service worker doit mettre en cache tous les fichiers, l'app doit s'ouvrir sans réseau, et les mises à jour doivent se passer proprement
+for (const [script, msg] of [
+  ["offline.mjs", "test hors ligne en échec"],
+  ["sw-update.mjs", "test du service worker (démarrage / mise à jour) en échec"],
+]) {
+  await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [path.join(here, script)], { stdio: "inherit" });
+    child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(msg))));
+  }).catch((e) => {
+    console.error(e.message);
+    process.exit(1);
+  });
+}
 console.log(
   "e2e OK :",
   Object.values(summary.scenarios).reduce((a, s) => a + s.length, 0),

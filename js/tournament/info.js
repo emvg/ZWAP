@@ -33,9 +33,22 @@ const TB_KEY = "zwap_tb2",
 
 const tbLoad = () => app.briefCache || (app.briefCache = readJSON(TB_KEY, {}) || {});
 
+// Un tournoi terminé ne change plus : si la fiche a été relevée au moins 2 jours après sa fin, on la garde 60 jours au lieu de 6 h
+// (moins d'attente à la recherche d'un joueur, et moins de requêtes au Worker).
+const TB_TTL_DONE = 60 * 86400e3;
+function briefFresh(c) {
+  const age = Date.now() - c.ts;
+  if (age < TB_TTL) return true;
+  if (age >= TB_TTL_DONE) return false;
+  const f = dateNumber(c.x && c.x.fin);
+  if (f == null) return false;
+  const end = new Date(Math.floor(f / 10000), Math.floor((f % 10000) / 100) - 1, f % 100).getTime();
+  return c.ts > end + 2 * 86400e3;
+}
+
 export const briefGet = (id, any) => {
   const c = tbLoad()[id];
-  return c && (any || Date.now() - c.ts < TB_TTL) ? c.x : null;
+  return c && (any || briefFresh(c)) ? c.x : null;
 };
 
 export function briefSave(xs) {

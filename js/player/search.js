@@ -157,7 +157,7 @@ export function init() {
         if (n !== sugSeq) return;
         showSug(r.joueurs, r.joueurs.length ? "" : "Aucun joueur trouvé");
       } catch {}
-    }, 300);
+    }, 200);
   };
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".sug")) hideSuggestions();

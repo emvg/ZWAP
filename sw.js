@@ -1,7 +1,20 @@
-// Service worker : fait fonctionner l'app hors ligne.
-// À chaque ajout / suppression / renommage d'un fichier de l'app, mettre FILES à jour (le test « npm test » le vérifie)
-// et changer le numéro de CACHE pour que les téléphones rechargent tout.
-const CACHE = "zwap-v6";
+// Service worker : l'app s'ouvre tout de suite depuis le cache de l'appareil, même sans réseau ou avec une très mauvaise couverture
+// (salle de sport, train…), au lieu d'attendre le réseau fichier par fichier.
+//
+// Fonctionnement :
+// - Chaque version de l'app a son propre cache « zwap-<version> », rempli EN ENTIER à l'installation (fichiers relus sur le
+//   serveur, pas depuis le cache du navigateur). Si un seul fichier manque, la nouvelle version n'est pas adoptée et
+//   l'ancienne reste en place : jamais de mélange entre deux versions.
+// - Une fois installée, la nouvelle version sert les pages suivantes ; le bandeau « Nouvelle version » (js/update.js) propose
+//   de recharger pour l'appliquer.
+// - BUILD et FINGERPRINT sont mis à jour par « npm run bump » (à lancer avant chaque mise en ligne) : c'est le changement de
+//   ce fichier qui fait installer la nouvelle version sur les téléphones.
+// - À chaque ajout / suppression / renommage d'un fichier de l'app, mettre FILES à jour (le test « npm test » le vérifie).
+// - En développement (localhost), le réseau reste prioritaire pour voir ses modifications tout de suite.
+const BUILD = "20261221-1304";
+const FINGERPRINT = "853150fe482a";
+const CACHE = "zwap-" + BUILD + "-" + FINGERPRINT;
+const DEV = location.hostname === "localhost";
 const FILES = [
   "./",
   "index.html",
@@ -53,7 +66,13 @@ const FILES = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+  // cache: "reload" : on veut les fichiers du serveur, pas ceux du cache HTTP du navigateur
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))
+      .catch((err) => caches.delete(CACHE).then(() => Promise.reject(err))) // échec : on ne garde rien de cette version
+  );
   self.skipWaiting();
 });
 
@@ -66,18 +85,36 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-// Réseau d'abord (pour recevoir les mises à jour) ; si le réseau met plus de 2,5 s
-// (mauvaise couverture), on affiche tout de suite la copie en cache.
-self.addEventListener("fetch", (e) => {
-  const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  if (new URL(req.url).pathname.includes("/radio/") || req.headers.has("range")) return; // la musique passe directement
-  const fromCache = () => caches.match(req).then((r) => r || caches.match("index.html"));
+// Développement : réseau d'abord, la copie en cache seulement si le réseau ne répond pas dans les 2,5 s.
+function networkFirst(req) {
+  const fromCache = () =>
+    caches.match(req, { cacheName: CACHE, ignoreSearch: true }).then((r) => r || caches.match("index.html"));
   const net = fetch(req).then((res) => {
     const copy = res.clone();
     caches.open(CACHE).then((c) => c.put(req, copy));
     return res;
   });
   const slow = new Promise((res) => setTimeout(() => res(fromCache()), 2500));
-  e.respondWith(Promise.race([net.catch(fromCache), slow]).then((r) => r || net));
+  return Promise.race([net.catch(fromCache), slow]).then((r) => r || net);
+}
+
+// Production : la copie de la version installée d'abord (réponse immédiate) ; le réseau seulement pour un fichier inconnu.
+function cacheFirst(req) {
+  return caches
+    .match(req, { cacheName: CACHE, ignoreSearch: true })
+    .then(
+      (hit) =>
+        hit ||
+        fetch(req).catch(() =>
+          req.mode === "navigate" ? caches.match("index.html", { cacheName: CACHE }) : Response.error()
+        )
+    );
+}
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  if (new URL(req.url).pathname.includes("/radio/") || req.headers.has("range")) return; // la musique passe directement
+  if (req.cache === "no-store") return; // vérification de version (js/update.js) : toujours le réseau
+  e.respondWith(DEV ? networkFirst(req) : cacheFirst(req));
 });
