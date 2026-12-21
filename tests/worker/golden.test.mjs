@@ -52,6 +52,55 @@ function assertAddedRoutes(added) {
   assert.equal(Object.keys(big.body.joueurs).length, 10, "10 fiches au maximum par requête");
   assert.ok(big.appelsFederation <= 20, "reste sous la limite de 50 appels par requête du plan gratuit");
 
+  // lite=1 : fiche sans les points, un seul appel par joueur
+  const lite = added["/api/players?ids=1113717,1113718&lite=1"];
+  assert.equal(lite.status, 200);
+  assert.equal(lite.appelsFederation, 2, "lite : 1 appel par joueur (fiche seule)");
+  assert.equal(
+    lite.body.joueurs["1113717"].valeur_double,
+    ok.body.joueurs["1113717"].valeur_double,
+    "lite : même niveau"
+  );
+  assert.ok(!("points" in lite.body.joueurs["1113717"]), "lite : pas de champ points");
+  const full = { ...ok.body.joueurs["1113717"] };
+  delete full.points;
+  assert.deepEqual(lite.body.joueurs["1113717"], full, "lite : la fiche complète moins les points");
+  const bigLite = added["/api/players?ids=" + Array.from({ length: 14 }, (_, i) => 1000000 + i).join(",") + "&lite=1"];
+  assert.equal(Object.keys(bigLite.body.joueurs).length, 10, "lite : 10 fiches au maximum");
+  assert.ok(bigLite.appelsFederation <= 10, "lite : 10 appels au plus");
+
+  // cat= : catégorie connue essayée en premier ; la réponse est identique à celle sans indication
+  const ref = added["ref /api/tournament?id=101&player=1113717"];
+  for (const c of ["111", "113", "999", "abc"]) {
+    const r = added["/api/tournament?id=101&player=1113717&cat=" + c];
+    assert.equal(r.status, 200, "cat=" + c);
+    assert.deepEqual(r.body, ref, "cat=" + c + " : même réponse que sans indication");
+  }
+  assert.deepEqual(
+    added["/api/tournament?id=101&player=1113717&cat=111"].categories,
+    ["111"],
+    "bonne indication : 1 catégorie"
+  );
+  assert.deepEqual(
+    added["/api/tournament?id=101&player=1113717&cat=113"].categories,
+    ["113", "111"],
+    "mauvaise indication : elle d'abord, puis l'ordre habituel"
+  );
+  assert.deepEqual(
+    added["/api/tournament?id=101&player=1113717&cat=999"].categories,
+    ["111"],
+    "catégorie inexistante ignorée"
+  );
+  assert.deepEqual(added["/api/tournament?id=101&player=1113717&cat=abc"].categories, ["111"], "cat invalide ignorée");
+  const lost = added["/api/tournament?id=101&player=inconnu&cat=112"];
+  assert.deepEqual(lost.body, added["ref /api/tournament?id=101&player=inconnu"], "joueur absent : même réponse");
+  assert.equal(lost.categories[0], "112", "joueur absent : catégorie indiquée d'abord");
+  assert.deepEqual(
+    [...lost.categories].sort(),
+    ["111", "112", "113"],
+    "joueur absent : chaque catégorie une seule fois"
+  );
+
   // Accès réservé à nos sites
   const o = added.origin;
   assert.equal(o.github.status, 200, "emvg.github.io autorisé");

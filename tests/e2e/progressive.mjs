@@ -54,7 +54,13 @@ const brief = (id) => {
   };
 };
 const noLevel = (p) => ({ ...p, joueurs: p.joueurs.map((j) => ({ ...j, valeur: null })) });
-const tour301 = { ...F.tournaments[101], paire: noLevel(F.tournaments[101].paire), tableau_info: undefined };
+const tour301 = {
+  ...F.tournaments[101],
+  categorie: { id: 111, nom: "MD 500" },
+  paire: noLevel(F.tournaments[101].paire),
+  tableau_info: undefined,
+};
+const apiLog = [];
 const SLOW = 2500;
 const json = (r, j) => r.fulfill({ status: 200, json: j, headers: { "access-control-allow-origin": "*" } });
 const later = (ms, fn) => new Promise((ok) => setTimeout(() => ok(fn()), ms));
@@ -69,6 +75,7 @@ async function run() {
     const u = new URL(r.request().url());
     if (u.origin === BASE) return r.continue();
     if (u.hostname !== "zwap-api.emvg.workers.dev") return r.abort();
+    apiLog.push(u.pathname + u.search);
     switch (u.pathname) {
       case "/api/search":
         return json(r, { joueurs: F.searchResults });
@@ -80,7 +87,11 @@ async function run() {
             u.searchParams
               .get("ids")
               .split(",")
-              .map((i) => [i, F.players[i] || { nom: "X", id: i, valeur_double: 777 }])
+              .map((i) => {
+                const f = { ...(F.players[i] || { nom: "X", id: i, valeur_double: 777, points: null }) };
+                if (u.searchParams.get("lite") === "1") delete f.points; // comme le Worker : fiche sans les points
+                return [i, f];
+              })
           ),
         });
       case "/api/player-tournaments":
@@ -174,7 +185,7 @@ async function run() {
   await p
     .route("**/api/players**", async (r) => {
       await new Promise((ok) => setTimeout(ok, 2000));
-      r.continue().catch(() => {});
+      r.fallback().catch(() => {});
     })
     .catch(() => {});
   await p.click("#tcards button");
@@ -186,6 +197,32 @@ async function run() {
   await p
     .waitForFunction(() => document.querySelectorAll("#tres .duo b").length === 2, null, { timeout: 8000 })
     .catch(() => fail.push("tournoi : les niveaux n'arrivent jamais"));
+  check(
+    apiLog.some((x) => x.startsWith("/api/players?") && x.endsWith("&lite=1")),
+    "tournoi : les niveaux doivent être demandés sans les points (lite=1)"
+  );
+  check(
+    apiLog.some((x) => x.startsWith("/api/tournament?") && !x.includes("cat=")),
+    "tournoi : 1re ouverture sans catégorie indiquée"
+  );
+  // 2e ouverture : la catégorie trouvée la 1re fois est indiquée au Worker
+  apiLog.length = 0;
+  await p.click("#tback");
+  await p.waitForTimeout(500);
+  await p.click("#tcards button");
+  await p.waitForSelector("#tres .duo", { timeout: 3000 }).catch(() => fail.push("tournoi : 2e ouverture impossible"));
+  check(
+    apiLog.some((x) => x.startsWith("/api/tournament?") && x.includes("&cat=111")),
+    "tournoi : 2e ouverture, la catégorie 111 doit être indiquée (" + apiLog.join(", ") + ")"
+  );
+  // une fiche ouverte depuis le tournoi est lue en entier (avec les points), pas reprise de la version « lite »
+  apiLog.length = 0;
+  await p.click("#tres .duo .pl2 >> nth=1"); // le partenaire (sa fiche « lite » a été lue pour son niveau)
+  await p.waitForTimeout(1500);
+  check(
+    apiLog.some((x) => x.startsWith("/api/player?")),
+    "fiche : la fiche complète doit être demandée (" + apiLog.join(", ") + ")"
+  );
   if (errors.length) fail.push("tournoi : erreurs de page " + errors.join(" | "));
   await ctx.close();
 }

@@ -39,7 +39,8 @@ export const ROUTES = {
       if (!ID_TOURNAMENT.test(id) || !player) {
         throw new ApiError(400, "Indique le numéro du tournoi et un joueur.");
       }
-      return findTournament(Number(id), player, isDebug(url));
+      const cat = url.searchParams.get("cat") || "";
+      return findTournament(Number(id), player, isDebug(url), /^\d{1,9}$/.test(cat) ? cat : null);
     },
   },
   "/api/player": {
@@ -52,7 +53,8 @@ export const ROUTES = {
         MAX_PLAYERS
       );
       if (!ids.length) throw new ApiError(400, "Aucun joueur.");
-      return { joueurs: await playersBatch(ids) };
+      // lite=1 : fiche seule (niveau, club…), sans les points : un appel à la fédération par joueur au lieu de deux.
+      return { joueurs: await playersBatch(ids, url.searchParams.get("lite") === "1") };
     },
   },
   "/api/player-matches": {

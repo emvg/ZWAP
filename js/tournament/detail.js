@@ -12,6 +12,7 @@ import { tree } from "./tree.js";
 import { addToCalendar } from "../util/calendar.js";
 import { $, el } from "../util/dom.js";
 import { formatDateRange, formatPercent, shortName } from "../util/format.js";
+import { readJSON, writeJSON } from "../util/storage.js";
 
 // ---- ajout à l'agenda du téléphone ----------------------------------------------------------------------------
 // Un match de la paire (avec son horaire) -> événement d'agenda.
@@ -375,6 +376,8 @@ function drawProgress(out, t, R) {
   }
 }
 
+const TCAT_KEY = "zwap_tcat";
+
 export async function loadTournament(id) {
   const who = app.player,
     n = ++app.searchRun,
@@ -389,8 +392,18 @@ export async function loadTournament(id) {
   }
   showLoading("Recherche en cours…");
   try {
-    const t = await api("/api/tournament?id=" + id + "&player=" + encodeURIComponent(who.id));
+    // Catégorie où ce joueur a été trouvé la dernière fois : le Worker la parcourt en premier (plus rapide).
+    const key = id + ":" + who.id,
+      cats = readJSON(TCAT_KEY, {}) || {},
+      hint = /^\d+$/.test(String(cats[key] || "")) ? "&cat=" + cats[key] : "";
+    const t = await api("/api/tournament?id=" + id + "&player=" + encodeURIComponent(who.id) + hint);
     if (!ok()) return;
+    if (t.categorie && t.categorie.id != null && String(t.categorie.id) !== String(cats[key])) {
+      cats[key] = t.categorie.id;
+      const ks = Object.keys(cats);
+      if (ks.length > 300) ks.slice(0, ks.length - 200).forEach((k) => delete cats[k]);
+      writeJSON(TCAT_KEY, cats);
+    }
     // tours sans nom sur le site : on les déduit du nombre de matchs (1 = finale, 2 = demi, 4 = quart…)
     if (t.tableau_info)
       t.tableau_info.rounds.forEach((rd) => {

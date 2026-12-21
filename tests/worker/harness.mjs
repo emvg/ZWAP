@@ -436,13 +436,29 @@ Défaites Tournoi LA CASA le 02/12/2026 MD700 Avec X Y (P1000) 1500 pts Contre N
     "/api/players?ids=abc,12",
     "/api/players",
     "/api/players?ids=" + Array.from({ length: 14 }, (_, i) => 1000000 + i).join(","),
+    "/api/players?ids=1113717,1113718&lite=1",
+    "/api/players?ids=" + Array.from({ length: 14 }, (_, i) => 1000000 + i).join(",") + "&lite=1",
+    "/api/tournament?id=101&player=1113717&cat=111",
+    "/api/tournament?id=101&player=1113717&cat=113",
+    "/api/tournament?id=101&player=1113717&cat=999",
+    "/api/tournament?id=101&player=1113717&cat=abc",
+    "/api/tournament?id=101&player=inconnu&cat=112",
   ]) {
     currentRoute = r;
     store.clear();
     const before = calls.length;
     const res = await mod.default.fetch(new Request("https://w.example" + r), { RADIO: KV }, ctx);
-    added[r] = { status: res.status, body: await res.json(), appelsFederation: calls.length - before };
+    const mine = calls.slice(before).map(String);
+    added[r] = {
+      status: res.status,
+      body: await res.json(),
+      appelsFederation: calls.length - before,
+      // catégories parcourues, dans l'ordre (pour vérifier que la catégorie indiquée passe en premier)
+      categories: mine.map((c) => (c.match(/GetDrawTypesDdl idCategory=(\d+)/) || [])[1]).filter(Boolean),
+    };
   }
+  for (const r of ["/api/tournament?id=101&player=1113717", "/api/tournament?id=101&player=inconnu"])
+    added["ref " + r] = JSON.parse(out.routes[r].body);
 
   // Accès réservé à nos sites (en-tête Origin) et mémorisation courte de « introuvable ».
   const req = async (path, headers = {}, method = "GET") => {

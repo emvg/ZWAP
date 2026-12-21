@@ -12,8 +12,9 @@ const PL_KEY = "zwap_pl2",
   plp = {};
 
 // Mémorise une fiche (et garde au plus 400 à 500 fiches en réserve).
-function storePlayer(id, r) {
-  app.playerCache[id] = { r: r, ts: Date.now() };
+// lite : fiche lue sans les points (niveaux d'un tournoi) ; elle suffit pour un niveau, pas pour afficher la fiche.
+function storePlayer(id, r, lite) {
+  app.playerCache[id] = lite ? { r: r, ts: Date.now(), lite: 1 } : { r: r, ts: Date.now() };
   const ks = Object.keys(app.playerCache);
   if (ks.length > 500) {
     ks.sort((a, b) => app.playerCache[a].ts - app.playerCache[b].ts)
@@ -46,7 +47,7 @@ export function getPlayer(id, tournaments) {
   const now = Date.now();
   app.playerCache = app.playerCache || readJSON(PL_KEY, {}) || {};
   const c = app.playerCache[id];
-  if (c && now - c.ts < PL_TTL && !staleForTournaments(c, tournaments)) return Promise.resolve(c.r);
+  if (c && !c.lite && now - c.ts < PL_TTL && !staleForTournaments(c, tournaments)) return Promise.resolve(c.r);
   return (
     plp[id] ||
     (plp[id] = api("/api/player?id=" + id).then(
@@ -64,25 +65,23 @@ export function getPlayer(id, tournaments) {
   );
 }
 
-// Fiches de plusieurs joueurs : une requête par lot de PLAYERS_PER_REQUEST au lieu d'une par joueur.
-// Les fiches qui manquent encore (erreur, lot refusé) sont redemandées une à une. Renvoie { id: fiche }.
+// Fiches de plusieurs joueurs (pour leur niveau) : une requête par lot de PLAYERS_PER_REQUEST au lieu d'une par joueur.
+// Elles sont demandées « lite » (sans les points : deux fois moins de travail pour le Worker) ; un Worker plus ancien
+// renvoie la fiche complète, gardée alors comme telle. Les fiches qui manquent encore (erreur, lot refusé) sont
+// redemandées une à une. Renvoie { id: fiche }.
+const fresh = (c, now) => c && now - c.ts < PL_TTL;
 export async function getPlayers(ids) {
   app.playerCache = app.playerCache || readJSON(PL_KEY, {}) || {};
   const now = Date.now();
-  const missing = ids
-    .filter((id) => {
-      const c = app.playerCache[id];
-      return !plp[id] && !(c && now - c.ts < PL_TTL);
-    })
-    .sort();
+  const missing = ids.filter((id) => !plp[id] && !fresh(app.playerCache[id], now)).sort();
   const batches = [];
   for (let i = 0; i < missing.length; i += PLAYERS_PER_REQUEST) batches.push(missing.slice(i, i + PLAYERS_PER_REQUEST));
   await Promise.all(
     batches.map(async (batch) => {
       try {
-        const r = (await api("/api/players?ids=" + batch.join(","))).joueurs || {};
+        const r = (await api("/api/players?ids=" + batch.join(",") + "&lite=1")).joueurs || {};
         batch.forEach((id) => {
-          if (r[id]) storePlayer(id, r[id]);
+          if (r[id]) storePlayer(id, r[id], !("points" in r[id]));
         });
         writeJSON(PL_KEY, app.playerCache);
       } catch {}
@@ -91,9 +90,12 @@ export async function getPlayers(ids) {
   const out = {};
   await Promise.all(
     ids.map(async (id) => {
-      try {
-        out[id] = await getPlayer(id);
-      } catch {}
+      const c = app.playerCache[id];
+      if (fresh(c, Date.now())) out[id] = c.r;
+      else
+        try {
+          out[id] = await getPlayer(id);
+        } catch {}
     })
   );
   return out;

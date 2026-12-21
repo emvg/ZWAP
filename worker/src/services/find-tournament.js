@@ -44,7 +44,11 @@ async function fetchKnockout(id, cat, code) {
   }
 }
 
-export async function findTournament(id, player, debug = false) {
+// hint (facultatif) : identifiant de la catégorie où le joueur a été trouvé la dernière fois (envoyé par l'app) ;
+// elle est essayée en premier, les autres ensuite dans l'ordre habituel.
+export async function findTournament(id, player, debug = false, hint = null) {
+  // La fiche du joueur (niveau, sexe : pour deviner sa catégorie) est lue EN MÊME TEMPS que la page du tournoi.
+  const profile = playerProfile(player); // ne lève jamais d'erreur (null si illisible)
   const html = await http("/Competitions/TournamentDraw", { params: { idTournoi: id } });
   const root = parse(html);
 
@@ -76,10 +80,25 @@ export async function findTournament(id, player, debug = false) {
     categories.push({ id: catId, nom: txt(o), types });
   }
 
-  const ordered = rankCategories(categories, await playerProfile(player));
+  const hinted = hint ? categories.find((c) => c.id === String(hint)) : null;
+  // Avec une catégorie connue, on la parcourt sans attendre la fiche du joueur ; les autres seulement si besoin.
+  let ordered = hinted ? [hinted] : rankCategories(categories, await profile);
+  let complete = !hinted;
   let used = 2; // page du tournoi + fiche joueur (limite Cloudflare : 50 requêtes par appel)
 
-  for (const cat of ordered) {
+  for (let k = 0; ; k++) {
+    if (k >= ordered.length) {
+      if (complete) break;
+      complete = true;
+      ordered = ordered.concat(
+        rankCategories(
+          categories.filter((c) => c !== hinted),
+          await profile
+        )
+      );
+      if (k >= ordered.length) break;
+    }
+    const cat = ordered[k];
     if (used + 2 > 45) {
       result.incomplet = true;
       break;

@@ -19,19 +19,26 @@ globalThis.fetch = async (url) => {
     const ids = u.searchParams.get("ids").split(",");
     return reply(200, {
       joueurs: Object.fromEntries(
-        ids.map((i) => [i, behaviour.nullFor === i ? null : { id: i, valeur_double: Number(i) / 10 }])
+        ids.map((i) => [
+          i,
+          behaviour.nullFor === i
+            ? null
+            : behaviour.oldWorker || u.searchParams.get("lite") !== "1"
+              ? { id: i, valeur_double: Number(i) / 10, points: { md: 1 } }
+              : { id: i, valeur_double: Number(i) / 10 },
+        ])
       ),
     });
   }
   if (u.pathname === "/api/player") {
     const i = u.searchParams.get("id");
-    return reply(200, { id: i, valeur_double: Number(i) / 10 });
+    return reply(200, { id: i, valeur_double: Number(i) / 10, points: { md: 1 } });
   }
   return reply(404, { error: "?" });
 };
 
 const { app } = await import("../../js/app-state.js");
-const { getPlayers } = await import("../../js/player/data.js");
+const { getPlayer, getPlayers } = await import("../../js/player/data.js");
 
 beforeEach(() => {
   store.clear();
@@ -62,7 +69,7 @@ test("getPlayers : les fiches déjà connues ne sont plus demandées", async () 
   assert.equal(calls.length, 0);
   await getPlayers(ids(14));
   assert.equal(calls.length, 1);
-  assert.equal(calls[0], "/api/players?ids=1012,1013");
+  assert.equal(calls[0], "/api/players?ids=1012,1013&lite=1");
 });
 
 test("getPlayers : une fiche manquante dans le lot est redemandée seule", async () => {
@@ -85,4 +92,27 @@ test("getPlayers : si la route groupée est en panne, retour aux requêtes une p
 test("getPlayers : liste vide", async () => {
   assert.deepEqual(await getPlayers([]), {});
   assert.equal(calls.length, 0);
+});
+
+test("getPlayers : fiches demandées sans les points (lite) ; la fiche d'un joueur est ensuite lue en entier", async () => {
+  const r = await getPlayers(ids(3));
+  assert.ok(calls.every((c) => c.endsWith("&lite=1")));
+  assert.equal(r["1001"].valeur_double, 100.1);
+  calls = [];
+  const full = await getPlayer("1001");
+  assert.deepEqual(calls, ["/api/player?id=1001"], "fiche lite : pas utilisée pour afficher la fiche");
+  assert.deepEqual(full.points, { md: 1 });
+  calls = [];
+  await getPlayer("1001");
+  await getPlayers(["1001"]);
+  assert.equal(calls.length, 0, "fiche complète gardée et réutilisée pour le niveau");
+});
+
+test("getPlayers : un Worker plus ancien renvoie la fiche complète, elle est gardée comme complète", async () => {
+  behaviour = { oldWorker: true };
+  await getPlayers(ids(2));
+  calls = [];
+  const full = await getPlayer("1000");
+  assert.equal(calls.length, 0);
+  assert.deepEqual(full.points, { md: 1 });
 });

@@ -6,7 +6,17 @@ import { $, el } from "./util/dom.js";
 export function init() {
   const sheet = $("set"),
     box = $("setbox"),
-    KEYS_CACHE = ["zwap_pl", "zwap_pl2", "zwap_tb2", "zwap_ptl", "zwap_pinfo", "zwap_pm", "zwap_cp2", "zwap_clubs2"];
+    KEYS_CACHE = [
+      "zwap_pl",
+      "zwap_pl2",
+      "zwap_tb2",
+      "zwap_ptl",
+      "zwap_pinfo",
+      "zwap_pm",
+      "zwap_cp2",
+      "zwap_clubs2",
+      "zwap_tcat",
+    ];
   const getT = () => {
     try {
       const t = localStorage.getItem("zwap_theme");
