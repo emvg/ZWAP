@@ -308,6 +308,7 @@ S.joueur = async (p, step) => {
   }
   await step("stats ouvre", () => click(p, "#pstbtn"));
   await step("onglet Points", () => click(p, "#sheetbox .ztb button >> nth=1"));
+  if (await p.$("#sheetbox .zfold")) await step("évolution: afficher", () => click(p, "#sheetbox .zfold"));
   const bars = await p.$$eval("#sheetbox .zch g", (g) => g.length).catch(() => 0);
   for (const i of [0, 3, 3, 2, 5])
     if (bars) await step("barre " + i, () => click(p, `#sheetbox .zch g >> nth=${i % bars}`));

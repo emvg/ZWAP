@@ -154,11 +154,7 @@ function rankingLine(md) {
   big.append(el("b", "", spaced(md.pts)), document.createTextNode(" pts"));
   w.append(big);
   if (md.rang) w.append(el("span", "zrk", "#" + md.rang));
-  return section(
-    "Classement MD",
-    w,
-    el("div", "sm zrkn", "Points gagnés selon le tour atteint dans chaque tournoi, plus les interclubs.")
-  );
+  return section("Classement MD", w);
 }
 
 // Répartition des points : tournois / interclubs (fiche complète seulement).
@@ -339,7 +335,18 @@ function pointsCurve(P) {
     svg.append(g);
   });
   w.append(svg, det);
-  return section("Évolution des points", w);
+  // Repliée par défaut : on touche le titre pour l'afficher.
+  const sec = el("section", "zsec"),
+    tg = el("button", "zst zfold", "Évolution des points");
+  tg.type = "button";
+  tg.setAttribute("aria-expanded", "false");
+  w.hidden = true;
+  tg.onclick = () => {
+    w.hidden = !w.hidden;
+    tg.setAttribute("aria-expanded", String(!w.hidden));
+  };
+  sec.append(tg, w);
+  return sec;
 }
 
 // Barre de progression des Points PWB vers la catégorie suivante (plages de 100 points), dans la tuile du haut ;
@@ -569,13 +576,21 @@ function tabsBlock(tournois, points) {
       bar.append(b);
       return b;
     });
+  // Les deux onglets sont superposés au même endroit (la zone prend la hauteur du plus grand) : passer de l'un à l'autre
+  // ne change pas la taille de la fiche. L'onglet caché est invisible et inactif.
   const show = (i) => {
     btns.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
-    panels.forEach((x, k) => (x.hidden = k !== i));
+    panels.forEach((x, k) => {
+      x.classList.toggle("ztoff", k !== i);
+      x.inert = k !== i;
+      x.setAttribute("aria-hidden", String(k !== i));
+    });
   };
+  const stack = el("div", "ztps");
   tournois.classList.add("ztp");
   points.classList.add("ztp");
-  w.append(bar, tournois, points);
+  stack.append(tournois, points);
+  w.append(bar, stack);
   show(0);
   return w;
 }
@@ -673,8 +688,8 @@ export function openPlayerSheet(player, { preview = false, context = [], tournam
             pwbTop = r.points_pwb && r.points_pwb.points >= 0,
             pb = [
               pwbTop && hasPoints && P.md && rankingLine(P.md),
-              hasPoints && pointsCurve(P),
               hasPoints && splitBlock(P),
+              hasPoints && pointsCurve(P),
               levelBlock(player.id),
             ].filter(Boolean);
           pts.append(...pb);

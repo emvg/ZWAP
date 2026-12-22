@@ -482,9 +482,6 @@
   padding-top: 0;
   border-top: 0;
 }
-#pstats2 .ztp[hidden] {
-  display: none;
-}
 #pstats2 .zhead + .ztabs {
   margin-top: 14px;
 }
@@ -525,6 +522,44 @@
   align-items: center;
   gap: 10px;
 }
-#pstats2 .zrkn {
-  margin-top: 4px;
+
+/* onglets de la fiche : superposés, la fiche garde la même taille quand on passe de « Tournois » à « Points » */
+#pstats2 .ztps {
+  display: grid;
+}
+#pstats2 .ztps > .ztp {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+#pstats2 .ztps > .ztoff {
+  visibility: hidden;
+}
+
+/* « Évolution des points » : titre qui se touche pour afficher / replier le graphique */
+#pstats2 .zfold {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#pstats2 .zfold::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+#pstats2 .zfold[aria-expanded="true"]::after {
+  transform: rotate(45deg);
+}
+#pstats2 .zfold[aria-expanded="false"] {
+  margin-bottom: 0;
 }
