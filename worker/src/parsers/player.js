@@ -38,6 +38,18 @@ export function parsePlayer(html, id) {
   };
 }
 
+// Fiche du joueur sur app-padel : « Points PWB 835 au 22/12/2026 » (nouveau système, recalculé chaque mardi).
+export function parsePointsPwb(html) {
+  const text = decodeEnt(
+    String(html || "")
+      .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+  );
+  const m = text.match(/Points\s+PWB\s*:?\s*(\d[\d\s.]*?)\s+au\s+(\d{2})\/(\d{2})\/(\d{4})/i);
+  return m ? { points: Number(m[1].replace(/[\s.]/g, "")), date: `${m[4]}-${m[3]}-${m[2]}` } : null;
+}
+
 export function parseMatches(html, withText) {
   const text = decodeEnt(
     html

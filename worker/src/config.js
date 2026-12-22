@@ -1,7 +1,9 @@
 // Réglages communs : adresse de la fédération, version du cache, en-têtes.
 export const BASE = "https://player-padel.tppwb.be";
+// Deuxième site de la fédération : c'est lui qui affiche les Points PWB.
+export const APP_BASE = "https://app-padel.tppwb.be";
 
-export const CACHE_VERSION = "18"; // à incrémenter quand le format des réponses change
+export const CACHE_VERSION = "19"; // à incrémenter quand le format des réponses change
 
 export const HDR = {
   "User-Agent": "Mozilla/5.0",

@@ -60,7 +60,7 @@
     "cache-control": "public, max-age=300",
     "content-type": "application/json; charset=utf-8"
    },
-   "body": "{\"id\":1113717,\"nom\":\"CLEVEN Hamilton\",\"valeur_double\":500,\"doubles\":[14,4],\"saison\":2027,\"premiere_affiliation\":\"19/01/2024\",\"actif_depuis\":\"19/01/2024\",\"club\":{\"id\":1915,\"nom\":\"Tero Padel Waterloo\"},\"points\":{\"md\":{\"pts\":3325,\"rang\":36},\"tournois\":2745,\"interclubs\":580,\"events\":[{\"t\":\"I\",\"nom\":\"Tero A vs Mokko B\",\"date\":\"2026-04-11\",\"cat\":\"Open 500\",\"res\":\"1 2\",\"pts\":125},{\"t\":\"I\",\"nom\":\"Tero A vs Zed\",\"date\":\"2026-09-20\",\"cat\":\"Open 500\",\"res\":\"2 1\",\"pts\":90},{\"t\":\"T\",\"nom\":\"High 5 Padel & Co\",\"date\":\"2026-10-04\",\"cat\":\"MD 500\",\"res\":\"1/2 Finaliste\",\"pts\":405},{\"t\":\"T\",\"nom\":\"ROCH4PADEL CLUB\",\"date\":\"2026-12-05\",\"cat\":\"MD 700\",\"res\":\"Vainqueur\",\"pts\":900},{\"t\":\"T\",\"nom\":\"Tero Padel Waterloo\",\"date\":\"2026-12-06\",\"cat\":\"MD 700\",\"res\":\"Finaliste\",\"pts\":630}]}}"
+   "body": "{\"id\":1113717,\"nom\":\"CLEVEN Hamilton\",\"valeur_double\":500,\"doubles\":[14,4],\"saison\":2027,\"premiere_affiliation\":\"19/01/2024\",\"actif_depuis\":\"19/01/2024\",\"club\":{\"id\":1915,\"nom\":\"Tero Padel Waterloo\"},\"points\":{\"md\":{\"pts\":3325,\"rang\":36},\"tournois\":2745,\"interclubs\":580,\"events\":[{\"t\":\"I\",\"nom\":\"Tero A vs Mokko B\",\"date\":\"2026-04-11\",\"cat\":\"Open 500\",\"res\":\"1 2\",\"pts\":125},{\"t\":\"I\",\"nom\":\"Tero A vs Zed\",\"date\":\"2026-09-20\",\"cat\":\"Open 500\",\"res\":\"2 1\",\"pts\":90},{\"t\":\"T\",\"nom\":\"High 5 Padel & Co\",\"date\":\"2026-10-04\",\"cat\":\"MD 500\",\"res\":\"1/2 Finaliste\",\"pts\":405},{\"t\":\"T\",\"nom\":\"ROCH4PADEL CLUB\",\"date\":\"2026-12-05\",\"cat\":\"MD 700\",\"res\":\"Vainqueur\",\"pts\":900},{\"t\":\"T\",\"nom\":\"Tero Padel Waterloo\",\"date\":\"2026-12-06\",\"cat\":\"MD 700\",\"res\":\"Finaliste\",\"pts\":630}]},\"points_pwb\":{\"points\":1035,\"date\":\"2026-12-22\"}}"
   },
   "/api/player?id=1113717&debug=1": {
    "status": 200,
@@ -71,7 +71,7 @@
     "cache-control": "public, max-age=300",
     "content-type": "application/json; charset=utf-8"
    },
-   "body": "{\"id\":1113717,\"nom\":\"CLEVEN Hamilton\",\"valeur_double\":500,\"doubles\":[14,4],\"saison\":2027,\"premiere_affiliation\":\"19/01/2024\",\"actif_depuis\":\"19/01/2024\",\"club\":{\"id\":1915,\"nom\":\"Tero Padel Waterloo\"},\"points\":{\"md\":{\"pts\":3325,\"rang\":36},\"tournois\":2745,\"interclubs\":580,\"events\":[{\"t\":\"I\",\"nom\":\"Tero A vs Mokko B\",\"date\":\"2026-04-11\",\"cat\":\"Open 500\",\"res\":\"1 2\",\"pts\":125},{\"t\":\"I\",\"nom\":\"Tero A vs Zed\",\"date\":\"2026-09-20\",\"cat\":\"Open 500\",\"res\":\"2 1\",\"pts\":90},{\"t\":\"T\",\"nom\":\"High 5 Padel & Co\",\"date\":\"2026-10-04\",\"cat\":\"MD 500\",\"res\":\"1/2 Finaliste\",\"pts\":405},{\"t\":\"T\",\"nom\":\"ROCH4PADEL CLUB\",\"date\":\"2026-12-05\",\"cat\":\"MD 700\",\"res\":\"Vainqueur\",\"pts\":900},{\"t\":\"T\",\"nom\":\"Tero Padel Waterloo\",\"date\":\"2026-12-06\",\"cat\":\"MD 700\",\"res\":\"Finaliste\",\"pts\":630}]},\"debug\":{\"pts\":[],\"motsCles\":[\" Fiche CLEVEN Hamilton (1113717) Club Tero Padel Waterloo (1915) Valeur double 500 Valeur simple \",\"ctif depuis le 19/01/2024 Open Knockout Tournoi à poules doublon \"],\"liensClub\":[\"<a target=\\\"__blank\\\" href=\\\"/Clubs/Detail/1915-Tero%20Padel%20Waterloo\\\">Tero Padel Waterloo (1915)</a></dd></dl>\\n<div>Valeur double 500 Valeur simple 30\"],\"debutTexte\":\" Fiche CLEVEN Hamilton (1113717) Club Tero Padel Waterloo (1915) Valeur double 500 Valeur simple 300 Saison 2027 Doubles 14 4 Première affiliation 19/01/2024 Actif depuis le 19/01/2024 Open Knockout Tournoi à poules doublon \"}}"
+   "body": "{\"id\":1113717,\"nom\":\"CLEVEN Hamilton\",\"valeur_double\":500,\"doubles\":[14,4],\"saison\":2027,\"premiere_affiliation\":\"19/01/2024\",\"actif_depuis\":\"19/01/2024\",\"club\":{\"id\":1915,\"nom\":\"Tero Padel Waterloo\"},\"points\":{\"md\":{\"pts\":3325,\"rang\":36},\"tournois\":2745,\"interclubs\":580,\"events\":[{\"t\":\"I\",\"nom\":\"Tero A vs Mokko B\",\"date\":\"2026-04-11\",\"cat\":\"Open 500\",\"res\":\"1 2\",\"pts\":125},{\"t\":\"I\",\"nom\":\"Tero A vs Zed\",\"date\":\"2026-09-20\",\"cat\":\"Open 500\",\"res\":\"2 1\",\"pts\":90},{\"t\":\"T\",\"nom\":\"High 5 Padel & Co\",\"date\":\"2026-10-04\",\"cat\":\"MD 500\",\"res\":\"1/2 Finaliste\",\"pts\":405},{\"t\":\"T\",\"nom\":\"ROCH4PADEL CLUB\",\"date\":\"2026-12-05\",\"cat\":\"MD 700\",\"res\":\"Vainqueur\",\"pts\":900},{\"t\":\"T\",\"nom\":\"Tero Padel Waterloo\",\"date\":\"2026-12-06\",\"cat\":\"MD 700\",\"res\":\"Finaliste\",\"pts\":630}]},\"points_pwb\":{\"points\":1035,\"date\":\"2026-12-22\"},\"debug\":{\"pts\":[],\"motsCles\":[\" Fiche CLEVEN Hamilton (1113717) Club Tero Padel Waterloo (1915) Valeur double 500 Valeur simple \",\"ctif depuis le 19/01/2024 Open Knockout Tournoi à poules doublon \"],\"liensClub\":[\"<a target=\\\"__blank\\\" href=\\\"/Clubs/Detail/1915-Tero%20Padel%20Waterloo\\\">Tero Padel Waterloo (1915)</a></dd></dl>\\n<div>Valeur double 500 Valeur simple 30\"],\"debutTexte\":\" Fiche CLEVEN Hamilton (1113717) Club Tero Padel Waterloo (1915) Valeur double 500 Valeur simple 300 Saison 2027 Doubles 14 4 Première affiliation 19/01/2024 Actif depuis le 19/01/2024 Open Knockout Tournoi à poules doublon \"}}"
   },
   "/api/player?id=12": {
    "status": 400,
@@ -102,7 +102,7 @@
     "cache-control": "public, max-age=300",
     "content-type": "application/json; charset=utf-8"
    },
-   "body": "{\"id\":7777777,\"nom\":\"CLEVEN Hamilton\",\"valeur_double\":500,\"doubles\":[14,4],\"saison\":2027,\"premiere_affiliation\":\"19/01/2024\",\"actif_depuis\":\"19/01/2024\",\"club\":{\"id\":1915,\"nom\":\"Tero Padel Waterloo\"},\"points\":null}"
+   "body": "{\"id\":7777777,\"nom\":\"CLEVEN Hamilton\",\"valeur_double\":500,\"doubles\":[14,4],\"saison\":2027,\"premiere_affiliation\":\"19/01/2024\",\"actif_depuis\":\"19/01/2024\",\"club\":{\"id\":1915,\"nom\":\"Tero Padel Waterloo\"},\"points\":null,\"points_pwb\":null}"
   },
   "/api/player?id=6666666": {
    "status": 200,
@@ -113,7 +113,7 @@
     "cache-control": "public, max-age=300",
     "content-type": "application/json; charset=utf-8"
    },
-   "body": "{\"id\":6666666,\"nom\":\"CLEVEN Hamilton\",\"valeur_double\":500,\"doubles\":[14,4],\"saison\":2027,\"premiere_affiliation\":\"19/01/2024\",\"actif_depuis\":\"19/01/2024\",\"club\":{\"id\":1915,\"nom\":\"Tero Padel Waterloo\"},\"points\":null}"
+   "body": "{\"id\":6666666,\"nom\":\"CLEVEN Hamilton\",\"valeur_double\":500,\"doubles\":[14,4],\"saison\":2027,\"premiere_affiliation\":\"19/01/2024\",\"actif_depuis\":\"19/01/2024\",\"club\":{\"id\":1915,\"nom\":\"Tero Padel Waterloo\"},\"points\":null,\"points_pwb\":null}"
   },
   "/api/player-matches?id=1113717": {
    "status": 200,
@@ -444,7 +444,7 @@
    "body": "{\"error\":\"Route inconnue.\"}"
   },
   "__cache": {
-   "appels1": 2,
+   "appels1": 3,
    "appels2": 0,
    "status": 200
   },
@@ -1900,13 +1900,19 @@
   "/api/player-matches?id=6666666 :: GET player-padel.tppwb.be/Players/VictoryDefeat?numFed=6666666",
   "/api/player-matches?id=6666666&debug=1 :: GET player-padel.tppwb.be/Players/VictoryDefeat?numFed=6666666",
   "/api/player-tournaments?id=1113717 :: GET player-padel.tppwb.be/Players/Detail/1113717",
+  "/api/player?id=1113717 :: GET app-padel.tppwb.be/Players/Detail/1113717",
   "/api/player?id=1113717 :: GET player-padel.tppwb.be/Players/Detail/1113717",
   "/api/player?id=1113717 :: GET player-padel.tppwb.be/Players/Ranking?numFed=1113717",
+  "/api/player?id=1113717&debug=1 :: GET app-padel.tppwb.be/Players/Detail/1113717",
   "/api/player?id=1113717&debug=1 :: GET player-padel.tppwb.be/Players/Detail/1113717",
   "/api/player?id=1113717&debug=1 :: GET player-padel.tppwb.be/Players/Ranking?numFed=1113717",
+  "/api/player?id=404404 :: GET app-padel.tppwb.be/Players/Detail/404404",
   "/api/player?id=404404 :: GET player-padel.tppwb.be/Players/Detail/404404",
+  "/api/player?id=404404 :: GET player-padel.tppwb.be/Players/Ranking?numFed=404404",
+  "/api/player?id=6666666 :: GET app-padel.tppwb.be/Players/Detail/6666666",
   "/api/player?id=6666666 :: GET player-padel.tppwb.be/Players/Detail/6666666",
   "/api/player?id=6666666 :: GET player-padel.tppwb.be/Players/Ranking?numFed=6666666",
+  "/api/player?id=7777777 :: GET app-padel.tppwb.be/Players/Detail/7777777",
   "/api/player?id=7777777 :: GET player-padel.tppwb.be/Players/Detail/7777777",
   "/api/player?id=7777777 :: GET player-padel.tppwb.be/Players/Ranking?numFed=7777777",
   "/api/search?q=bad :: POST player-padel.tppwb.be/Players/GetPlayersAutocomplete text=bad",
@@ -1975,6 +1981,7 @@
   "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=301",
   "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=500",
   "/api/tournaments-brief?ids=101,102,103,104,999,500,301 :: GET player-padel.tppwb.be/Competitions/TournamentDraw?idTournoi=999",
+  "cache :: GET app-padel.tppwb.be/Players/Detail/1113717",
   "cache :: GET player-padel.tppwb.be/Players/Detail/1113717",
   "cache :: GET player-padel.tppwb.be/Players/Ranking?numFed=1113717"
  ]

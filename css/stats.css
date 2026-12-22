@@ -356,8 +356,9 @@
   cursor: pointer;
 }
 
-/* sections de la fiche : titre en capitales + filet */
-#pstats2 > .zsec {
+/* sections de la fiche : titre en capitales + filet (aussi dans les onglets, sinon elles se collent) */
+#pstats2 > .zsec,
+#pstats2 .ztp .zsec {
   margin-top: 18px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
@@ -486,4 +487,39 @@
 }
 #pstats2 .zhead + .ztabs {
   margin-top: 14px;
+}
+
+/* section « Niveau » : barre de progression des Points PWB vers la catégorie suivante */
+#pstats2 .zlvt {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+#pstats2 .zlvt b {
+  color: var(--ink);
+  font-size: 15px;
+}
+#pstats2 .zprg {
+  height: 10px;
+  margin-top: 8px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--line);
+}
+#pstats2 .zprg i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--court);
+}
+#pstats2 .zlve {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  color: var(--mute);
+  font-size: 12px;
+}
+#pstats2 .zlvl + .zlvh {
+  margin-top: 12px;
 }

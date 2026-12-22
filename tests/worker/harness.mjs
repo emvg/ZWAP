@@ -161,6 +161,11 @@ Défaites Tournoi LA CASA le 02/12/2026 MD700 Avec X Y (P1000) 1500 pts Contre N
         ])
       );
     }
+    if (u.hostname === "app-padel.tppwb.be" && p.startsWith("/Players/Detail/")) {
+      const id = p.split("/").pop();
+      if (id === "7777777") return text("x", 500);
+      return text(id === "1113717" ? "<dt>Points PWB</dt><dd>1&nbsp;035 au 22/12/2026</dd>" : "<p>rien</p>");
+    }
     if (p.startsWith("/Players/Detail/")) {
       const id = p.split("/").pop();
       return id === "404404" ? text("nf", 404) : text(playerPage(id));

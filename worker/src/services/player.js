@@ -1,16 +1,24 @@
 // Fiche d'un joueur avec ses points.
 import { http } from "../http.js";
-import { parsePlayer, parseRanking } from "../parsers/player.js";
+import { parsePlayer, parsePointsPwb, parseRanking } from "../parsers/player.js";
+import { APP_BASE } from "../config.js";
 
-// Fiche du joueur + points (onglet « Ranking »). Les points sont facultatifs : null s'ils ne peuvent pas être lus.
-export async function playerWithPoints(id, debug) {
-  const html = await http(`/Players/Detail/${id}`);
+// Fiche du joueur + points (onglet « Ranking ») + Points PWB (fiche app-padel).
+// Les points et les Points PWB sont facultatifs : null s'ils ne peuvent pas être lus.
+// withPwb : seulement pour la fiche ouverte seule (un appel de plus), pas pour les lots de /api/players.
+export async function playerWithPoints(id, debug, withPwb = false) {
+  const [html, ranking, pwb] = await Promise.all([
+    http(`/Players/Detail/${id}`),
+    http("/Players/Ranking", { params: { numFed: id } }).catch(() => null),
+    withPwb ? http(`${APP_BASE}/Players/Detail/${id}`).catch(() => null) : null,
+  ]);
   const data = parsePlayer(html, Number(id));
   try {
-    data.points = parseRanking(await http("/Players/Ranking", { params: { numFed: id } }));
+    data.points = ranking ? parseRanking(ranking) : null;
   } catch {
     data.points = null;
   }
+  if (withPwb) data.points_pwb = pwb ? parsePointsPwb(pwb) : null;
   if (debug) data.debug = playerDebug(html);
   return data;
 }

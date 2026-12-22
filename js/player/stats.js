@@ -317,27 +317,56 @@ function pointsCurve(P) {
   return section("Évolution des points", w);
 }
 
-// « Niveau suivi depuis le 12/12 : 480 → 500 (+20) » (seulement pour les joueurs suivis depuis l'installation)
+// Section « Niveau » : barre de progression des Points PWB vers la catégorie suivante (plages de 100 points),
+// puis « Suivi depuis le 12/12 : 500 → 700 (+200) » pour les joueurs suivis depuis l'installation.
+const PWB_STEP = 100;
+
+function pwbProgress(pwb) {
+  if (!pwb || !(pwb.points >= 0)) return null;
+  const p = pwb.points,
+    lo = Math.floor(p / PWB_STEP) * PWB_STEP,
+    hi = lo + PWB_STEP,
+    pct = ((p - lo) / PWB_STEP) * 100,
+    w = el("div", "zlvl"),
+    top = el("div", "zlvt"),
+    bar = el("div", "zprg"),
+    fill = el("i", ""),
+    ends = el("div", "zlve");
+  top.append(el("b", "", spaced(p) + " pts PWB"), el("span", "sm", "au " + formatDayMonth(Date.parse(pwb.date))));
+  fill.style.width = pct + "%";
+  bar.append(fill);
+  bar.setAttribute("role", "progressbar");
+  bar.setAttribute("aria-valuemin", lo);
+  bar.setAttribute("aria-valuemax", hi);
+  bar.setAttribute("aria-valuenow", p);
+  bar.setAttribute("aria-label", "Progression vers " + hi + " points");
+  ends.append(el("span", "", spaced(lo)), el("span", "", "encore " + (hi - p) + " pts"), el("span", "", spaced(hi)));
+  w.append(top, bar, ends);
+  return w;
+}
+
 function levelTrackLine(id) {
   const hh = (readJSON(LVH_KEY, {}) || {})[id] || [];
   if (hh.length < 2) return null;
   const a = hh[0],
     b = hh[hh.length - 1],
     d = b[1] - a[1];
-  return section(
-    "Niveau",
-    el(
-      "div",
-      "sm",
-      "Suivi depuis le " +
-        formatDayMonth(a[0]) +
-        " : " +
-        a[1] +
-        " → " +
-        b[1] +
-        (d ? " (" + (d > 0 ? "+" : "") + d + ")" : "")
-    )
+  return el(
+    "div",
+    "sm zlvh",
+    "Suivi depuis le " +
+      formatDayMonth(a[0]) +
+      " : " +
+      a[1] +
+      " → " +
+      b[1] +
+      (d ? " (" + (d > 0 ? "+" : "") + d + ")" : "")
   );
+}
+
+function levelBlock(id, r) {
+  const parts = [pwbProgress(r.points_pwb), levelTrackLine(id)].filter(Boolean);
+  return parts.length ? section("Niveau", ...parts) : null;
 }
 
 // ---- liste des tournois joués : sur demande (« Voir les tournois »), regroupés par tournoi ------------------------
@@ -617,7 +646,7 @@ export function openPlayerSheet(player, { preview = false, context = [], tournam
         else {
           const tournois = matchesBlock(player.id),
             pts = el("div", ""),
-            pb = [hasPoints && pointsCurve(P), hasPoints && splitBlock(P), levelTrackLine(player.id)].filter(Boolean);
+            pb = [hasPoints && pointsCurve(P), hasPoints && splitBlock(P), levelBlock(player.id, r)].filter(Boolean);
           pts.append(...pb);
           blocks = [head, pb.length ? tabsBlock(tournois, pts) : section("Tournois", tournois), fed()];
         }

@@ -44,7 +44,7 @@ export const ROUTES = {
     },
   },
   "/api/player": {
-    handler: (url) => playerWithPoints(idParam(url, ID_PLAYER, MSG_PLAYER), isDebug(url)),
+    handler: (url) => playerWithPoints(idParam(url, ID_PLAYER, MSG_PLAYER), isDebug(url), true),
   },
   "/api/players": {
     async handler(url) {
