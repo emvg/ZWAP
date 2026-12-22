@@ -349,8 +349,7 @@ function pointsCurve(P) {
   return sec;
 }
 
-// Barre de progression des Points PWB vers la catégorie suivante (plages de 100 points), dans la tuile du haut ;
-// « Suivi depuis le 12/12 : 500 → 700 (+200) » pour les joueurs suivis depuis l'installation.
+// Barre de progression des Points PWB vers la catégorie suivante (plages de 100 points), dans la tuile du haut.
 const PWB_STEP = 100;
 
 function pwbProgress(pwb) {
@@ -373,31 +372,6 @@ function pwbProgress(pwb) {
   w.title = "au " + formatDayMonth(Date.parse(pwb.date)) + " · encore " + (hi - p) + " pts pour " + hi;
   w.append(bar, ends, el("div", "zlvn", "encore " + (hi - p) + " pts · au " + formatDayMonth(Date.parse(pwb.date))));
   return w;
-}
-
-function levelTrackLine(id) {
-  const hh = (readJSON(LVH_KEY, {}) || {})[id] || [];
-  if (hh.length < 2) return null;
-  const a = hh[0],
-    b = hh[hh.length - 1],
-    d = b[1] - a[1];
-  return el(
-    "div",
-    "sm zlvh",
-    "Suivi depuis le " +
-      formatDayMonth(a[0]) +
-      " : " +
-      a[1] +
-      " → " +
-      b[1] +
-      (d ? " (" + (d > 0 ? "+" : "") + d + ")" : "")
-  );
-}
-
-// « Valeur double » de l'ancien système, suivie depuis l'installation.
-function levelBlock(id) {
-  const t = levelTrackLine(id);
-  return t ? section("Valeur double", t) : null;
 }
 
 // ---- liste des tournois joués : sur demande (« Voir les tournois »), regroupés par tournoi ------------------------
@@ -534,6 +508,25 @@ function matchSection(MT, onHide) {
 // Les derniers tournois s'affichent tout de suite (chargés à l'ouverture de la fiche complète) ;
 // « Voir tous les tournois » déplie la liste complète avec ses filtres.
 const RECENT = 3;
+// Fiche complète : si l'onglet « Points » est plus haut que la liste, la fiche garde cette hauteur (voir tabsBlock) ;
+// on ajoute alors des tournois tant qu'ils tiennent dans cet espace, au lieu de laisser un vide.
+function fillSpace(w, box, more, rest) {
+  const pane = w.closest(".ztp"),
+    other = pane && [...pane.parentNode.children].find((x) => x !== pane);
+  if (!other || !other.offsetHeight) return;
+  let n = 0;
+  while (n < rest.length) {
+    const g = matchGroup(rest[n]);
+    box.insertBefore(g, more);
+    if (pane.offsetHeight > other.offsetHeight) {
+      g.remove();
+      break;
+    }
+    n++;
+  }
+  if (n === rest.length) more.remove(); // tout tient : plus besoin du bouton
+}
+
 function matchesBlock(id) {
   const w = el("div", "zmw");
   w.append(el("div", "sm", "Chargement\u2026"));
@@ -542,13 +535,15 @@ function matchesBlock(id) {
     if (!G.length) return w.replaceChildren(el("div", "sm", "Aucun match enregistr\u00e9."));
     const box = el("div", "zml");
     G.slice(0, RECENT).forEach((g) => box.append(matchGroup(g)));
+    let more = null;
     if (G.length > RECENT) {
-      const more = el("button", "zmm", "Voir tous les tournois");
+      more = el("button", "zmm", "Voir tous les tournois");
       more.type = "button";
       more.onclick = () => w.replaceChildren(matchSection(MT, () => recent(MT)));
       box.append(more);
     }
     w.replaceChildren(box);
+    if (more) fillSpace(w, box, more, G.slice(RECENT));
   };
   const load = () =>
     loadMatches(id).then(recent, () => {
@@ -690,7 +685,6 @@ export function openPlayerSheet(player, { preview = false, context = [], tournam
               pwbTop && hasPoints && P.md && rankingLine(P.md),
               hasPoints && splitBlock(P),
               hasPoints && pointsCurve(P),
-              levelBlock(player.id),
             ].filter(Boolean);
           pts.append(...pb);
           blocks = [head, pb.length ? tabsBlock(tournois, pts) : section("Tournois", tournois), fed()];
