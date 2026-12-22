@@ -113,16 +113,18 @@ function ring(V, D) {
   return w;
 }
 
+// Tuile de gauche : les Points PWB (niveau) avec la progression vers la catégorie suivante ;
+// à défaut (fiche app-padel illisible), les points du classement MD comme avant.
 export function headTiles(P, r, hasPoints) {
-  const g = el("div", "zhead");
-  if (hasPoints && P.md) {
+  const g = el("div", "zhead"),
+    pwb = r.points_pwb;
+  if (pwb && pwb.points >= 0) {
     const t = el("div", "ztile"),
       big = el("span", "zbig");
-    big.append(el("b", "", spaced(P.md.pts)), document.createTextNode(" pts"));
-    t.append(el("div", "zlab", "Points MD"), big);
-    if (P.md.rang) t.append(el("span", "zrk", "#" + P.md.rang));
+    big.append(el("b", "", spaced(pwb.points)), document.createTextNode(" pts"));
+    t.append(el("div", "zlab", "Points PWB"), big, pwbProgress(pwb));
     g.append(t);
-  }
+  } else if (hasPoints && P.md) g.append(rankingTile(P.md));
   const V = r.doubles ? r.doubles[0] : 0,
     D = r.doubles ? r.doubles[1] : 0;
   if (V + D > 0) {
@@ -134,6 +136,29 @@ export function headTiles(P, r, hasPoints) {
   }
   if (g.children.length === 1) g.classList.add("zone");
   return g.children.length ? g : null;
+}
+
+function rankingTile(md) {
+  const t = el("div", "ztile"),
+    big = el("span", "zbig");
+  big.append(el("b", "", spaced(md.pts)), document.createTextNode(" pts"));
+  t.append(el("div", "zlab", "Classement MD"), big);
+  if (md.rang) t.append(el("span", "zrk", "#" + md.rang));
+  return t;
+}
+
+// « Classement MD : 4 025 pts #15 » dans l'onglet Points, quand la tuile du haut montre les Points PWB.
+function rankingLine(md) {
+  const w = el("div", "zrkl"),
+    big = el("span", "zbig");
+  big.append(el("b", "", spaced(md.pts)), document.createTextNode(" pts"));
+  w.append(big);
+  if (md.rang) w.append(el("span", "zrk", "#" + md.rang));
+  return section(
+    "Classement MD",
+    w,
+    el("div", "sm zrkn", "Points gagnés selon le tour atteint dans chaque tournoi, plus les interclubs.")
+  );
 }
 
 // Répartition des points : tournois / interclubs (fiche complète seulement).
@@ -317,8 +342,8 @@ function pointsCurve(P) {
   return section("Évolution des points", w);
 }
 
-// Section « Niveau » : barre de progression des Points PWB vers la catégorie suivante (plages de 100 points),
-// puis « Suivi depuis le 12/12 : 500 → 700 (+200) » pour les joueurs suivis depuis l'installation.
+// Barre de progression des Points PWB vers la catégorie suivante (plages de 100 points), dans la tuile du haut ;
+// « Suivi depuis le 12/12 : 500 → 700 (+200) » pour les joueurs suivis depuis l'installation.
 const PWB_STEP = 100;
 
 function pwbProgress(pwb) {
@@ -326,22 +351,20 @@ function pwbProgress(pwb) {
   const p = pwb.points,
     lo = Math.floor(p / PWB_STEP) * PWB_STEP,
     hi = lo + PWB_STEP,
-    pct = ((p - lo) / PWB_STEP) * 100,
     w = el("div", "zlvl"),
-    top = el("div", "zlvt"),
     bar = el("div", "zprg"),
     fill = el("i", ""),
     ends = el("div", "zlve");
-  top.append(el("b", "", spaced(p) + " pts PWB"), el("span", "sm", "au " + formatDayMonth(Date.parse(pwb.date))));
-  fill.style.width = pct + "%";
+  fill.style.width = ((p - lo) / PWB_STEP) * 100 + "%";
   bar.append(fill);
   bar.setAttribute("role", "progressbar");
   bar.setAttribute("aria-valuemin", lo);
   bar.setAttribute("aria-valuemax", hi);
   bar.setAttribute("aria-valuenow", p);
   bar.setAttribute("aria-label", "Progression vers " + hi + " points");
-  ends.append(el("span", "", spaced(lo)), el("span", "", "encore " + (hi - p) + " pts"), el("span", "", spaced(hi)));
-  w.append(top, bar, ends);
+  ends.append(el("span", "", spaced(lo)), el("span", "", spaced(hi)));
+  w.title = "au " + formatDayMonth(Date.parse(pwb.date)) + " · encore " + (hi - p) + " pts pour " + hi;
+  w.append(bar, ends, el("div", "zlvn", "encore " + (hi - p) + " pts · au " + formatDayMonth(Date.parse(pwb.date))));
   return w;
 }
 
@@ -364,9 +387,10 @@ function levelTrackLine(id) {
   );
 }
 
-function levelBlock(id, r) {
-  const parts = [pwbProgress(r.points_pwb), levelTrackLine(id)].filter(Boolean);
-  return parts.length ? section("Niveau", ...parts) : null;
+// « Valeur double » de l'ancien système, suivie depuis l'installation.
+function levelBlock(id) {
+  const t = levelTrackLine(id);
+  return t ? section("Valeur double", t) : null;
 }
 
 // ---- liste des tournois joués : sur demande (« Voir les tournois »), regroupés par tournoi ------------------------
@@ -646,7 +670,13 @@ export function openPlayerSheet(player, { preview = false, context = [], tournam
         else {
           const tournois = matchesBlock(player.id),
             pts = el("div", ""),
-            pb = [hasPoints && pointsCurve(P), hasPoints && splitBlock(P), levelBlock(player.id, r)].filter(Boolean);
+            pwbTop = r.points_pwb && r.points_pwb.points >= 0,
+            pb = [
+              pwbTop && hasPoints && P.md && rankingLine(P.md),
+              hasPoints && pointsCurve(P),
+              hasPoints && splitBlock(P),
+              levelBlock(player.id),
+            ].filter(Boolean);
           pts.append(...pb);
           blocks = [head, pb.length ? tabsBlock(tournois, pts) : section("Tournois", tournois), fed()];
         }

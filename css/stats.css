@@ -489,37 +489,42 @@
   margin-top: 14px;
 }
 
-/* section « Niveau » : barre de progression des Points PWB vers la catégorie suivante */
-#pstats2 .zlvt {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-#pstats2 .zlvt b {
-  color: var(--ink);
-  font-size: 15px;
+/* tuile « Points PWB » : barre de progression vers la catégorie suivante */
+#pstats2 .ztile .zlvl {
+  align-self: stretch;
+  margin: 2px 6px 0;
 }
 #pstats2 .zprg {
-  height: 10px;
-  margin-top: 8px;
-  border-radius: 5px;
+  height: 8px;
+  border-radius: 4px;
   overflow: hidden;
   background: var(--line);
 }
 #pstats2 .zprg i {
   display: block;
   height: 100%;
-  border-radius: 5px;
+  border-radius: 4px;
   background: var(--court);
 }
 #pstats2 .zlve {
   display: flex;
   justify-content: space-between;
-  margin-top: 5px;
+  margin-top: 3px;
   color: var(--mute);
-  font-size: 12px;
+  font-size: 11px;
 }
-#pstats2 .zlvl + .zlvh {
-  margin-top: 12px;
+#pstats2 .zlvn {
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 11.5px;
+}
+
+/* onglet Points : ligne « Classement MD » */
+#pstats2 .zrkl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#pstats2 .zrkn {
+  margin-top: 4px;
 }
