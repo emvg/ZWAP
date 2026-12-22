@@ -11,8 +11,8 @@
 //   ce fichier qui fait installer la nouvelle version sur les téléphones.
 // - À chaque ajout / suppression / renommage d'un fichier de l'app, mettre FILES à jour (le test « npm test » le vérifie).
 // - En développement (localhost), le réseau reste prioritaire pour voir ses modifications tout de suite.
-const BUILD = "20261221-2208";
-const FINGERPRINT = "0e4542760d3f";
+const BUILD = "20261222-1738";
+const FINGERPRINT = "9699d5ee537e";
 const CACHE = "zwap-" + BUILD + "-" + FINGERPRINT;
 const DEV = location.hostname === "localhost";
 const FILES = [
