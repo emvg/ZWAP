@@ -2,6 +2,7 @@
 import { app } from "../app-state.js";
 import { goHome } from "./favs.js";
 import { takeAfterClose } from "./fiche.js";
+import { playerMatchGroups } from "./stats.js";
 import { pickPlayer } from "./search.js";
 import { loadTournament } from "../tournament/detail.js";
 import { tournamentInfo, tournamentLabel, periodById, tournamentUrl } from "../tournament/info.js";
@@ -15,7 +16,7 @@ let openId = null; // tournoi ouvert (pour le marquer dans la liste)
 
 function markOpen() {
   document
-    .querySelectorAll("#tcards .tcard, #pov-now .tcard")
+    .querySelectorAll("#tcards .tcard")
     .forEach((c) =>
       c.dataset.id === String(openId) ? c.setAttribute("aria-current", "true") : c.removeAttribute("aria-current")
     );
@@ -40,8 +41,12 @@ export function setPTab(t) {
     .forEach((b) => b.setAttribute("aria-selected", String(!!t && b.dataset.t === t)));
 }
 
-// Petite carte de tournoi de l'Aperçu (en cours / à venir).
-function miniCard(id, live) {
+// ---- liste des tournois du joueur : en cours, à venir, puis passés (une seule liste, sans filtre) --------------
+const PAST_SHOWN = 10; // tournois passés montrés d'abord (« Plus de tournois » pour le reste)
+let showAllPast = false;
+let dots = { pid: null, groups: null }; // résultats du joueur, pour les points victoire / défaite
+
+function card(id, live) {
   const i = tournamentInfo[id] || {},
     c = el("button", "team tcard" + (live ? " tlive" : "")),
     l = el("div", ""),
@@ -51,54 +56,99 @@ function miniCard(id, live) {
   if (live) l.append(el("span", "ttag", "En cours"));
   l.append(el("div", "", tournamentLabel(id)));
   if (d) l.append(el("small", "", d));
-  c.append(l, el("span", "tgo", "\u203a"));
+  c.append(l, el("span", "tdots"), el("span", "tgo", "\u203a"));
   c.onclick = () => openT(id);
   return c;
 }
 
-// Aperçu : tournois en cours, puis les deux prochains (les derniers résultats sont ajoutés par stats.js).
-function drawOverview() {
-  const box = $("pov-now");
-  if (!box) return;
-  const key = (t) => dateNumber((tournamentInfo[t.id] || {}).debut) || 0,
-    of = (f) => app.playerTournaments.filter((t) => periodById[t.id] === f).sort((a, b) => key(a) - key(b)),
-    cours = of("cours"),
-    venir = of("venir").slice(0, 2);
-  box.replaceChildren();
-  cours.forEach((t) => box.append(miniCard(t.id, true)));
-  if (venir.length) {
-    box.append(el("h4", "povh", "\u00c0 venir"));
-    venir.forEach((t) => box.append(miniCard(t.id, false)));
-  }
-  markOpen();
+// Résultats d'un tournoi : les matchs du joueur joués pendant les jours du tournoi, hors interclubs ; si plusieurs
+// groupes tombent sur ces jours, ceux dont le club porte le même nom. Un groupe de matchs ne sert qu'à un tournoi.
+const iso = (n) => (n ? String(n).replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3") : "");
+const norm = (x) =>
+  String(x || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[^a-z0-9]/g, "");
+function resultsFor(id, groups, used) {
+  const i = tournamentInfo[id] || {},
+    a = dateNumber(i.debut),
+    b = dateNumber(i.fin) || a;
+  if (!a) return [];
+  const from = new Date(iso(a) + "T12:00:00Z").getTime(),
+    to = new Date(iso(b) + "T12:00:00Z").getTime(),
+    inside = groups.filter((g) => {
+      if (g.t === "I" || used.has(g)) return false;
+      const lo = Date.parse(g.min + "T12:00:00Z"),
+        hi = Date.parse(g.max + "T12:00:00Z");
+      return hi >= from && lo <= to;
+    });
+  const club = norm(i.club_nom),
+    same = inside.filter((g) => club && (norm(g.nom).includes(club) || club.includes(norm(g.nom))));
+  const pick = same.length ? same : inside.length === 1 ? inside : [];
+  pick.forEach((g) => used.add(g));
+  return pick.flatMap((g) => g.ms);
+}
+
+function paintDots() {
+  if (!dots.groups || !app.player || dots.pid !== app.player.id) return;
+  const used = new Set();
+  document.querySelectorAll("#tcards .tcard[data-id]").forEach((c) => {
+    const box = c.querySelector(".tdots");
+    if (!box) return;
+    box.replaceChildren();
+    resultsFor(c.dataset.id, dots.groups, used)
+      .slice()
+      .sort((x, y) => x.date.localeCompare(y.date))
+      .forEach((m) => box.append(el("i", m.w ? "" : "l")));
+  });
+}
+
+function loadDots() {
+  if (!app.player) return;
+  const pid = app.player.id;
+  if (dots.pid === pid) return paintDots();
+  dots = { pid, groups: null };
+  playerMatchGroups(pid)
+    .then((G) => {
+      if (dots.pid !== pid) return;
+      dots.groups = G;
+      paintDots();
+    })
+    .catch(() => {});
 }
 
 function drawCards() {
-  drawOverview();
   const box = $("tcards");
   box.replaceChildren();
-  const key = (t) => dateNumber((tournamentInfo[t.id] || {}).debut) || 0;
-  const shown = app.playerTournaments
-    .filter((t) => periodById[t.id] === app.period)
-    .sort((a, b) => (app.period === "passe" ? key(b) - key(a) : key(a) - key(b)));
-  if (!shown.length) {
-    box.append(el("p", "", "Aucun tournoi dans cette cat\u00e9gorie."));
+  const key = (t) => dateNumber((tournamentInfo[t.id] || {}).debut) || 0,
+    of = (f) => app.playerTournaments.filter((t) => periodById[t.id] === f),
+    cours = of("cours").sort((a, b) => key(a) - key(b)),
+    venir = of("venir").sort((a, b) => key(a) - key(b)),
+    passe = of("passe").sort((a, b) => key(b) - key(a));
+  if (!cours.length && !venir.length && !passe.length) {
+    if (app.playerTournaments.length) box.append(el("p", "", "Aucun tournoi pour le moment."));
     return;
   }
-  shown.forEach((t) => {
-    const i = tournamentInfo[t.id] || {},
-      c = el("button", "team tcard"),
-      l = el("div", ""),
-      d = formatDateRange(i.debut, i.fin);
-    c.type = "button";
-    c.dataset.id = String(t.id);
-    l.append(el("div", "", tournamentLabel(t.id)));
-    if (d) l.append(el("small", "", d));
-    c.append(l, el("span", "tgo", "\u203a"));
-    c.onclick = () => openT(t.id);
-    box.append(c);
-  });
+  cours.forEach((t) => box.append(card(t.id, true)));
+  if (venir.length) {
+    box.append(el("h4", "tsec", "\u00c0 venir"));
+    venir.forEach((t) => box.append(card(t.id, false)));
+  }
+  if (passe.length) {
+    box.append(el("h4", "tsec", "Pass\u00e9s"));
+    (showAllPast ? passe : passe.slice(0, PAST_SHOWN)).forEach((t) => box.append(card(t.id, false)));
+    if (!showAllPast && passe.length > PAST_SHOWN) {
+      const more = el("button", "tg", "Plus de tournois (" + (passe.length - PAST_SHOWN) + ")");
+      more.type = "button";
+      more.onclick = () => {
+        showAllPast = true;
+        drawCards();
+      };
+      box.append(more);
+    }
+  }
   markOpen();
+  loadDots();
 }
 
 export function setFilter(f) {
@@ -147,7 +197,7 @@ export function resetTournamentView() {
   app.tournamentResult = null;
   app.playerTournaments = [];
   $("tres").replaceChildren();
-  $("pov-now").replaceChildren();
+  showAllPast = false;
   $("tsel-box").hidden = true;
   $("tcards").replaceChildren();
   $("tcards").hidden = false;

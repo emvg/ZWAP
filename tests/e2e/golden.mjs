@@ -239,13 +239,9 @@ S.joueur = async (p, step) => {
     await click(p, ".sug button");
     await p.waitForTimeout(1200);
   });
-  await step("page: onglet Tournois", () => click(p, '#ptabs [data-t="tournois"]'));
-  for (const f of ["venir", "passe", "cours"])
-    await step("filtre " + f, async () => {
-      await click(p, `#tchips [data-f=${f}]`);
-    });
-  for (const f of ["cours", "venir", "passe"]) {
-    await step("filtre " + f + " (liste)", () => click(p, `#tchips [data-f=${f}]`));
+  // Page du joueur : une seule liste de tournois (en cours, à venir, passés) ; on ouvre chaque carte
+  await step("page: points victoire / défaite", () => p.waitForTimeout(600));
+  for (const f of ["liste"]) {
     const n = await p.$$eval("#tcards .tcard", (x) => x.length).catch(() => 0);
     for (let i = 0; i < n; i++) {
       await step(`${f}: ouvre carte ${i}`, async () => {
@@ -313,26 +309,14 @@ S.joueur = async (p, step) => {
       await step(`${f}: retour ${i}`, () => backToList(p));
     }
   }
-  // Page du joueur : onglets Points (courbe, barres) puis Aperçu (derniers tournois, liste des matchs)
+  // Page du joueur : onglet Points (courbe, barres), puis retour aux tournois
   await step("page: onglet Points", () => click(p, '#ptabs [data-t="points"]'));
   if (await p.$("#ppts .zfold")) await step("évolution: afficher", () => click(p, "#ppts .zfold"));
   const bars = await p.$$eval("#ppts .zch g", (g) => g.length).catch(() => 0);
   for (const i of [0, 3, 3, 2, 5])
     if (bars) await step("barre " + i, () => click(p, `#ppts .zch g >> nth=${i % bars}`));
-  await step("page: onglet Aperçu", () => click(p, '#ptabs [data-t="apercu"]'));
-  await step("matchs: voir les matchs", async () => {
-    await click(p, "#pov-recent .zmm");
-    await p.waitForTimeout(300);
-  });
-  await step("matchs: défaites", () => click(p, "#pov-recent .zmc button[data-f=d]"));
-  await step("matchs: victoires", () => click(p, "#pov-recent .zmc button[data-f=v]"));
-  await step("matchs: tous", () => click(p, "#pov-recent .zmc button[data-f=all]"));
-  await step("matchs: groupe 0", () => click(p, "#pov-recent .zgh >> nth=0"));
-  await step("matchs: groupe 1", () => click(p, "#pov-recent .zgh >> nth=1"));
-  await step("matchs: masquer", () => click(p, "#pov-recent .zmm"));
-  await step("page: onglet Tournois (2)", () => click(p, '#ptabs [data-t="tournois"]'));
+  await step("page: onglet Tournois", () => click(p, '#ptabs [data-t="tournois"]'));
   // « Chercher ce joueur » : depuis la fiche d'un autre joueur d'une poule, on arrive sur la liste des tournois de ce joueur
-  await step("chercher: filtre en cours", () => click(p, "#tchips [data-f=cours]"));
   await step("chercher: ouvre un tournoi", async () => {
     await p.click("#tcards .tcard >> nth=0", { timeout: 3000 });
     await p.waitForTimeout(900);

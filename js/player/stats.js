@@ -466,6 +466,11 @@ function allMatches(MT) {
   );
 }
 
+// Résultats du joueur regroupés par tournoi (pour les petits points victoire / défaite des cartes de tournoi).
+export async function playerMatchGroups(id) {
+  return groupMatches(allMatches(await loadMatches(id)));
+}
+
 function matchSection(MT, onHide) {
   const all = allMatches(MT);
   if (!all.length) return null;
@@ -723,7 +728,6 @@ export async function drawStats(p) {
   $("psub").textContent = "";
   $("ptiles").replaceChildren();
   $("ppts").replaceChildren(el("div", "sm", "Chargement\u2026"));
-  $("pov-recent").replaceChildren(section("Derniers tournois", matchesBlock(p.id)));
   let r;
   try {
     r = await getPlayer(p.id);

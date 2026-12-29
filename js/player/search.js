@@ -55,7 +55,7 @@ export async function pickPlayer(p, opts = {}) {
   $("tpl").value = ""; // le nom est déjà sur la fiche, juste en dessous : la recherche reste vide pour en chercher un autre
   hideSuggestions();
   resetTournamentView();
-  setPTab("apercu"); // un nouveau joueur s'ouvre sur l'Aperçu
+  setPTab("tournois"); // un nouveau joueur s'ouvre sur ses tournois
   if (/^\d+$/.test(p.nom || "")) {
     getPlayer(p.id)
       .then((x) => {

@@ -138,7 +138,7 @@ export function updateProfileBar() {
     drawFavs();
     return;
   }
-  if (!$("v2").dataset.ptab) setPTab("apercu");
+  if (!$("v2").dataset.ptab) setPTab("tournois");
   const nm = fullName(String(app.player.nom).replace(/\s*\(\d+\)\s*$/, ""));
   {
     const t = $("ptitle");

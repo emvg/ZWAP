@@ -239,23 +239,19 @@ button.pl2 {
   color: var(--ink);
   border-bottom-color: var(--court);
 }
-/* chaque onglet montre ses blocs, cache les autres */
-#v2[data-ptab="apercu"] :is(#ppts, #tsel-box, #tcards),
-#v2[data-ptab="tournois"] :is(#pover, #ppts),
-#v2[data-ptab="points"] :is(#pover, #tsel-box, #tcards) {
+/* chaque onglet montre ses blocs, cache les autres ; plus de filtres En cours / À venir / Passés : une seule liste */
+#v2[data-ptab] #tsel-box,
+#v2[data-ptab="tournois"] #ppts,
+#v2[data-ptab="points"] #tcards {
   display: none !important;
-}
-#v2[data-ptab] #tsel-box {
-  margin: 0 0 12px;
 }
 #v2[data-ptab] #tcards {
   margin-top: 0;
 }
-/* Aperçu */
-#pov-now .tcard.tlive {
+#tcards .tcard.tlive {
   border: 2px solid var(--win);
 }
-#pov-now .ttag {
+#tcards .ttag {
   display: inline-block;
   margin-bottom: 4px;
   padding: 1px 8px;
@@ -265,24 +261,30 @@ button.pl2 {
   font-size: 11px;
   font-weight: 800;
 }
-#pov-now .povh {
-  margin: 14px 0 8px;
+#tcards .tsec {
+  margin: 16px 0 8px;
   color: var(--mute);
   font-size: 13px;
 }
-#pov-recent > .zsec,
+#tcards .tdots {
+  display: flex;
+  gap: 3px;
+  flex: none;
+}
+#tcards .tdots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--win);
+}
+#tcards .tdots i.l {
+  background: var(--loss);
+}
 #ppts {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: 14px;
-}
-#pov-now:not(:empty) + #pov-recent {
-  margin-top: 14px;
-}
-#pov-recent > .zsec {
-  margin: 0;
-  border-top: 1px solid var(--line);
 }
 #ppts > * + * {
   margin-top: 16px;

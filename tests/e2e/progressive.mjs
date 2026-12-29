@@ -117,65 +117,35 @@ async function run() {
   await p.fill("#tpl", "clev");
   await p.waitForSelector(".sug button", { timeout: 5000 });
   await p.click(".sug button");
-  await p.click('#ptabs [data-t="tournois"]'); // la page du joueur s'ouvre sur l'Aperçu : on passe à la liste
   return { p, ctx, errors };
 }
 
-// 1a. la personne ne touche à rien : la liste apparaît tôt, puis passe d'elle-même sur « en cours »
+// 1. la liste apparaît dès le premier lot (tournois passés), puis se complète : le tournoi en cours arrive en tête
 {
   const { p, ctx, errors } = await run();
   await p
-    .waitForSelector("#tcards button", { timeout: 2000 })
+    .waitForSelector("#tcards .tcard", { timeout: 2000 })
     .catch(() => fail.push("recherche : la liste n'apparaît pas après le premier lot"));
   const early = await p.evaluate(() => ({
-    cards: document.querySelectorAll("#tcards button").length,
+    cards: document.querySelectorAll("#tcards .tcard").length,
     note: /Je charge les autres tournois/.test(document.body.textContent),
-    pressed: [...document.querySelectorAll("#tchips button")]
-      .filter((b) => b.getAttribute("aria-pressed") === "true")
-      .map((b) => b.dataset.f),
   }));
   check(
     early.cards > 0 && early.cards <= 8,
     "recherche : après le 1er lot, 1 à 8 cartes attendues, obtenu " + early.cards
   );
   check(early.note, "recherche : la mention « Je charge les autres tournois » manque");
-  check(
-    early.pressed.join() === "passe",
-    "recherche : filtre initial attendu « passe », obtenu " + early.pressed.join()
-  );
   await p.waitForTimeout(SLOW * 3 + 1500);
   const end = await p.evaluate(() => ({
     note: /Je charge les autres tournois/.test(document.body.textContent),
-    pressed: [...document.querySelectorAll("#tchips button")]
-      .filter((b) => b.getAttribute("aria-pressed") === "true")
-      .map((b) => b.dataset.f),
-    text: document.querySelector("#tcards").textContent,
+    first: (document.querySelector("#tcards .tcard") || {}).textContent || "",
+    live: document.querySelectorAll("#tcards .tcard.tlive").length,
+    more: !!document.querySelector("#tcards > .tg"),
   }));
   check(!end.note, "recherche : la mention de chargement reste affichée à la fin");
-  check(
-    end.pressed.join() === "cours",
-    "recherche : à la fin, le filtre devrait passer sur « en cours », obtenu " + end.pressed.join()
-  );
-  check(/EN COURS/.test(end.text), "recherche : le tournoi en cours manque à la fin");
+  check(/EN COURS/.test(end.first) && end.live === 1, "recherche : le tournoi en cours doit être en tête de liste");
+  check(end.more, "recherche : 19 tournois passés : le bouton « Plus de tournois » est attendu");
   if (errors.length) fail.push("recherche : erreurs de page " + errors.join(" | "));
-  await ctx.close();
-}
-
-// 1b. la personne choisit un filtre pendant le chargement : il est conservé à la fin
-{
-  const { p, ctx } = await run();
-  await p.waitForSelector("#tcards button", { timeout: 2000 }).catch(() => {});
-  await p.click('#tchips button[data-f="passe"]').catch(() => {});
-  await p.waitForTimeout(SLOW * 3 + 1500);
-  const pressed = await p.evaluate(() =>
-    [...document.querySelectorAll("#tchips button")]
-      .filter((b) => b.getAttribute("aria-pressed") === "true")
-      .map((b) => b.dataset.f)
-  );
-  check(
-    pressed.join() === "passe",
-    "recherche : le filtre choisi pendant le chargement doit rester, obtenu " + pressed.join()
-  );
   await ctx.close();
 }
 
@@ -235,5 +205,5 @@ if (fail.length) {
   process.exit(1);
 }
 console.log(
-  "affichage progressif OK : liste des tournois dès le 1er lot, filtre respecté, tournoi affiché avant les niveaux."
+  "affichage progressif OK : liste des tournois dès le 1er lot, tournoi en cours en tête, tournoi affiché avant les niveaux."
 );
