@@ -4,7 +4,7 @@ import { app } from "../app-state.js";
 import { getPlayer } from "./data.js";
 import { renameFav, setLast, updateProfileBar } from "./favs.js";
 import { drawStats } from "./stats.js";
-import { resetTournamentView, setFilter } from "./tournament-list.js";
+import { resetTournamentView, setFilter, setPTab } from "./tournament-list.js";
 import { showLoading, showMessage } from "../tournament/detail.js";
 import {
   briefGet,
@@ -55,6 +55,7 @@ export async function pickPlayer(p, opts = {}) {
   $("tpl").value = fullName(p.nom);
   hideSuggestions();
   resetTournamentView();
+  setPTab("apercu"); // un nouveau joueur s'ouvre sur l'Aperçu
   if (/^\d+$/.test(p.nom || "")) {
     getPlayer(p.id)
       .then((x) => {

@@ -704,28 +704,52 @@ export function openPlayerSheet(player, { preview = false, context = [], tournam
   );
 }
 
-// ---- bouton « statistiques » de l'onglet Joueur ------------------------------------------------------------
-// Prépare le bouton quand la fiche du joueur choisi est lue (et charge ses matchs en avance).
+// ---- page du joueur choisi (onglet Joueur) ---------------------------------------------------------------
+// En-tête (club, niveau, tuiles Points PWB / Saison), onglet Points et « Derniers tournois » de l'Aperçu.
+// Les mêmes morceaux que la fiche (openPlayerSheet), affichés directement dans la page.
+function fedLink(id) {
+  const a = el("a", "zfed", "Fiche sur le site de la f\u00e9d\u00e9ration \u2197");
+  a.href = "https://player-padel.tppwb.be/Players/Detail/" + id;
+  a.target = "_blank";
+  a.rel = "noopener";
+  return a;
+}
+
 export async function drawStats(p) {
   app.statsPlayer = p;
   drawStats.repaint = null;
-  $("pstbtn").hidden = true;
+  $("pstbtn").hidden = true; // remplacé par la page du joueur
+  $("plv").hidden = true;
+  $("psub").textContent = "";
+  $("ptiles").replaceChildren();
+  $("ppts").replaceChildren(el("div", "sm", "Chargement\u2026"));
+  $("pov-recent").replaceChildren(section("Derniers tournois", matchesBlock(p.id)));
+  let r;
   try {
-    const r = await getPlayer(p.id);
-    recordLevel(p.id, r.valeur_double);
-    if (app.statsPlayer !== p) return;
-    $("pstbtn").hidden = !app.player;
-    drawStats.repaint = () => {
-      if (app.statsPlayer === p) $("pstbtn").hidden = !app.player;
-    };
+    r = await getPlayer(p.id);
   } catch {
+    if (app.statsPlayer === p)
+      $("ppts").replaceChildren(el("div", "sm", "Fiche indisponible pour le moment."), fedLink(p.id));
     return;
   }
-  const pm = cachedMatches(p.id);
-  if (pm && Date.now() - pm.ts < MATCHES_TTL) return;
-  try {
-    await fetchMatches(p.id);
-  } catch {}
+  recordLevel(p.id, r.valeur_double);
+  if (app.statsPlayer !== p) return;
+  if (r.valeur_double != null) {
+    $("plv").textContent = String(r.valeur_double);
+    $("plv").hidden = false;
+  }
+  $("psub").textContent = r.club ? clubName(r.club.nom) : "";
+  const P = r.points,
+    hasPoints = P && (P.md || P.tournois != null || P.interclubs != null),
+    head = headTiles(P || {}, r, hasPoints);
+  $("ptiles").replaceChildren(...(head ? [head] : []));
+  const pwbTop = r.points_pwb && r.points_pwb.points >= 0,
+    pb = [
+      pwbTop && hasPoints && P.md && rankingLine(P.md),
+      hasPoints && splitBlock(P),
+      hasPoints && pointsCurve(P),
+    ].filter(Boolean);
+  $("ppts").replaceChildren(...(pb.length ? pb : [el("div", "sm", "Pas de points enregistr\u00e9s.")]), fedLink(p.id));
 }
 
 export function init() {

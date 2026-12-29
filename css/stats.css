@@ -32,10 +32,10 @@
   font-size: 14px;
   line-height: 1.4;
 }
-#pstats2 {
+:is(#pstats2, #pview) {
   margin-top: 8px;
 }
-#pstats2 > * + * {
+:is(#pstats2, #pview) > * + * {
   margin-top: 14px;
 }
 #sheetbox .shs {
@@ -51,26 +51,26 @@
 #sheetbox .zctx {
   margin-top: 10px;
 }
-#pstats2 .zfed {
+:is(#pstats2, #pview) .zfed {
   display: block;
   color: var(--mute);
   font-size: 12.5px;
   text-decoration: none;
 }
-#pstats2 .zpb .sm {
+:is(#pstats2, #pview) .zpb .sm {
   margin-bottom: 2px;
 }
-#pstats2 .zbig b {
+:is(#pstats2, #pview) .zbig b {
   font-size: 30px;
   font-weight: 800;
   color: var(--ink);
 }
-#pstats2 .zbig {
+:is(#pstats2, #pview) .zbig {
   font-size: 15px;
   color: var(--mute);
   font-weight: 600;
 }
-#pstats2 .zrk {
+:is(#pstats2, #pview) .zrk {
   padding: 3px 10px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -78,7 +78,7 @@
   font-weight: 800;
   font-size: 14px;
 }
-#pstats2 .zstk {
+:is(#pstats2, #pview) .zstk {
   display: flex;
   height: 12px;
   border-radius: 6px;
@@ -86,57 +86,57 @@
   margin-top: 10px;
   background: var(--line);
 }
-#pstats2 .zstk i {
+:is(#pstats2, #pview) .zstk i {
   display: block;
   height: 100%;
 }
-#pstats2 .zA {
+:is(#pstats2, #pview) .zA {
   background: var(--court);
 }
-#pstats2 .zB {
+:is(#pstats2, #pview) .zB {
   background: #f59e0b;
 }
-#pstats2 .zch svg {
+:is(#pstats2, #pview) .zch svg {
   display: block;
   width: 100%;
   height: auto;
   color: var(--ink);
 }
-#pstats2 .zch .zar {
+:is(#pstats2, #pview) .zch .zar {
   fill: var(--court);
   fill-opacity: 0.12;
 }
-#pstats2 .zch .zln {
+:is(#pstats2, #pview) .zch .zln {
   stroke: var(--court);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-#pstats2 .zch .zdt {
+:is(#pstats2, #pview) .zch .zdt {
   fill: var(--court);
 }
-#pstats2 .zch circle.zsel {
+:is(#pstats2, #pview) .zch circle.zsel {
   fill: var(--card);
   stroke: var(--court);
   stroke-width: 2.5;
   r: 4.5;
 }
-#pstats2 .zit {
+:is(#pstats2, #pview) .zit {
   margin-top: 3px;
 }
-#pstats2 .zdet {
+:is(#pstats2, #pview) .zdet {
   margin-top: 4px;
 }
-#pstats2 .zdet b {
+:is(#pstats2, #pview) .zdet b {
   color: var(--ink);
 }
-#pstats2 .zlg {
+:is(#pstats2, #pview) .zlg {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 16px;
   margin-top: 8px;
 }
-#pstats2 .zlg u {
+:is(#pstats2, #pview) .zlg u {
   display: inline-block;
   width: 10px;
   height: 10px;
@@ -144,13 +144,13 @@
   vertical-align: -1px;
   text-decoration: none;
 }
-#pstats2 .sl {
+:is(#pstats2, #pview) .sl {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
-#pstats2 .lvp {
+:is(#pstats2, #pview) .lvp {
   display: inline-block;
   padding: 3px 12px;
   border-radius: 999px;
@@ -159,48 +159,48 @@
   font-weight: 800;
   font-size: 18px;
 }
-#pstats2 .sm {
+:is(#pstats2, #pview) .sm {
   color: var(--mute);
   font-size: 13px;
   line-height: 1.35;
 }
-#pstats2 .sm b {
+:is(#pstats2, #pview) .sm b {
   color: var(--ink);
 }
-#pstats2 .sm b.zv {
+:is(#pstats2, #pview) .sm b.zv {
   color: #1f9d55;
 }
-#pstats2 .sm b.zd {
+:is(#pstats2, #pview) .sm b.zd {
   color: #e5484d;
 }
-#pstats2 .wl {
+:is(#pstats2, #pview) .wl {
   height: 8px;
   border-radius: 4px;
   background: #e5484d;
   overflow: hidden;
   margin: 6px 0 10px;
 }
-#pstats2 .wl i {
+:is(#pstats2, #pview) .wl i {
   display: block;
   height: 100%;
   background: #1f9d55;
 }
-#pstats2 .zmh {
+:is(#pstats2, #pview) .zmh {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin: 14px 0 6px;
 }
-#pstats2 .zmh .sm {
+:is(#pstats2, #pview) .zmh .sm {
   font-weight: 700;
   color: var(--ink);
 }
-#pstats2 .zmc {
+:is(#pstats2, #pview) .zmc {
   display: flex;
   gap: 6px;
 }
-#pstats2 .zmc button {
+:is(#pstats2, #pview) .zmc button {
   border: 1px solid var(--line);
   background: none;
   color: var(--mute);
@@ -211,15 +211,15 @@
   border-radius: 999px;
   cursor: pointer;
 }
-#pstats2 .zmc button[aria-pressed="true"] {
+:is(#pstats2, #pview) .zmc button[aria-pressed="true"] {
   background: var(--court);
   border-color: var(--court);
   color: #fff;
 }
-#pstats2 .zg {
+:is(#pstats2, #pview) .zg {
   border-top: 1px solid var(--line);
 }
-#pstats2 .zgh {
+:is(#pstats2, #pview) .zgh {
   display: flex;
   width: 100%;
   align-items: center;
@@ -233,64 +233,64 @@
   cursor: pointer;
   color: var(--mute);
 }
-#pstats2 .zgh .zmb {
+:is(#pstats2, #pview) .zgh .zmb {
   flex: 1;
   min-width: 0;
   font-size: 13px;
   line-height: 1.35;
 }
-#pstats2 .zgh .zmb b {
+:is(#pstats2, #pview) .zgh .zmb b {
   color: var(--ink);
 }
-#pstats2 .zgd2 {
+:is(#pstats2, #pview) .zgd2 {
   font-size: 12px;
 }
-#pstats2 .zgd2::before {
+:is(#pstats2, #pview) .zgd2::before {
   content: " · ";
 }
-#pstats2 .zgr {
+:is(#pstats2, #pview) .zgr {
   display: flex;
   align-items: center;
   gap: 8px;
   flex: none;
 }
-#pstats2 .zrs {
+:is(#pstats2, #pview) .zrs {
   font-size: 13px;
 }
-#pstats2 .zrs b.zv {
+:is(#pstats2, #pview) .zrs b.zv {
   color: #1f9d55;
 }
-#pstats2 .zrs b.zd {
+:is(#pstats2, #pview) .zrs b.zd {
   color: #e5484d;
 }
-#pstats2 .zdots {
+:is(#pstats2, #pview) .zdots {
   display: flex;
   gap: 3px;
   flex-wrap: wrap;
   justify-content: flex-end;
   max-width: 70px;
 }
-#pstats2 .zdots i {
+:is(#pstats2, #pview) .zdots i {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: #1f9d55;
 }
-#pstats2 .zdots i.l {
+:is(#pstats2, #pview) .zdots i.l {
   background: #e5484d;
 }
-#pstats2 .zgh::after {
+:is(#pstats2, #pview) .zgh::after {
   content: "";
   display: none;
 }
-#pstats2 .zgd {
+:is(#pstats2, #pview) .zgd {
   padding: 0 0 8px 6px;
 }
-#pstats2 .zgd .zmi {
+:is(#pstats2, #pview) .zgd .zmi {
   border-top: 0;
   padding: 6px 0 6px 10px;
 }
-#pstats2 .zmi {
+:is(#pstats2, #pview) .zmi {
   display: flex;
   gap: 10px;
   align-items: flex-start;
@@ -299,51 +299,51 @@
   border-top: 1px solid var(--line);
   margin-left: 0;
 }
-#pstats2 .zmi.zl {
+:is(#pstats2, #pview) .zmi.zl {
   border-left-color: #e5484d;
 }
-#pstats2 .zmi .zmb {
+:is(#pstats2, #pview) .zmi .zmb {
   flex: 1;
   min-width: 0;
   font-size: 13px;
   line-height: 1.35;
   color: var(--mute);
 }
-#pstats2 .zmi .zmb b {
+:is(#pstats2, #pview) .zmi .zmb b {
   color: var(--ink);
 }
-#pstats2 .zmi .zms {
+:is(#pstats2, #pview) .zmi .zms {
   font-weight: 700;
   font-size: 13px;
   color: var(--ink);
   white-space: nowrap;
   text-align: right;
 }
-#pstats2 .zsg {
+:is(#pstats2, #pview) .zsg {
   display: inline-grid;
   gap: 1px 10px;
   justify-items: center;
   line-height: 1.35;
 }
-#pstats2 .zsg .w {
+:is(#pstats2, #pview) .zsg .w {
   font-weight: 800;
   color: var(--ink);
 }
-#pstats2 .zsg span {
+:is(#pstats2, #pview) .zsg span {
   font-weight: 400;
   color: var(--mute);
 }
-#pstats2 .zsg span.w {
+:is(#pstats2, #pview) .zsg span.w {
   font-weight: 800;
   color: var(--ink);
 }
-#pstats2 .zmi .zms small {
+:is(#pstats2, #pview) .zmi .zms small {
   display: block;
   font-weight: 400;
   color: var(--mute);
   font-size: 11px;
 }
-#pstats2 .zmm {
+:is(#pstats2, #pview) .zmm {
   display: block;
   width: 100%;
   border: 0;
@@ -357,13 +357,13 @@
 }
 
 /* sections de la fiche : titre en capitales + filet (aussi dans les onglets, sinon elles se collent) */
-#pstats2 > .zsec,
-#pstats2 .ztp .zsec {
+:is(#pstats2, #pview) > .zsec,
+:is(#pstats2, #pview) .ztp .zsec {
   margin-top: 18px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
-#pstats2 .zst {
+:is(#pstats2, #pview) .zst {
   margin: 0 0 8px;
   color: var(--mute);
   font-size: 11.5px;
@@ -385,15 +385,15 @@
 }
 
 /* en-tête de la fiche : deux tuiles (points / saison), identique en aperçu et en complet */
-#pstats2 .zhead {
+:is(#pstats2, #pview) .zhead {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
-#pstats2 .zhead.zone {
+:is(#pstats2, #pview) .zhead.zone {
   grid-template-columns: 1fr;
 }
-#pstats2 .ztile {
+:is(#pstats2, #pview) .ztile {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -405,38 +405,38 @@
   background: color-mix(in srgb, var(--ink) 6%, transparent);
   text-align: center;
 }
-#pstats2 .zlab {
+:is(#pstats2, #pview) .zlab {
   color: var(--mute);
   font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-#pstats2 .ztile .zbig b {
+:is(#pstats2, #pview) .ztile .zbig b {
   font-size: 38px;
   line-height: 1.1;
 }
-#pstats2 .zring {
+:is(#pstats2, #pview) .zring {
   position: relative;
   width: 70px;
   height: 70px;
 }
-#pstats2 .zring svg {
+:is(#pstats2, #pview) .zring svg {
   display: block;
   width: 100%;
   height: 100%;
 }
-#pstats2 .zring circle {
+:is(#pstats2, #pview) .zring circle {
   fill: none;
   stroke-width: 8;
 }
-#pstats2 .zring .zrl {
+:is(#pstats2, #pview) .zring .zrl {
   stroke: #e5484d;
 }
-#pstats2 .zring .zrw {
+:is(#pstats2, #pview) .zring .zrw {
   stroke: #1f9d55;
 }
-#pstats2 .zring span {
+:is(#pstats2, #pview) .zring span {
   position: absolute;
   inset: 0;
   display: flex;
@@ -446,20 +446,20 @@
   font-size: 15px;
   font-weight: 800;
 }
-#pstats2 .zhead + .zsec,
-#pstats2 .zhead + .zfed {
+:is(#pstats2, #pview) .zhead + .zsec,
+:is(#pstats2, #pview) .zhead + .zfed {
   margin-top: 14px;
 }
 
 /* fiche complète : onglets « Tournois » / « Points » */
-#pstats2 .ztb {
+:is(#pstats2, #pview) .ztb {
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 3px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
-#pstats2 .ztb button {
+:is(#pstats2, #pview) .ztb button {
   padding: 8px 6px;
   border: 0;
   border-radius: 9px;
@@ -470,74 +470,74 @@
   font-weight: 700;
   cursor: pointer;
 }
-#pstats2 .ztb button[aria-pressed="true"] {
+:is(#pstats2, #pview) .ztb button[aria-pressed="true"] {
   background: var(--court);
   color: var(--card);
 }
-#pstats2 .ztp {
+:is(#pstats2, #pview) .ztp {
   margin-top: 12px;
 }
-#pstats2 .ztp > .zsec:first-child {
+:is(#pstats2, #pview) .ztp > .zsec:first-child {
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
 }
-#pstats2 .zhead + .ztabs {
+:is(#pstats2, #pview) .zhead + .ztabs {
   margin-top: 14px;
 }
 
 /* tuile « Points PWB » : barre de progression vers la catégorie suivante */
-#pstats2 .ztile .zlvl {
+:is(#pstats2, #pview) .ztile .zlvl {
   align-self: stretch;
   margin: 2px 6px 0;
 }
-#pstats2 .zprg {
+:is(#pstats2, #pview) .zprg {
   height: 8px;
   border-radius: 4px;
   overflow: hidden;
   background: var(--line);
 }
-#pstats2 .zprg i {
+:is(#pstats2, #pview) .zprg i {
   display: block;
   height: 100%;
   border-radius: 4px;
   background: var(--court);
 }
-#pstats2 .zlve {
+:is(#pstats2, #pview) .zlve {
   display: flex;
   justify-content: space-between;
   margin-top: 3px;
   color: var(--mute);
   font-size: 11px;
 }
-#pstats2 .zlvn {
+:is(#pstats2, #pview) .zlvn {
   margin-top: 2px;
   color: var(--mute);
   font-size: 11.5px;
 }
 
 /* onglet Points : ligne « Classement MD » */
-#pstats2 .zrkl {
+:is(#pstats2, #pview) .zrkl {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
 /* onglets de la fiche : superposés, la fiche garde la même taille quand on passe de « Tournois » à « Points » */
-#pstats2 .ztps {
+:is(#pstats2, #pview) .ztps {
   display: grid;
 }
-#pstats2 .ztps > .ztp {
+:is(#pstats2, #pview) .ztps > .ztp {
   grid-area: 1 / 1;
   align-self: start; /* chaque onglet garde sa propre hauteur (sert à remplir la liste des tournois) */
   min-width: 0;
 }
-#pstats2 .ztps > .ztoff {
+:is(#pstats2, #pview) .ztps > .ztoff {
   visibility: hidden;
 }
 
 /* « Évolution des points » : titre qui se touche pour afficher / replier le graphique */
-#pstats2 .zfold {
+:is(#pstats2, #pview) .zfold {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -549,7 +549,7 @@
   text-align: left;
   cursor: pointer;
 }
-#pstats2 .zfold::after {
+:is(#pstats2, #pview) .zfold::after {
   content: "";
   width: 6px;
   height: 6px;
@@ -558,9 +558,9 @@
   transform: rotate(-45deg);
   transition: transform 0.15s;
 }
-#pstats2 .zfold[aria-expanded="true"]::after {
+:is(#pstats2, #pview) .zfold[aria-expanded="true"]::after {
   transform: rotate(45deg);
 }
-#pstats2 .zfold[aria-expanded="false"] {
+:is(#pstats2, #pview) .zfold[aria-expanded="false"] {
   margin-bottom: 0;
 }

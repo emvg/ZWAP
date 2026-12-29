@@ -239,6 +239,7 @@ S.joueur = async (p, step) => {
     await click(p, ".sug button");
     await p.waitForTimeout(1200);
   });
+  await step("page: onglet Tournois", () => click(p, '#ptabs [data-t="tournois"]'));
   for (const f of ["venir", "passe", "cours"])
     await step("filtre " + f, async () => {
       await click(p, `#tchips [data-f=${f}]`);
@@ -312,36 +313,24 @@ S.joueur = async (p, step) => {
       await step(`${f}: retour ${i}`, () => backToList(p));
     }
   }
-  await step("stats ouvre", () => click(p, "#pstbtn"));
-  await step("onglet Points", () => click(p, "#sheetbox .ztb button >> nth=1"));
-  if (await p.$("#sheetbox .zfold")) await step("évolution: afficher", () => click(p, "#sheetbox .zfold"));
-  const bars = await p.$$eval("#sheetbox .zch g", (g) => g.length).catch(() => 0);
+  // Page du joueur : onglets Points (courbe, barres) puis Aperçu (derniers tournois, liste des matchs)
+  await step("page: onglet Points", () => click(p, '#ptabs [data-t="points"]'));
+  if (await p.$("#ppts .zfold")) await step("évolution: afficher", () => click(p, "#ppts .zfold"));
+  const bars = await p.$$eval("#ppts .zch g", (g) => g.length).catch(() => 0);
   for (const i of [0, 3, 3, 2, 5])
-    if (bars) await step("barre " + i, () => click(p, `#sheetbox .zch g >> nth=${i % bars}`));
-  await step("onglet Tournois", () => click(p, "#sheetbox .ztb button >> nth=0"));
+    if (bars) await step("barre " + i, () => click(p, `#ppts .zch g >> nth=${i % bars}`));
+  await step("page: onglet Aperçu", () => click(p, '#ptabs [data-t="apercu"]'));
   await step("matchs: voir les matchs", async () => {
-    await click(p, "#sheetbox .zmm");
+    await click(p, "#pov-recent .zmm");
     await p.waitForTimeout(300);
   });
-  await step("matchs: défaites", () => click(p, "#sheetbox .zmc button[data-f=d]"));
-  await step("matchs: victoires", () => click(p, "#sheetbox .zmc button[data-f=v]"));
-  await step("matchs: tous", () => click(p, "#sheetbox .zmc button[data-f=all]"));
-  await step("matchs: groupe 0", () => click(p, "#sheetbox .zgh >> nth=0"));
-  await step("matchs: groupe 1", () => click(p, "#sheetbox .zgh >> nth=1"));
-  await step("matchs: masquer", () => click(p, "#sheetbox .zmm"));
-  await step("stats retour navigateur", async () => {
-    await p.goBack();
-  });
-  await step("stats rouvre + croix", async () => {
-    await click(p, "#pstbtn");
-    await p.waitForTimeout(200);
-    await click(p, "#sheet .sx, #sheetbox .sx");
-  });
-  await step("stats rouvre + fond", async () => {
-    await click(p, "#pstbtn");
-    await p.waitForTimeout(200);
-    await p.mouse.click(5, 5);
-  });
+  await step("matchs: défaites", () => click(p, "#pov-recent .zmc button[data-f=d]"));
+  await step("matchs: victoires", () => click(p, "#pov-recent .zmc button[data-f=v]"));
+  await step("matchs: tous", () => click(p, "#pov-recent .zmc button[data-f=all]"));
+  await step("matchs: groupe 0", () => click(p, "#pov-recent .zgh >> nth=0"));
+  await step("matchs: groupe 1", () => click(p, "#pov-recent .zgh >> nth=1"));
+  await step("matchs: masquer", () => click(p, "#pov-recent .zmm"));
+  await step("page: onglet Tournois (2)", () => click(p, '#ptabs [data-t="tournois"]'));
   // « Chercher ce joueur » : depuis la fiche d'un autre joueur d'une poule, on arrive sur la liste des tournois de ce joueur
   await step("chercher: filtre en cours", () => click(p, "#tchips [data-f=cours]"));
   await step("chercher: ouvre un tournoi", async () => {
@@ -401,7 +390,7 @@ S.joueurSansMatch = async (p, step) => {
     await click(p, ".sug button");
     await p.waitForTimeout(900);
   });
-  await step("stats", () => click(p, "#pstbtn"));
+  await step("page: onglet Points (2)", () => click(p, '#ptabs [data-t="points"]'));
 };
 S.tournois = async (p, step) => {
   await step("onglet tournois", async () => {

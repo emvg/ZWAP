@@ -117,6 +117,7 @@ async function run() {
   await p.fill("#tpl", "clev");
   await p.waitForSelector(".sug button", { timeout: 5000 });
   await p.click(".sug button");
+  await p.click('#ptabs [data-t="tournois"]'); // la page du joueur s'ouvre sur l'Aperçu : on passe à la liste
   return { p, ctx, errors };
 }
 

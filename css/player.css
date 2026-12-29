@@ -179,3 +179,114 @@ button.pl2 {
 .tapn:active {
   opacity: 0.6;
 }
+
+/* ---- Page du joueur choisi (onglet Joueur) : fiche en haut, puis onglets Aperçu / Tournois / Points -------- */
+/* La recherche reste au-dessus, sans le titre ni les profils enregistrés. */
+#v2[data-ptab] #psearch > h2,
+#v2[data-ptab] #pfavs,
+#v2[data-ptab] #inst {
+  display: none !important;
+}
+#v2[data-ptab] #psearch {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0 0 12px;
+}
+#pview .pfc {
+  margin-bottom: 0;
+}
+#pview .pbar {
+  margin: 0;
+}
+#pview .pbar h2 {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 19px;
+  color: var(--ink);
+}
+#pview #plv {
+  flex: none;
+  margin: 0 auto 0 8px;
+}
+#psub {
+  color: var(--mute);
+  margin-top: 2px;
+}
+#psub:empty {
+  display: none;
+}
+#ptiles:not(:empty) {
+  margin-top: 12px;
+}
+.ptabs {
+  display: flex;
+  margin: 14px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ptabs button {
+  flex: 1;
+  margin-bottom: -1px;
+  padding: 11px 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ptabs button[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--court);
+}
+/* chaque onglet montre ses blocs, cache les autres */
+#v2[data-ptab="apercu"] :is(#ppts, #tsel-box, #tcards),
+#v2[data-ptab="tournois"] :is(#pover, #ppts),
+#v2[data-ptab="points"] :is(#pover, #tsel-box, #tcards) {
+  display: none !important;
+}
+#v2[data-ptab] #tsel-box {
+  margin: 0 0 12px;
+}
+#v2[data-ptab] #tcards {
+  margin-top: 0;
+}
+/* Aperçu */
+#pov-now .tcard.tlive {
+  border: 2px solid var(--win);
+}
+#pov-now .ttag {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--win) 14%, transparent);
+  color: var(--win);
+  font-size: 11px;
+  font-weight: 800;
+}
+#pov-now .povh {
+  margin: 14px 0 8px;
+  color: var(--mute);
+  font-size: 13px;
+}
+#pov-recent > .zsec,
+#ppts {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+}
+#pov-now:not(:empty) + #pov-recent {
+  margin-top: 14px;
+}
+#pov-recent > .zsec {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+#ppts > * + * {
+  margin-top: 16px;
+}

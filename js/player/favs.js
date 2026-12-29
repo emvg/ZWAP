@@ -3,7 +3,7 @@ import { app } from "../app-state.js";
 import { getPlayerSummary, loadPlayerSummary } from "./data.js";
 import { closeSheet } from "./fiche.js";
 import { hideSuggestions, pickPlayer } from "./search.js";
-import { showTournamentList, resetTournamentView } from "./tournament-list.js";
+import { showTournamentList, resetTournamentView, setPTab } from "./tournament-list.js";
 import { $, el } from "../util/dom.js";
 import { fullName } from "../util/format.js";
 import { readJSON, writeJSON } from "../util/storage.js";
@@ -130,17 +130,19 @@ export function drawFavs() {
 
 export function updateProfileBar() {
   const shown = !!app.player && !/^\d+$/.test(app.player.nom || "");
-  $("psearch").hidden = shown;
+  $("psearch").hidden = false; // la recherche reste en haut, au-dessus de la page du joueur
   $("pbar").hidden = !shown;
   if (!shown) $("pstbtn").hidden = true;
   if (!shown) {
+    setPTab(null);
     drawFavs();
     return;
   }
+  if (!$("v2").dataset.ptab) setPTab("apercu");
   const nm = fullName(String(app.player.nom).replace(/\s*\(\d+\)\s*$/, ""));
   {
     const t = $("ptitle");
-    t.replaceChildren(el("span", "tl", "Tournois de "), el("b", "tn", nm));
+    t.replaceChildren(el("b", "tn", nm));
     t.title = nm;
   }
   const fav = isFav(app.player.id),
@@ -163,6 +165,7 @@ export function goHome() {
   $("psearch").hidden = false;
   $("pbar").hidden = true;
   $("pstbtn").hidden = true;
+  setPTab(null);
   app.statsPlayer = null;
   drawFavs();
 }
