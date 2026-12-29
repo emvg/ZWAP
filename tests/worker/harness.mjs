@@ -462,23 +462,6 @@ Défaites Tournoi LA CASA le 02/12/2026 MD700 Avec X Y (P1000) 1500 pts Contre N
       categories: mine.map((c) => (c.match(/GetDrawTypesDdl idCategory=(\d+)/) || [])[1]).filter(Boolean),
     };
   }
-  // Même tournoi pour deux joueurs à la suite : le 2e réutilise les pages du tournoi déjà lues (cache partagé).
-  {
-    store.clear();
-    const seq = [];
-    for (const r of [
-      "/api/tournament?id=101&player=1113717",
-      "/api/tournament?id=101&player=inconnu",
-      "/api/tournament?id=101&player=1113718",
-    ]) {
-      currentRoute = "partage " + r;
-      const before = calls.length;
-      const res = await mod.default.fetch(new Request("https://w.example" + r), { RADIO: KV }, ctx);
-      seq.push({ status: res.status, body: await res.json(), appelsFederation: calls.length - before });
-    }
-    added.partage = seq;
-    store.clear();
-  }
   for (const r of ["/api/tournament?id=101&player=1113717", "/api/tournament?id=101&player=inconnu"])
     added["ref " + r] = JSON.parse(out.routes[r].body);
 

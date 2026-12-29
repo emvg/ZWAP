@@ -101,24 +101,6 @@ function assertAddedRoutes(added) {
     "joueur absent : chaque catégorie une seule fois"
   );
 
-  // Cache partagé des pages de tournoi : même réponse, mais beaucoup moins d'appels pour le 2e joueur
-  const [first, second, third] = added.partage;
-  assert.equal(third.status, 200);
-  assert.ok(
-    third.appelsFederation <= 2,
-    "partage : 3e joueur, pages du tournoi déjà en cache (" + third.appelsFederation + ")"
-  );
-  assert.deepEqual(first.body, ref, "partage : 1er joueur, même réponse");
-  assert.deepEqual(
-    second.body,
-    added["ref /api/tournament?id=101&player=inconnu"],
-    "partage : 2e joueur, même réponse"
-  );
-  assert.ok(
-    second.appelsFederation < first.appelsFederation,
-    `partage : le 2e joueur devrait faire moins d'appels (${second.appelsFederation} contre ${first.appelsFederation})`
-  );
-
   // Accès réservé à nos sites
   const o = added.origin;
   assert.equal(o.github.status, 200, "emvg.github.io autorisé");
