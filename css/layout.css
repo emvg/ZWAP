@@ -214,6 +214,11 @@ h1 {
   #v1 > :not(.team) {
     grid-column: 1 / -1;
   }
+  /* bouton de la radio (NCS) : en bas à droite de la page élargie, plus de la colonne de téléphone */
+  body .rd {
+    width: min(100%, 1280px);
+    padding: 0 24px;
+  }
   /* fiche d'un joueur, réglages : panneau sur la droite, toute la hauteur */
   body .sheet {
     align-items: stretch;

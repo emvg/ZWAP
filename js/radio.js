@@ -417,7 +417,8 @@ export function init() {
     anim: () => ANIM,
   };
   try {
-    if (localStorage.getItem("zwap_radio_on") === "0") box.hidden = true;
+    // radio masquée par défaut : on l'active dans Réglages (« Afficher la radio NCS »)
+    if (localStorage.getItem("zwap_radio_on") !== "1") box.hidden = true;
   } catch {}
   if ("mediaSession" in navigator) {
     try {

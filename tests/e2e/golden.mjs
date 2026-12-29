@@ -471,6 +471,11 @@ S.reglages = async (p, step) => {
   });
 };
 S.radio = async (p, step) => {
+  await step("radio activée (réglage)", async () => {
+    await p.evaluate(() => localStorage.setItem("zwap_radio_on", "1"));
+    await p.reload();
+    await p.waitForTimeout(500);
+  });
   await step("lecture", async () => {
     await click(p, "#radio .rb");
     await p.waitForTimeout(800);
