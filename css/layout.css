@@ -53,29 +53,98 @@ h1 {
   }
 }
 
-/* ---- Grand écran (PC, 1000 px et plus) : deux colonnes dans l'onglet Joueur, fiche en panneau à droite ---------------
-   Sur téléphone et tablette en portrait, rien ne change. */
+/* ---- Grand écran (PC, 1000 px et plus) ---------------------------------------------------------------------------
+   Barre du haut sur toute la largeur (logo, onglets, recherche de joueur, réglages), puis le contenu de l'onglet :
+   Joueur en deux colonnes, fiche en panneau à droite, Tournois et Calcul mieux répartis. Sur téléphone et tablette en
+   portrait, rien ne change. */
 @media (min-width: 1000px) {
   main {
-    max-width: 1180px;
-    padding-left: 24px;
-    padding-right: 24px;
+    position: relative;
+    z-index: 0;
+    max-width: 1280px;
+    padding: 0 24px 110px;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-rows: 68px auto;
+    column-gap: 20px;
+    align-items: center;
   }
-  header,
-  .tabs,
-  #v1,
-  #v3 {
-    max-width: 480px;
-    margin-left: auto;
-    margin-right: auto;
+  /* bande de la barre du haut, étendue jusqu'aux bords de la fenêtre */
+  main::before {
+    content: "";
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: stretch;
+    z-index: -1;
+    background: var(--card);
+    box-shadow: 0 0 0 100vmax var(--card);
+    clip-path: inset(0 -100vmax);
   }
-  .tabs {
-    margin-bottom: 16px;
+  main > header {
+    display: contents;
+  }
+  main > header > h1 {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+  }
+  main > .tabs {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 4px;
+  }
+  main > .tabs button {
+    padding: 8px 20px;
+  }
+  #topsearch {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    width: min(380px, 100%);
+    margin: 0;
+  }
+  main:has(#t2[aria-selected="false"]) #topsearch {
+    visibility: hidden; /* la recherche de joueur sert à l'onglet Joueur */
+  }
+  main > header > #gear {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  main > section {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: start;
+    width: 100%;
+    margin: 22px auto 0;
+  }
+  #psearch > .frm:empty {
+    display: none; /* la recherche est montée dans la barre du haut */
+  }
+  #psearch:has(#pfavs[hidden])::after {
+    content: "Tapez un nom ou un numéro d’affiliation dans la recherche en haut à droite.";
+    display: block;
+    margin-top: 6px;
+    color: var(--mute);
+  }
+  /* favoris en grille */
+  #pfavs:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+  }
+  #pfavs > small {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  #pfavs .fr {
+    margin: 0;
   }
   /* page d'accueil (recherche, favoris) : une colonne centrée comme sur téléphone */
   #v2 {
-    max-width: 480px;
-    margin: 0 auto;
+    max-width: 900px;
   }
   /* un joueur est choisi : liste de ses tournois à gauche, tournoi ouvert à droite */
   #v2:has(#pbar:not([hidden])):not(:has(#pfiche:not([hidden]))) {
@@ -106,6 +175,41 @@ h1 {
   #tcards .tcard[aria-current="true"] {
     border-color: var(--court);
     box-shadow: inset 4px 0 0 var(--court);
+  }
+  /* onglet Tournois : recherche et filtres à gauche, résultats à droite (en grille) */
+  #v3:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  #v3 > .team {
+    position: sticky;
+    top: 16px;
+    margin: 0;
+  }
+  #qres {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
+    align-content: start;
+  }
+  #qres > :not(.team) {
+    grid-column: 1 / -1;
+  }
+  #qres > .team {
+    margin: 0;
+  }
+  /* onglet Calcul : les deux paires côte à côte, le résultat et la formule en dessous */
+  #v1:not([hidden]) {
+    max-width: 900px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+    align-items: start;
+  }
+  #v1 > :not(.team) {
+    grid-column: 1 / -1;
   }
   /* fiche d'un joueur, réglages : panneau sur la droite, toute la hauteur */
   body .sheet {

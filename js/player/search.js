@@ -153,11 +153,34 @@ export async function pickPlayer(p, opts = {}) {
   }
 }
 
+// Grand écran (PC) : la recherche de joueur est dans la barre du haut, toujours visible (voir css/layout.css).
+const WIDE = "(min-width: 1000px)";
+const isWide = () => typeof matchMedia === "function" && matchMedia(WIDE).matches;
+
+function placeSearch() {
+  const box = $("tpl").closest(".sug"),
+    home = $("psearch").querySelector(".frm"),
+    top = $("topsearch");
+  if (!box || !home || !top) return;
+  const dest = isWide() ? top : home;
+  if (box.parentNode !== dest) dest.appendChild(box);
+  $("tpl").placeholder = isWide() ? "Rechercher un joueur (nom ou n° d’affiliation)" : "nom ou n° d’affiliation";
+}
+
 export function init() {
+  placeSearch();
+  if (typeof matchMedia === "function") {
+    const mq = matchMedia(WIDE);
+    if (mq.addEventListener) mq.addEventListener("change", placeSearch);
+    else if (mq.addListener) mq.addListener(placeSearch);
+  }
   $("tpl").oninput = () => {
-    app.player = null;
-    updateProfileBar();
-    resetTournamentView();
+    // sur PC, le joueur affiché reste à l'écran pendant qu'on en cherche un autre (il est remplacé au choix)
+    if (!isWide() || !app.player) {
+      app.player = null;
+      updateProfileBar();
+      resetTournamentView();
+    }
     clearTimeout(sugTimer);
     const q = $("tpl").value.trim();
     if (q.length < 3) {
