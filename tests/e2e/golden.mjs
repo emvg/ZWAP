@@ -191,6 +191,12 @@ async function scenario(browser, name, ctxOpts, body, { variant, pre } = {}) {
 }
 
 const click = (p, sel, o) => p.click(sel, { timeout: 2500, ...o });
+// « ← Tournois » : sur PC ce bouton est masqué (la liste reste à gauche) ; on fait alors « retour » du navigateur.
+async function backToList(p) {
+  if (await p.isVisible("#tback")) return click(p, "#tback");
+  await p.goBack();
+  await p.waitForTimeout(300);
+}
 const pixel = devices["Pixel 7"],
   iphone = { ...devices["iPhone 13"], colorScheme: "dark" },
   pc = { viewport: { width: 1280, height: 800 } };
@@ -303,7 +309,7 @@ S.joueur = async (p, step) => {
           });
         await step(`${f}: carte ${i} - ${label} - Échap`, () => p.keyboard.press("Escape"));
       }
-      await step(`${f}: retour ${i}`, () => click(p, "#tback"));
+      await step(`${f}: retour ${i}`, () => backToList(p));
     }
   }
   await step("stats ouvre", () => click(p, "#pstbtn"));
@@ -364,7 +370,7 @@ S.joueur = async (p, step) => {
     );
     if (!ok) throw new Error("retour : le tournoi du joueur de départ n'est pas revenu");
   });
-  await step("chercher: retour à la liste", () => click(p, "#tback"));
+  await step("chercher: retour à la liste", () => backToList(p));
   await step("favori +", () => click(p, "#mebtn"));
   await step("logo accueil", () => p.evaluate(() => document.querySelector("header h1").click()));
   await step("cartes favoris", async () => {});

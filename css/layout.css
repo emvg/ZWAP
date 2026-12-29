@@ -52,3 +52,70 @@ h1 {
     color: #0a1426;
   }
 }
+
+/* ---- Grand écran (PC, 1000 px et plus) : deux colonnes dans l'onglet Joueur, fiche en panneau à droite ---------------
+   Sur téléphone et tablette en portrait, rien ne change. */
+@media (min-width: 1000px) {
+  main {
+    max-width: 1180px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  header,
+  .tabs,
+  #v1,
+  #v3 {
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .tabs {
+    margin-bottom: 16px;
+  }
+  /* page d'accueil (recherche, favoris) : une colonne centrée comme sur téléphone */
+  #v2 {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  /* un joueur est choisi : liste de ses tournois à gauche, tournoi ouvert à droite */
+  #v2:has(#pbar:not([hidden])):not(:has(#pfiche:not([hidden]))) {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  #v2:has(#pbar:not([hidden])) #lcol {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+  }
+  #v2:has(#pbar:not([hidden])) #tback {
+    display: none !important; /* la liste reste à côté : pas besoin de « ← Tournois » */
+  }
+  #v2:has(#pbar:not([hidden])) #tcol:has(#tbar[hidden]):has(#tres:empty)::before {
+    content: "Choisissez un tournoi dans la liste";
+    display: block;
+    padding: 60px 20px;
+    border: 1px dashed var(--line);
+    border-radius: 18px;
+    text-align: center;
+    color: var(--mute);
+  }
+  #tcards .tcard[aria-current="true"] {
+    border-color: var(--court);
+    box-shadow: inset 4px 0 0 var(--court);
+  }
+  /* fiche d'un joueur, réglages : panneau sur la droite, toute la hauteur */
+  body .sheet {
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+  body .sbox {
+    max-width: 460px;
+    max-height: none;
+    height: 100%;
+    border-radius: 22px 0 0 22px;
+  }
+}

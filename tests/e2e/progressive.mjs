@@ -70,7 +70,7 @@ const fail = [];
 const check = (c, m) => c || fail.push(m);
 
 async function run() {
-  const ctx = await browser.newContext();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); // taille téléphone
   await ctx.route("**/*", async (r) => {
     const u = new URL(r.request().url());
     if (u.origin === BASE) return r.continue();

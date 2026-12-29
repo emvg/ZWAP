@@ -8,6 +8,26 @@ import { tournamentInfo, tournamentLabel, periodById, tournamentUrl } from "../t
 import { $, el } from "../util/dom.js";
 import { dateNumber, formatDateRange } from "../util/format.js";
 
+// Grand écran (PC) : la liste des tournois reste à gauche et le tournoi ouvert s'affiche à droite (voir css/layout.css).
+const WIDE = "(min-width: 1000px)";
+const isWide = () => typeof matchMedia === "function" && matchMedia(WIDE).matches;
+let openId = null; // tournoi ouvert (pour le marquer dans la liste)
+
+function markOpen() {
+  document
+    .querySelectorAll("#tcards .tcard")
+    .forEach((c) =>
+      c.dataset.id === String(openId) ? c.setAttribute("aria-current", "true") : c.removeAttribute("aria-current")
+    );
+}
+
+// Sur PC, la liste reste visible pendant qu'un tournoi est ouvert ; sur téléphone, le tournoi la remplace.
+function placeList() {
+  const open = !$("tbar").hidden;
+  $("pcard").hidden = open && !isWide();
+  $("tcards").hidden = open && !isWide();
+}
+
 function drawCards() {
   const box = $("tcards");
   box.replaceChildren();
@@ -25,12 +45,14 @@ function drawCards() {
       l = el("div", ""),
       d = formatDateRange(i.debut, i.fin);
     c.type = "button";
+    c.dataset.id = String(t.id);
     l.append(el("div", "", tournamentLabel(t.id)));
     if (d) l.append(el("small", "", d));
     c.append(l, el("span", "tgo", "\u203a"));
     c.onclick = () => openT(t.id);
     box.append(c);
   });
+  markOpen();
 }
 
 export function setFilter(f) {
@@ -40,6 +62,8 @@ export function setFilter(f) {
 }
 
 export function showTournamentList() {
+  openId = null;
+  markOpen();
   app.searchRun++;
   app.tournamentResult = null;
   $("tres").replaceChildren();
@@ -49,9 +73,10 @@ export function showTournamentList() {
 }
 
 function openT(id, push = true) {
-  $("pcard").hidden = true;
-  $("tcards").hidden = true;
   $("tbar").hidden = false;
+  placeList();
+  openId = id;
+  markOpen();
   // Titre du tournoi + petite flèche vers sa page sur le site de la fédération, juste à côté du nom.
   const lk = el("a", "tlk", "\u2197");
   lk.href = tournamentUrl(id);
@@ -70,6 +95,7 @@ function openT(id, push = true) {
 }
 
 export function resetTournamentView() {
+  openId = null;
   app.searchRun++;
   app.tournamentResult = null;
   app.playerTournaments = [];
@@ -83,6 +109,15 @@ export function resetTournamentView() {
 
 export function init() {
   document.querySelectorAll("#tchips button").forEach((b) => (b.onclick = () => setFilter(b.dataset.f)));
+  // fenêtre agrandie / rétrécie (PC) : on remet la liste ou on la cache, selon la place
+  if (typeof matchMedia === "function") {
+    const mq = matchMedia(WIDE);
+    const onChange = () => {
+      if (!$("tbar").hidden && $("pfiche").hidden) placeList();
+    };
+    if (mq.addEventListener) mq.addEventListener("change", onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  }
   $("tback").onclick = () => {
     if (history.state && history.state.zt) history.back();
     else showTournamentList();
