@@ -355,7 +355,7 @@ S.joueur = async (p, step) => {
     await p.goBack();
     await p.waitForTimeout(1500);
     const ok = await p.evaluate(
-      () => !document.getElementById("tbar").hidden && /CLEVEN/i.test(document.getElementById("tpl").value)
+      () => !document.getElementById("tbar").hidden && /CLEVEN/i.test(document.getElementById("ptitle").textContent)
     );
     if (!ok) throw new Error("retour : le tournoi du joueur de départ n'est pas revenu");
   });

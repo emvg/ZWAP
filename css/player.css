@@ -188,10 +188,7 @@ button.pl2 {
   display: none !important;
 }
 #v2[data-ptab] #psearch {
-  background: none;
-  border: 0;
-  padding: 0;
-  margin: 0 0 12px;
+  display: none; /* page d'un joueur : pas de barre de recherche (le logo ramène à l'accueil pour en chercher un autre) */
 }
 #pview .pfc {
   margin-bottom: 0;

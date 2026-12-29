@@ -52,7 +52,7 @@ export async function pickPlayer(p, opts = {}) {
     } catch {}
   }
   app.player = p;
-  $("tpl").value = fullName(p.nom);
+  $("tpl").value = ""; // le nom est déjà sur la fiche, juste en dessous : la recherche reste vide pour en chercher un autre
   hideSuggestions();
   resetTournamentView();
   setPTab("apercu"); // un nouveau joueur s'ouvre sur l'Aperçu
@@ -61,7 +61,6 @@ export async function pickPlayer(p, opts = {}) {
       .then((x) => {
         if (x && x.nom && app.player === p) {
           p.nom = x.nom;
-          $("tpl").value = fullName(x.nom);
           setLast(p);
           renameFav(p);
           updateProfileBar();
